@@ -15,6 +15,13 @@
   :root { --bg:#0e1116; --card:#171b22; --line:#2a303a; --text:#e6e9ee; --mute:#8a93a1; --pri:#2f6fed; --ok:#80ed99; --warn:#ffd166; --bad:#ef476f; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
+  #stWrap { display:flex; flex-direction:column; align-items:flex-start; gap:3px; }
+  #battBox { display:none; align-items:center; gap:0; font-size:12px; }
+  #battBox.show { display:flex; }
+  #battBox .bIc { position:relative; width:26px; height:13px; border:1.5px solid #c9d1de; border-radius:4px; padding:1px; box-sizing:border-box; }
+  #battBox .bIc i { display:block; height:100%; width:0; border-radius:2px; background:var(--ok); transition:width .4s, background .4s; }
+  #battBox .bCap { width:2px; height:6px; background:#c9d1de; border-radius:0 2px 2px 0; margin-right:6px; }
+  #battBox b { font-weight:600; color:var(--text); }
   header { display:flex; align-items:center; gap:10px; padding:12px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
   h1 { font-size:17px; margin:0; flex:1; min-width:180px; }
   button { background:var(--pri); color:#fff; border:0; border-radius:8px; padding:8px 14px; font-size:13px; cursor:pointer; font-family:inherit; }
@@ -260,7 +267,7 @@
 <body>
 <header>
   <h1>🧠 Muse 뉴로피드백 트레이닝</h1>
-  <span id="status"><span class="dot" id="dot"></span><span id="statusTxt">신호 없음</span></span>
+  <div id="stWrap"><div id="battBox" title="Muse 배터리"><span class="bIc"><i id="battFill"></i></span><span class="bCap"></span><b id="battPct">-</b></div><span id="status"><span class="dot" id="dot"></span><span id="statusTxt">신호 없음</span></span></div>
   <button id="btnConnect">Muse 연결</button>
   <button id="btnDemo" class="sec">데모 시작</button>
   <button id="btnDisc" class="sec" disabled>연결 해제</button>
@@ -652,6 +659,13 @@ function pushSamples(ch, s) {
   }
   lastTs[ch] = performance.now(); rxN[ch] += n;
 }
+function setBatt(pct) {
+  const box = $('battBox');
+  if (pct == null || !isFinite(pct)) { box.classList.remove('show'); $('batt').textContent = '-'; return; }
+  const v = Math.max(0, Math.min(100, Math.round(pct)));
+  box.classList.add('show'); $('battPct').textContent = v + '%'; $('batt').textContent = v + '%';
+  const f = $('battFill'); f.style.width = v + '%'; f.style.background = v <= 20 ? 'var(--bad)' : v <= 40 ? 'var(--warn)' : 'var(--ok)';
+}
 function setSource(s, label) {
   src = s;
   $('dot').className = 'dot' + (s === 'muse' ? ' live' : s === 'demo' ? ' demo' : '');
@@ -695,7 +709,7 @@ function startDemo() {
     demoT += n / FS;
   }, 30);
   setSource('demo');
-  $('batt').textContent = '-';
+  $('batt').textContent = '-'; setBatt(null);
 }
 function stopDemo() { if (demoTimer) { clearInterval(demoTimer); demoTimer = null; } }
 
@@ -755,7 +769,7 @@ async function connectMuse() {
     }
     try {
       const t = await svc.getCharacteristic(U_TELE);
-      t.addEventListener('characteristicvaluechanged', e => { $('batt').textContent = (e.target.value.getUint16(2) / 512).toFixed(0) + '%'; });
+      t.addEventListener('characteristicvaluechanged', e => { setBatt(e.target.value.getUint16(2) / 512); });
       await t.startNotifications();
     } catch (e) {}
     await send('h'); await send('p21'); await send('s'); await send('d');
