@@ -59,6 +59,12 @@
   .mode.bh .tr.bhc b { margin-top:4px; background:linear-gradient(90deg,#fff,var(--g)); -webkit-background-clip:text; background-clip:text; color:transparent; }
   @media (max-width:640px) { .mode.bh .tr.bhc { width:calc(50% - 8px); min-width:0; } }
   .mode.attn { background:linear-gradient(160deg,#2a1a30,#171b22); }
+  .tmBar { background:linear-gradient(135deg,#14263a,#1d1a35); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:12px; }
+  .tmBar .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .tmBar .row > b { font-size:13px; color:var(--mute); margin-right:4px; }
+  .tmBar button.tmB { flex:1; min-width:110px; padding:10px 8px; border-radius:12px; border:1px solid var(--line); background:#171b22; color:var(--text); font-size:15px; cursor:pointer; }
+  .tmBar button.tmB.on { background:linear-gradient(135deg,#3a6df0,#8a5cf6); border-color:transparent; color:#fff; font-weight:700; box-shadow:0 4px 18px rgba(90,100,240,.4); }
+  .tmBar .dsc { margin:8px 0 0; font-size:12px; color:var(--mute); line-height:1.5; }
   .mode h3 { margin:0 0 2px; font-size:17px; } .mode p { margin:0 0 10px; font-size:12px; color:var(--mute); }
   .tr { display:block; width:100%; text-align:left; background:#0e1218cc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; color:var(--text); }
   .tr:hover { border-color:#4d5a70; }
@@ -321,6 +327,7 @@
   </div>
 
   <div id="menu">
+    <div class="tmBar" id="tmBar"></div>
     <div class="modes" id="modes"></div>
   </div>
 
@@ -1560,7 +1567,7 @@ const bhArcher = bhStd({ id: 'bhArcher', name: '집중력', ic: '💣', grad: '#
   qual(armT) {
     const win = Math.max(1.5, CFG.bhCannonWin), tq = clamp(1 - Math.max(0, armT - .6) / Math.max(.5, win - .6) * .75, .25, 1);
     const vs = this.fh.map(a => a[1]), n = Math.max(1, vs.length), mean = vs.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(vs.reduce((a, b) => a + (b - mean) * (b - mean), 0) / n);
-    let bq = clamp((M.focus - (TH() - 12)) / 30, 0, 1) * clamp(1 - sd / 18, .25, 1); if (M.art) bq *= .5;
+    let bq = clamp((modeV() - (TH() - 12)) / 30, 0, 1) * clamp(1 - sd / 18, .25, 1); if (M.art) bq *= .5;
     return { q: .35 * tq + .65 * bq, tq, bq, sd };
   },
   onPointer(x, y, w, h) {
@@ -1589,7 +1596,7 @@ const bhArcher = bhStd({ id: 'bhArcher', name: '집중력', ic: '💣', grad: '#
   },
   update(dt) {
     this.tt += dt; this.recoil = Math.max(0, this.recoil - dt * 4); this.flash = Math.max(0, this.flash - dt * 5); this.msgT = Math.max(0, this.msgT - dt);
-    this.fh.push([this.tt, M.focus]); while (this.fh.length && this.tt - this.fh[0][0] > 2) this.fh.shift();
+    this.fh.push([this.tt, modeV()]); while (this.fh.length && this.tt - this.fh[0][0] > 2) this.fh.shift();
     const w = this.cw, h = this.ch;
     if (this.arm) { this.arm.t += dt; if (this.arm.t > Math.max(1.5, CFG.bhCannonWin)) { this.arm = null; this.winMiss++; this.say('시간 초과 — 다음 띵을 기다리세요', false); } }
     // 조준점(포신 방향) 부드럽게 이동
@@ -1796,7 +1803,7 @@ const bhSunrise = bhStd({ id: 'bhSunrise', name: '뇌건강 2단계', ic: '✝�
   },
   update(dt, s) {
     this.t += dt; this.pulse = Math.max(0, this.pulse - dt * .9); this.lineT = Math.max(0, this.lineT - dt);
-    const tg = s.rewarding ? 1 : (src === 'none' ? .3 : .2 + M.relax / 100 * .25); this.lv += (tg - this.lv) * Math.min(1, dt * (tg > this.lv ? .5 : .4));
+    const tg = s.rewarding ? 1 : (src === 'none' ? .3 : .2 + modeV() / 100 * .25); this.lv += (tg - this.lv) * Math.min(1, dt * (tg > this.lv ? .5 : .4));
   },
   reward: defReward('relax'),
   draw(ctx, w, h, s) {
@@ -1835,7 +1842,7 @@ const bhRace = bhStd({ id: 'bhRace', name: '자동차 경주', ic: '🏎️', gr
   onFeedback() { this.boost = 1; },
   curve(z) { return Math.sin(z * .0021) * .9 + Math.sin(z * .0053 + 1) * .5; },
   update(dt, s) {
-    this.t += dt; this.boost = Math.max(0, this.boost - dt * .6); const sv = (M.smr + M.lb) / 2, mx = 120, tg0 = s.rewarding ? mx * (.6 + .4 * sv / 100) : (src === 'none' ? 40 : 14 + sv / 100 * 30), tg = tg0 * (1 + .25 * this.boost);
+    this.t += dt; this.boost = Math.max(0, this.boost - dt * .6); const sv = modeV(), mx = 120, tg0 = s.rewarding ? mx * (.6 + .4 * sv / 100) : (src === 'none' ? 40 : 14 + sv / 100 * 30), tg = tg0 * (1 + .25 * this.boost);
     this.v += (tg - this.v) * Math.min(1, dt * (tg > this.v ? .5 : .8)); this.pos += this.v * dt; this.dist += this.v * dt;
     this.cv += (this.curve(this.pos + 220) - this.cv) * Math.min(1, dt * 3);
     if (this.dist >= this.LAP * this.lap) { this.lap++; tone(880, .2, .2); setTimeout(() => tone(1175, .3, .2), 140); }
@@ -1877,12 +1884,49 @@ const bhRace = bhStd({ id: 'bhRace', name: '자동차 경주', ic: '🏎️', gr
 [bhBreath, bhBasic, bhFountain, bhArcher, bhTangram, bhSunrise, bhRace].forEach(g => GAMES.push(g));
 // 메뉴 순서: 호흡 · 기본 · 뇌이완3 · 집중력 · 사고력 · 뇌건강2 · 자동차
 GAMES.splice(0, GAMES.length, ...GAMES.filter(g => g.mode !== 'bh'), ...['bhBreath', 'bhBasic', 'bhFountain', 'bhArcher', 'bhTangram', 'bhSunrise', 'bhRace'].map(id => GAMES.find(g => g.id === id)));
+
+/* ---------- 훈련모드 (휴식 / 주의력 / 집중) : 브레인헬스 훈련 전체의 피드백 지표·설정을 바꿉니다 ---------- */
+const TMODES = {
+  rest:  { n: '휴식', ic: '🌿', metric: 'relax', hud: '이완 (α/β)', desc: '전체 알파(8–13Hz) ÷ 베타 비율을 올립니다 — 긴장을 풀수록 피드백',
+           cfg: { rewardPct: 50, smoothSec: 4, gain: 1.0, ratchetStep: 2, ratchetFollow: 6, ratchetZone: 10 } },
+  attn:  { n: '주의력', ic: '🎯', metric: 'smr', hud: 'SMR·저베타', desc: '우뇌 SMR(12–15Hz) + 좌뇌 저베타(15–18Hz)를 올리고, 세타·고베타는 낮게 유지해야 피드백',
+           cfg: { rewardPct: 55, smoothSec: 3, gain: 1.0, ratchetStep: 2, ratchetFollow: 4, ratchetZone: 8, inhibitPct: 60, smrMode: 0 } },
+  focus: { n: '집중', ic: '⚡', metric: 'focus', hud: '집중 (β/α+θ)', desc: '전두엽 베타 ÷ (알파+세타)를 올립니다. 고베타(근전도·긴장)가 높으면 피드백 없음',
+           cfg: { rewardPct: 58, smoothSec: 2, gain: 1.1, ratchetStep: 3, ratchetFollow: 3.5, ratchetZone: 6, inhibitPct: 65 } },
+};
+let TMODE = (() => { try { const v = localStorage.getItem('tmode'); return TMODES[v] ? v : 'attn'; } catch (e) { return 'attn'; } })();
+const tm = () => TMODES[TMODE];
+const modeV = () => TMODE === 'attn' ? (M.smr + M.lb) / 2 : TMODE === 'focus' ? M.focus : M.relax;
+const modeAdapt = () => { if (TMODE === 'attn') { const m = +CFG.smrMode; return m === 1 ? M.smr : m === 2 ? M.lb : Math.min(M.smr, M.lb); } return TMODE === 'focus' ? M.focus : M.relax; };
+const modeInhib = () => TMODE === 'attn' ? (M.th <= CFG.inhibitPct && M.hb <= CFG.inhibitPct) : TMODE === 'focus' ? M.hb <= CFG.inhibitPct : true;
+const modeReward = s => {
+  if (!M.ready) return false;
+  const h = s && s.rewarding ? 3 : 0;
+  if (TMODE === 'attn') { const m = +CFG.smrMode, okR = M.smr >= TH() - h, okL = M.lb >= TH() - h, act = m === 1 ? okR : m === 2 ? okL : (okR && okL); return act && M.th <= CFG.inhibitPct + h && M.hb <= CFG.inhibitPct + h; }
+  if (TMODE === 'focus') return M.focus >= TH() - h && M.hb <= CFG.inhibitPct + h;
+  return M.relax >= TH() - h;
+};
+const modeHud = () => ({ v: modeV(), thr: sess && sess.ctl ? sess.ctl.thr : CFG.rewardPct,
+  lbl: TMODE === 'attn' ? '좌 ' + Math.round(M.lb) + ' · 우 ' + Math.round(M.smr) : String(Math.round(modeV())) });
+[bhBreath, bhBasic, bhFountain, bhArcher, bhTangram, bhSunrise, bhRace].forEach(g => {
+  g.reward = modeReward; g.adaptVal = modeAdapt; g.inhibOK = modeInhib; g.val = modeV; g.hud = modeHud;
+  Object.defineProperty(g, 'metric', { get: () => tm().metric, configurable: true });
+  Object.defineProperty(g, 'hudLbl', { get: () => tm().hud, configurable: true });
+});
 ADAPT_IDS.push('bhBreath', 'bhBasic', 'bhFountain', 'bhArcher', 'bhTangram', 'bhSunrise', 'bhRace'); FB_IDS.push('bhBreath', 'bhBasic', 'bhFountain', 'bhArcher', 'bhTangram', 'bhSunrise', 'bhRace');
 const canvasW = () => stage.getBoundingClientRect().width, canvasH = () => stage.getBoundingClientRect().height;
 
 const MODES = [
-  { id:'bh', cls:'bh', title:'✨ 브레인헬스 · 튼튼뇌훈련', sub:'훈련을 고르세요 · 피드백 방식(소리·임계)은 설정 탭에서 조절합니다' },
+  { id:'bh', cls:'bh', title:'✨ 브레인헬스 · 튼튼뇌훈련', sub:'위에서 훈련모드(휴식·주의력·집중)를 고른 뒤 훈련을 시작하세요 · 소리·임계 방식은 설정 탭에서 조절합니다' },
 ];
+const TMCFG_LBL = { rewardPct: '시작 임계', smoothSec: '지표 스무딩', gain: '감도', ratchetStep: '레벨업 폭', ratchetFollow: '내리기까지', ratchetZone: '보상 구간 폭', inhibitPct: '억제 한도' }, TMCFG_U = { rewardPct: '점', smoothSec: '초', gain: '×', ratchetStep: '점', ratchetFollow: '초', ratchetZone: '점', inhibitPct: '점' };
+function renderTmBar() {
+  const m = tm();
+  $('tmBar').innerHTML = `<div class="row"><b>훈련모드</b>${Object.entries(TMODES).map(([k, v]) => `<button class="tmB${k === TMODE ? ' on' : ''}" data-tm="${k}">${v.ic} ${v.n}</button>`).join('')}</div>
+   <p class="dsc"><b style="color:#cfd8ea">${m.n}</b> — ${m.desc}<br>설정: ${Object.entries(m.cfg).filter(([k]) => TMCFG_LBL[k]).map(([k, v]) => `${TMCFG_LBL[k]} ${v}${TMCFG_U[k]}`).join(' · ')}</p>`;
+  $('tmBar').querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { TMODE = b.dataset.tm; try { localStorage.setItem('tmode', TMODE); } catch (e) {} renderTmBar(); });
+}
+renderTmBar();
 $('modes').innerHTML = MODES.map(m => `<div class="mode ${m.cls}"><h3>${m.title}</h3><p>${m.sub}</p>${GAMES.filter(g => g.mode === m.id).map(g => `<button class="tr${g.ic ? ' bhc' : ''}" data-g="${g.id}"${g.grad ? ` style="--g:${g.grad.split(',')[0]};--g2:${g.grad.split(',')[1]}"` : ''}>${g.ic ? `<i>${g.ic}</i>` : ''}<b>${g.name}</b><span>${g.desc}</span></button>`).join('')}</div>`).join('');
 $('modes').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) startSession(b.dataset.g); });
 
@@ -1892,8 +1936,9 @@ function startSession(id) {
   const g = GAMES.find(x => x.id === id);
   if (g.needSignal && src === 'none') { toast('Muse 연결 또는 데모 모드를 먼저 켜세요'); return; }
   if (CFG.sound) { try { ac(); } catch (e) {} }
+  let cfgBak = null; if (g.mode === 'bh') { cfgBak = {}; for (const [k, v] of Object.entries(tm().cfg)) { cfgBak[k] = CFG[k]; CFG[k] = v; } }
   const ctl = new ThrCtl(); ctl.reset(g.adaptVal ? g.adaptVal() : (g.metric ? M[g.metric] : 50));
-  sess = { g, ctl, t: 0, dur: g.dur ? g.dur() : CFG.sessionMin * 60, rewardT: 0, sumV: 0, nV: 0, artT: 0, rewarding: false, done: false, dings: 0, fbN: 0, wasRew: false };
+  sess = { cfgBak, tmode: TMODE, g, ctl, t: 0, dur: g.dur ? g.dur() : CFG.sessionMin * 60, rewardT: 0, sumV: 0, nV: 0, artT: 0, rewarding: false, done: false, dings: 0, fbN: 0, wasRew: false };
   lastFbT = -1e9;
   dbgReset();
   g.init(sess);
@@ -1905,6 +1950,7 @@ function startSession(id) {
 function endSession(abort) {
   const s = sess; if (!s || s.done) return; s.done = true;
   if (s.g.end) s.g.end();
+  if (s.cfgBak) { Object.assign(CFG, s.cfgBak); s.cfgBak = null; }
   fbStop();
   if (abort) { closeStage(); return; }
   const score = s.g.score(s), lines = s.g.summary(s);
