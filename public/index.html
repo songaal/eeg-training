@@ -2372,20 +2372,31 @@ function rpFoot(R, n) {
   return (n === 1 ? `<div class="rpFoot"><div class="a">측정자</div><div class="b">${i.examiner || '-'}</div><div class="a">파일명</div><div class="b">${fn}</div></div>` : '') + `<div class="rpPg">- ${n} -</div>`;
 }
 function draw3D(cv, rowsAll, nClosed) {
+  // 가로 = 시간(왼쪽 폐안 → 오른쪽 개안), 깊이 = 주파수(앞 45Hz → 뒤 1Hz), 높이 = 세기(µV)
   const W = 1000, H = 300; cv.width = W; cv.height = H; const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, W, H);
-  const rows = rowsAll, nr = rows.length; if (nr < 2) return;
+  const rows = rowsAll, nt = rows.length, nf = EXCOLS; if (nt < 2) return;
   const all = rows.flat().sort((a, b) => a - b), p98 = (all[Math.floor(all.length * .98)] || 0) / 10, nice = [10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200], TOP = nice.find(v => v >= p98 * 1.15) || 200;
-  const padL = 70, Dx = 170, Dy = 80, Hh = 140, baseY = H - 50, Wx = W - padL - 40 - Dx, X = (x, z) => padL + x / EXCOLS * Wx + z / nr * Dx, Y = (h, z) => baseY - z / nr * Dy - clamp(h, 0, TOP) / TOP * Hh;
+  const padL = 70, Dx = 150, Dy = 80, Hh = 140, baseY = H - 50, Wx = W - padL - 60 - Dx;
+  const X = (t, d) => padL + t / (nt - 1) * Wx + d / nf * Dx, Y = (h, d) => baseY - d / nf * Dy - clamp(h, 0, TOP) / TOP * Hh;
+  const val = (t, d) => rows[t][nf - 1 - d] / 10;   // d=0(앞)=높은 주파수, d=nf-1(뒤)=낮은 주파수
   ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1; ctx.fillStyle = '#666'; ctx.font = '10px sans-serif';
-  ctx.beginPath(); ctx.moveTo(X(0, 0), baseY); ctx.lineTo(X(EXCOLS, 0), baseY); ctx.lineTo(X(EXCOLS, nr), Y(0, nr)); ctx.lineTo(X(0, nr), Y(0, nr)); ctx.closePath(); ctx.stroke();
-  for (let v = 0; v <= TOP + 1e-9; v += TOP / 5) { ctx.beginPath(); ctx.moveTo(X(0, nr), Y(v, nr)); ctx.lineTo(X(0, nr) - 4, Y(v, nr)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(+v.toFixed(1), X(0, nr) - 6, Y(v, nr) + 3); }
-  ctx.textAlign = 'center'; for (let f = 0; f <= 40; f += 10) ctx.fillText(f + 'Hz', X(f * 2 - 2, 0), baseY + 14);
-  for (let z = nr - 2; z >= 0; z--) for (let x = 0; x < EXCOLS - 1; x++) {
-    const a = rows[z][x] / 10, b = rows[z][x + 1] / 10, c = rows[z + 1][x + 1] / 10, d = rows[z + 1][x] / 10, hv = (a + b + c + d) / 4, [r, g, bl] = jet(hv / TOP * .92 + .05);
-    ctx.fillStyle = `rgb(${r},${g},${bl})`; ctx.beginPath(); ctx.moveTo(X(x, z), Y(a, z)); ctx.lineTo(X(x + 1, z), Y(b, z)); ctx.lineTo(X(x + 1, z + 1), Y(c, z + 1)); ctx.lineTo(X(x, z + 1), Y(d, z + 1)); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(X(0, 0), baseY); ctx.lineTo(X(nt - 1, 0), baseY); ctx.lineTo(X(nt - 1, nf), Y(0, nf)); ctx.lineTo(X(0, nf), Y(0, nf)); ctx.closePath(); ctx.stroke();
+  for (let v = 0; v <= TOP + 1e-9; v += TOP / 5) { ctx.beginPath(); ctx.moveTo(X(0, nf), Y(v, nf)); ctx.lineTo(X(0, nf) - 4, Y(v, nf)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(+v.toFixed(1), X(0, nf) - 6, Y(v, nf) + 3); }
+  for (let z = nf - 2; z >= 0; z--) for (let t = 0; t < nt - 1; t++) {
+    const a = val(t, z), b = val(t + 1, z), c = val(t + 1, z + 1), d = val(t, z + 1), hv = (a + b + c + d) / 4, [r, g, bl] = jet(hv / TOP * .92 + .05);
+    ctx.fillStyle = `rgb(${r},${g},${bl})`; ctx.beginPath(); ctx.moveTo(X(t, z), Y(a, z)); ctx.lineTo(X(t + 1, z), Y(b, z)); ctx.lineTo(X(t + 1, z + 1), Y(c, z + 1)); ctx.lineTo(X(t, z + 1), Y(d, z + 1)); ctx.closePath(); ctx.fill();
   }
-  ctx.fillStyle = '#444'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
-  ctx.textAlign = 'right'; ctx.fillText('깊이 방향 = 시간 (앞쪽 폐안 ' + nClosed + '초 → 뒤쪽 개안)', W - 20, H - 8);
+  ctx.fillStyle = '#666'; ctx.font = '10px sans-serif';
+  // 시간축(앞쪽 가장자리): 폐안/개안 구분과 초 눈금
+  ctx.textAlign = 'center'; const nOpen = nt - nClosed - 1;
+  [[0, '0s'], [nClosed - 1, nClosed + 's'], [nt - 1, nOpen + 's']].forEach(([t, l]) => ctx.fillText(l, X(t, 0), baseY + 14));
+  ctx.fillStyle = '#444'; ctx.font = '11px sans-serif';
+  ctx.fillText('폐안', (X(0, 0) + X(nClosed - 1, 0)) / 2, baseY + 28); ctx.fillText('개안', (X(nClosed + 1, 0) + X(nt - 1, 0)) / 2, baseY + 28);
+  // 깊이축(오른쪽 가장자리): 주파수
+  ctx.fillStyle = '#666'; ctx.font = '10px sans-serif'; ctx.textAlign = 'left';
+  [1, 10, 20, 30, 40].forEach(f => { const d = nf - 1 - (f - 1) * 2; ctx.fillText(f + 'Hz', X(nt - 1, d) + 6, Y(0, d) + 3); });
+  ctx.fillStyle = '#444'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText('가로 = 시간 · 깊이 = 주파수(앞 높음 → 뒤 낮음) · 높이 = 세기', W - 20, H - 8);
   ctx.textAlign = 'left'; ctx.fillText('µV', 14, 20);
 }
 function rpPage3(R) {
