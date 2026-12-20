@@ -1777,12 +1777,11 @@ const bhTangram = bhStd({ id: 'bhTangram', name: '사고력', ic: '🧩', grad: 
     const g = this.tf(w, h), v = this.vis, path = q => { ctx.beginPath(); q.forEach((a, i) => i ? ctx.lineTo(...a) : ctx.moveTo(...a)); ctx.closePath(); };
     // 전체 그림 테두리 (집중할 때만 보임)
     const sil = this.sil(w, h, g); ctx.globalAlpha = .03 + .12 * v; ctx.drawImage(sil.fill, 0, 0, w, h); ctx.globalAlpha = .06 + .9 * v; ctx.drawImage(sil.line, 0, 0, w, h); ctx.globalAlpha = 1;
-    if (this.hl) { path(this.scr(this.hl.poly, g)); ctx.fillStyle = 'rgba(128,237,153,.3)'; ctx.fill(); ctx.strokeStyle = '#80ed99'; ctx.lineWidth = 3; ctx.stroke(); }
     if (v < .12) text(ctx, '집중하면 그림의 테두리가 나타나요', w * .27, h * .45, 14, 'rgba(200,215,255,.8)');
     // 트레이 안내
     text(ctx, '조각 · 끌어서 이동 / 클릭·우클릭·휠 = 왼쪽 회전', w * .765, h * .15, 12, '#8a93a1');
     // 조각 (놓인 것 먼저)
-    for (const p of this.z) { if (!p.placed) continue; const q = this.pp(p, g, true); path(q); glow(ctx, TGC[p.t], 12); ctx.fillStyle = TGC[p.t] + (this.celeb > 0 ? 'ff' : 'dd'); ctx.fill(); noGlow(ctx); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    for (const p of this.z) { if (!p.placed) continue; const q = this.pp(p, g, true); path(q); glow(ctx, TGC[p.t], 10); ctx.fillStyle = TGC[p.t]; ctx.fill(); noGlow(ctx); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
     for (const p of this.z) { if (p.placed) continue; const q = this.pp(p, g, true), dr = this.drag && this.drag.p === p; path(q); glow(ctx, TGC[p.t], dr ? 24 : 10); ctx.fillStyle = TGC[p.t]; ctx.fill(); noGlow(ctx); ctx.strokeStyle = '#fff'; ctx.lineWidth = dr ? 2.5 : 1.5; ctx.stroke(); }
     // 집중 게이지
     const bx = g.ox, by = h * .87, bw = Math.min(220, w * .4); rr(ctx, bx, by, bw, 7, 4); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); rr(ctx, bx, by, Math.max(6, bw * v), 7, 4); ctx.fillStyle = v > .4 ? '#80ed99' : '#ffd166'; ctx.fill();
