@@ -1401,7 +1401,7 @@ const bhBasic = bhStd({ id: 'bhBasic', name: '기본 훈련', ic: '🟢', grad: 
         }
       }
     }
-    this.pulseT += dt; this.bump = this.pulseT < .9 ? Math.sin(this.pulseT / .9 * Math.PI) : 0;   // 띵 순간에만 잠깐 커졌다 복귀
+    this.pulseT += dt; this.bump = this.pulseT < 1.8 ? Math.sin(this.pulseT / 1.8 * Math.PI) : 0;   // 띵 순간에만 잠깐 커졌다 복귀
   },
   reward: s => GAMES.find(g => g.id === 'smr').reward(s), adaptVal: () => GAMES.find(g => g.id === 'smr').adaptVal(), inhibOK: () => GAMES.find(g => g.id === 'smr').inhibOK(),
   val: () => (M.smr + M.lb) / 2, hud() { return { v: (M.smr + M.lb) / 2, thr: sess && sess.ctl ? sess.ctl.thr : CFG.rewardPct, lbl: '좌 ' + Math.round(M.lb) + ' · 우 ' + Math.round(M.smr) }; },
@@ -1409,7 +1409,7 @@ const bhBasic = bhStd({ id: 'bhBasic', name: '기본 훈련', ic: '🟢', grad: 
     vgrad(ctx, w, h, [[0, '#070b1f'], [1, '#14183f']]);
     const narrow = w < 560, ox = narrow ? w * .26 : w * .27, oy = h * .56, base = Math.min(w, h) * (narrow ? .09 : .1), rad = base * (1 + this.bump * 1.25);
     const col = mix('#3ddc84', '#ffe66d', this.bump);
-    if (this.pulseT < 1.3) { const ph = this.pulseT / 1.3; ctx.beginPath(); ctx.arc(ox, oy, rad * (1 + ph * .9), 0, 7); ctx.strokeStyle = '#ffe66d' + Math.round((1 - ph) * 110).toString(16).padStart(2, '0'); ctx.lineWidth = 2; ctx.stroke(); }
+    if (this.pulseT < 2.4) { const ph = this.pulseT / 2.4; ctx.beginPath(); ctx.arc(ox, oy, rad * (1 + ph * .9), 0, 7); ctx.strokeStyle = '#ffe66d' + Math.round((1 - ph) * 110).toString(16).padStart(2, '0'); ctx.lineWidth = 2; ctx.stroke(); }
     ctx.beginPath(); ctx.arc(ox, oy, base * 1.35, 0, 7); ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.setLineDash([4, 6]); ctx.lineWidth = 1; ctx.stroke(); ctx.setLineDash([]);
     const g = ctx.createRadialGradient(ox - rad * .3, oy - rad * .3, rad * .1, ox, oy, rad); g.addColorStop(0, '#ffffffcc'); g.addColorStop(.25, col); g.addColorStop(1, mix(col.slice(0, 7), '#0b1030', .55));
     glow(ctx, col, 18 + this.bump * 46); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, rad, 0, 7); ctx.fill(); noGlow(ctx);
@@ -1692,10 +1692,10 @@ const bhTangram = bhStd({ id: 'bhTangram', name: '사고력', ic: '🧩', grad: 
   ensure(w, h) {
     if (this.pcs) return; const g = this.tf(w, h), tx0 = w * .56, tw = w * .41, ty0 = h * .2, th = h * .66, cols = 2, rows = 4;
     const order = this.slots.map((s, i) => i).sort(() => Math.random() - .5);
-    this.pcs = this.slots.map((s, i) => { const c = this.cen(s.poly), k = order[i]; return { t: s.t, rel: s.poly.map(([x, y]) => [x - c[0], -(y - c[1])]), x: tx0 + ((k % cols) + .5) * tw / cols + rand(-8, 8), y: ty0 + (Math.floor(k / cols) + .5) * th / rows + rand(-6, 6), ang: [45, 90, 135, 180, 225, 270, 315][Math.floor(Math.random() * 7)], placed: false, slot: null }; });
+    this.pcs = this.slots.map((s, i) => { const c = this.cen(s.poly), k = order[i]; return { t: s.t, rel: s.poly.map(([x, y]) => [x - c[0], -(y - c[1])]), x: tx0 + ((k % cols) + .5) * tw / cols + rand(-8, 8), y: ty0 + (Math.floor(k / cols) + .5) * th / rows + rand(-6, 6), ang: [45, 90, 135, 180, 225, 270, 315][Math.floor(Math.random() * 7)], placed: false, slot: null }; }); this.pcs.forEach(q => q.ad = q.ang);
     this.z = this.pcs.slice();
   },
-  pp(p, g) { const a = p.ang * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a); return p.rel.map(([x, y]) => [p.x + x * g.u * ca - y * g.u * sa, p.y + x * g.u * sa + y * g.u * ca]); },
+  pp(p, g, disp) { const a = (disp && p.ad != null ? p.ad : p.ang) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a); return p.rel.map(([x, y]) => [p.x + x * g.u * ca - y * g.u * sa, p.y + x * g.u * sa + y * g.u * ca]); },
   match(p, g, px = p.x, py = p.y) {
     const V = this.pp(p, g); let best = null;
     for (const s of this.slots) {
@@ -1717,8 +1717,10 @@ const bhTangram = bhStd({ id: 'bhTangram', name: '사고력', ic: '🧩', grad: 
     xf.fillStyle = '#fff'; xf.strokeStyle = '#fff'; xf.lineWidth = 1.5; for (const sl of this.slots) { xf.beginPath(); this.scr(sl.poly, g).forEach((a, i) => i ? xf.lineTo(...a) : xf.moveTo(...a)); xf.closePath(); xf.fill(); xf.stroke(); }
     this._sk = key; this._sc = { line: cl, fill: cf }; return this._sc;
   },
-  pickPiece(x, y, w, h) { this.ensure(w, h); const g = this.tf(w, h); for (let i = this.z.length - 1; i >= 0; i--) { const p = this.z[i]; if (!p.placed && this.inPoly([x, y], this.pp(p, g))) return p; } return null; },
-  rotate(p) { p.ang = (p.ang + 315) % 360; tone(300, .06, .1); },   // 왼쪽(반시계) 45° 회전
+  pickPiece(x, y, w, h) { this.ensure(w, h); const g = this.tf(w, h); for (let i = this.z.length - 1; i >= 0; i--) { const p = this.z[i]; if (!p.placed && this.inPoly([x, y], this.pp(p, g))) return p; }
+    let best = null, bd = g.u * .8; for (const p of this.z) { if (p.placed) continue; const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = p; } }   // 조각 바로 위가 아니어도 가까우면 선택
+    return best; },
+  rotate(p) { p.ang = (p.ang + 315) % 360; tone(300, .06, .1); this.hl = null; },   // 왼쪽(반시계) 45° 회전
   onRight(x, y, w, h) { const p = this.drag ? this.drag.p : this.pickPiece(x, y, w, h); if (p) this.rotate(p); },
   onPointer(x, y, w, h) {
     const p = this.pickPiece(x, y, w, h); if (!p) return; const now = performance.now();
@@ -1741,6 +1743,7 @@ const bhTangram = bhStd({ id: 'bhTangram', name: '사고력', ic: '🧩', grad: 
   },
   onFeedback() { this.hold = 5; this.flash = 1; },
   update(dt, s) {
+    if (this.pcs) for (const q of this.pcs) { const df = ((q.ang - q.ad + 540) % 360) - 180; q.ad += df * Math.min(1, dt * 16); }
     this.t += dt; this.flash = Math.max(0, this.flash - dt * 1.5); this.hold = Math.max(0, this.hold - dt); this.msgT = Math.max(0, this.msgT - dt);
     const on = src === 'none' || !M.ready || s.rewarding || this.hold > 0; this.vis = clamp(this.vis + (on ? dt / .7 : -dt / 3), 0, 1);
     if (this.celeb > 0) { this.celeb -= dt; if (this.celeb <= 0) { this.fi++; this.load(); } }
@@ -1755,10 +1758,10 @@ const bhTangram = bhStd({ id: 'bhTangram', name: '사고력', ic: '🧩', grad: 
     if (this.hl) { path(this.scr(this.hl.poly, g)); ctx.fillStyle = 'rgba(128,237,153,.3)'; ctx.fill(); ctx.strokeStyle = '#80ed99'; ctx.lineWidth = 3; ctx.stroke(); }
     if (v < .12) text(ctx, '집중하면 그림의 테두리가 나타나요', w * .27, h * .45, 14, 'rgba(200,215,255,.8)');
     // 트레이 안내
-    text(ctx, '조각 · 끌어서 이동 / 우클릭(더블탭) = 왼쪽 회전', w * .765, h * .15, 12, '#8a93a1');
+    text(ctx, '조각 · 끌어서 이동 / 우클릭·휠(더블탭) = 왼쪽 회전', w * .765, h * .15, 12, '#8a93a1');
     // 조각 (놓인 것 먼저)
-    for (const p of this.z) { if (!p.placed) continue; const q = this.pp(p, g); path(q); glow(ctx, TGC[p.t], 12); ctx.fillStyle = TGC[p.t] + (this.celeb > 0 ? 'ff' : 'dd'); ctx.fill(); noGlow(ctx); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.stroke(); }
-    for (const p of this.z) { if (p.placed) continue; const q = this.pp(p, g), dr = this.drag && this.drag.p === p; path(q); glow(ctx, TGC[p.t], dr ? 24 : 10); ctx.fillStyle = TGC[p.t]; ctx.fill(); noGlow(ctx); ctx.strokeStyle = '#fff'; ctx.lineWidth = dr ? 2.5 : 1.5; ctx.stroke(); }
+    for (const p of this.z) { if (!p.placed) continue; const q = this.pp(p, g, true); path(q); glow(ctx, TGC[p.t], 12); ctx.fillStyle = TGC[p.t] + (this.celeb > 0 ? 'ff' : 'dd'); ctx.fill(); noGlow(ctx); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    for (const p of this.z) { if (p.placed) continue; const q = this.pp(p, g, true), dr = this.drag && this.drag.p === p; path(q); glow(ctx, TGC[p.t], dr ? 24 : 10); ctx.fillStyle = TGC[p.t]; ctx.fill(); noGlow(ctx); ctx.strokeStyle = '#fff'; ctx.lineWidth = dr ? 2.5 : 1.5; ctx.stroke(); }
     // 집중 게이지
     const bx = g.ox, by = h * .87, bw = Math.min(220, w * .4); rr(ctx, bx, by, bw, 7, 4); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); rr(ctx, bx, by, Math.max(6, bw * v), 7, 4); ctx.fillStyle = v > .4 ? '#80ed99' : '#ffd166'; ctx.fill();
     text(ctx, v > .4 ? '테두리 보임 — 조각을 맞춰 보세요' : '집중해서 테두리를 나타내세요', bx + bw / 2, by + 24, 12, '#c9d3e6');
@@ -1978,8 +1981,11 @@ const stage = $('stage');
 stage.addEventListener('pointermove', e => { if (!sess || sess.done || !sess.g.onMove) return; const r = stage.getBoundingClientRect(); sess.g.onMove(e.clientX - r.left, e.clientY - r.top); });
 addEventListener('pointerup', () => { if (sess && !sess.done && sess.g.onUp) sess.g.onUp(); });
 stage.style.touchAction = 'none';
-stage.addEventListener('contextmenu', e => { e.preventDefault(); if (!sess || sess.done || !sess.g.onRight) return; const r = stage.getBoundingClientRect(); sess.g.onRight(e.clientX - r.left, e.clientY - r.top, r.width, r.height); });
-stage.addEventListener('pointerdown', e => { if (e.button || !sess || sess.done || !sess.g.onPointer) return; const r = stage.getBoundingClientRect(); sess.g.onPointer(e.clientX - r.left, e.clientY - r.top, r.width, r.height); });
+stage.addEventListener('contextmenu', e => e.preventDefault());
+const rotAt = e => { if (!sess || sess.done || !sess.g.onRight) return false; const r = stage.getBoundingClientRect(); sess.g.onRight(e.clientX - r.left, e.clientY - r.top, r.width, r.height); return true; };
+let lastWheel = 0;
+stage.addEventListener('wheel', e => { if (sess && !sess.done && sess.g.onRight) { e.preventDefault(); const n = performance.now(); if (n - lastWheel > 160) { lastWheel = n; rotAt(e); } } }, { passive: false });
+stage.addEventListener('pointerdown', e => { if (e.button === 2 || (e.button === 0 && e.ctrlKey)) { e.preventDefault(); rotAt(e); return; } if (e.button || !sess || sess.done || !sess.g.onPointer) return; const r = stage.getBoundingClientRect(); sess.g.onPointer(e.clientX - r.left, e.clientY - r.top, r.width, r.height); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (sess && !sess.done) { e.preventDefault(); endSession(false); } else if (sess && $('overlay').classList.contains('show')) closeStage(); return; } if (sess && !sess.done && sess.g.onKey && e.code === 'Space') { e.preventDefault(); sess.g.onKey(e); } });
 
