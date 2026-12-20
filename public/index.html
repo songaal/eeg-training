@@ -1744,17 +1744,18 @@ const bhTangram = bhStd({ id: 'bhTangram', name: '사고력', ic: '🧩', grad: 
   rotate(p) { p.ang = (p.ang + 315) % 360; tone(300, .06, .1); this.hl = null; },   // 왼쪽(반시계) 45° 회전
   onRight(x, y, w, h) { const p = this.drag ? this.drag.p : this.pickPiece(x, y, w, h); if (p) this.rotate(p); },
   onPointer(x, y, w, h) {
-    const p = this.pickPiece(x, y, w, h); if (!p) return; const now = performance.now();
-    if (this.lastTap[1] === p && now - this.lastTap[0] < 350) { this.rotate(p); this.lastTap = [0, null]; return; }
-    this.lastTap = [now, p]; this.z.splice(this.z.indexOf(p), 1); this.z.push(p); this.drag = { p, ox: x - p.x, oy: y - p.y };
+    const p = this.pickPiece(x, y, w, h); if (!p) return;
+    this.z.splice(this.z.indexOf(p), 1); this.z.push(p); this.drag = { p, ox: x - p.x, oy: y - p.y, sx: x, sy: y, moved: false };
   },
   onMove(x, y) {
     if (!this.drag) return; const p = this.drag.p, g = this.tf(this.cw || 800, this.ch || 500), rx = x - this.drag.ox, ry = y - this.drag.oy;
+    if (!this.drag.moved && Math.hypot(x - this.drag.sx, y - this.drag.sy) < 6) return; this.drag.moved = true;
     p.x = rx; p.y = ry; this.hl = null;
     if (this.vis > .4) { const b = this.match(p, g, rx, ry); if (b && b.d < g.u * 1.1) { const f = Math.pow(clamp(1 - b.d / (g.u * 1.1), 0, 1), .8) * .85; p.x = rx + (b.sc[0] - rx) * f; p.y = ry + (b.sc[1] - ry) * f; this.hl = b.s; } }
   },
   onUp() {
-    if (!this.drag) return; const p = this.drag.p; this.drag = null; const g = this.tf(this.cw || 800, this.ch || 500); this.hl = null;
+    if (!this.drag) return; const p = this.drag.p, moved = this.drag.moved; this.drag = null; const g = this.tf(this.cw || 800, this.ch || 500); this.hl = null;
+    if (!moved) { this.rotate(p); return; }   // 클릭(끌지 않음) = 왼쪽 45° 회전
     const b = this.match(p, g);
     if (b && b.d < g.u * .5) {
       if (this.vis < .4) { this.msg = '집중하면 테두리가 보여요'; this.msgT = 1.8; return; }
@@ -1779,7 +1780,7 @@ const bhTangram = bhStd({ id: 'bhTangram', name: '사고력', ic: '🧩', grad: 
     if (this.hl) { path(this.scr(this.hl.poly, g)); ctx.fillStyle = 'rgba(128,237,153,.3)'; ctx.fill(); ctx.strokeStyle = '#80ed99'; ctx.lineWidth = 3; ctx.stroke(); }
     if (v < .12) text(ctx, '집중하면 그림의 테두리가 나타나요', w * .27, h * .45, 14, 'rgba(200,215,255,.8)');
     // 트레이 안내
-    text(ctx, '조각 · 끌어서 이동 / 우클릭·휠(더블탭) = 왼쪽 회전', w * .765, h * .15, 12, '#8a93a1');
+    text(ctx, '조각 · 끌어서 이동 / 클릭·우클릭·휠 = 왼쪽 회전', w * .765, h * .15, 12, '#8a93a1');
     // 조각 (놓인 것 먼저)
     for (const p of this.z) { if (!p.placed) continue; const q = this.pp(p, g, true); path(q); glow(ctx, TGC[p.t], 12); ctx.fillStyle = TGC[p.t] + (this.celeb > 0 ? 'ff' : 'dd'); ctx.fill(); noGlow(ctx); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.stroke(); }
     for (const p of this.z) { if (p.placed) continue; const q = this.pp(p, g, true), dr = this.drag && this.drag.p === p; path(q); glow(ctx, TGC[p.t], dr ? 24 : 10); ctx.fillStyle = TGC[p.t]; ctx.fill(); noGlow(ctx); ctx.strokeStyle = '#fff'; ctx.lineWidth = dr ? 2.5 : 1.5; ctx.stroke(); }
