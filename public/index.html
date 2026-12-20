@@ -140,6 +140,109 @@
   }
   button, nav button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
   footer { color:var(--mute); font-size:11px; padding:0 18px 24px; line-height:1.6; }
+
+  /* ===== 뇌기능 검사 ===== */
+  .exForm { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .exForm label { display:block; font-size:12px; color:var(--mute); }
+  .exForm input, .exForm select { display:block; width:100%; margin-top:3px; background:#0e1218; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:7px 8px; font-size:13px; font-family:inherit; }
+  .exForm .wide { grid-column:span 2; }
+  #exRun { display:none; text-align:center; }
+  #exRun.show { display:block; }
+  #exRun .ph { font-size:22px; font-weight:700; margin:4px 0; }
+  #exRun .cd { font-size:54px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1; }
+  #exRun .msg { color:var(--warn); margin:6px 0 10px; font-size:15px; }
+  #exRun .bar { margin:8px auto; max-width:520px; }
+  .exItem { display:flex; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid #1f2530; font-size:13px; flex-wrap:wrap; }
+  .exItem span { flex:1; min-width:160px; }
+  #examReportWrap { display:none; }
+  #examReportWrap.show { display:block; }
+  .rpTools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+  #exRpBox { overflow:hidden; }
+  #exRpInner { width:794px; transform-origin:0 0; }
+  .rpPage { width:794px; height:1123px; background:#fff; color:#222; padding:20px 24px 12px; margin:0 0 14px; position:relative; overflow:hidden; font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; font-size:11px; line-height:1.3; }
+  .rpPage * { box-sizing:border-box; }
+  .rpHead { display:flex; justify-content:space-between; align-items:flex-end; padding:0 0 6px; }
+  .rpTitle { font-size:17px; font-weight:700; color:#111; }
+  .rpCenter { font-size:19px; font-weight:700; color:#3f63b5; }
+  .rpBar { height:7px; background:#3d4756; position:relative; margin-bottom:8px; }
+  .rpBar i { position:absolute; top:0; bottom:0; right:0; width:210px; background:linear-gradient(90deg,#3f63b5 0 33%,#5b86d6 33% 66%,#5bc0eb 66% 100%); }
+  .rpInfo { display:grid; grid-template-columns:1.1fr 1.1fr 0.9fr 0.9fr 1.2fr; border-bottom:1px solid #bbb; padding-bottom:5px; }
+  .rpInfo > div { padding:0 10px; border-right:1px solid #ccc; }
+  .rpInfo > div:last-child { border-right:0; }
+  .rpInfo p { margin:2px 0; display:flex; gap:12px; font-size:10.5px; }
+  .rpInfo p span { width:42px; color:#777; flex:none; }
+  .rpInfo2 { display:flex; border-bottom:1px solid #bbb; padding:6px 10px; font-size:10.5px; gap:20px; margin-bottom:8px; }
+  .rpInfo2 div { flex:1; display:flex; gap:14px; } .rpInfo2 span { color:#777; width:42px; flex:none; }
+  .rpCols { display:grid; grid-template-columns:340px 1fr; gap:10px; }
+  .rpPanel { border:1px solid #c9c9c9; padding:6px 8px; margin-bottom:8px; }
+  .rpPt { font-size:13px; font-weight:700; margin:0 0 3px; display:flex; align-items:center; gap:6px; }
+  .rpPt:before { content:""; width:12px; height:12px; border:1.5px solid #3f63b5; border-radius:3px; display:inline-block; background:linear-gradient(#fff 55%,#9db6e8 55%); }
+  .rpSub { font-size:8.5px; color:#555; }
+  .rpMapRow { display:flex; align-items:flex-start; gap:2px; }
+  .rpHead7 { width:41px; text-align:center; font-size:8px; color:#333; }
+  .rpHead7 img { width:34px; height:34px; display:block; margin:1px auto; }
+  .rpHead7 .v { font-size:8px; letter-spacing:-.3px; white-space:nowrap; } .rpHead7 .v b:first-child { color:#3a78c2; } .rpHead7 .v b:last-child { color:#d4475b; } .rpHead7 b { font-weight:500; }
+  .rpCbar { width:9px; height:38px; margin-left:4px; margin-top:12px; border:1px solid #aaa; flex:none; }
+  .rpCtick { font-size:7px; color:#555; display:flex; flex-direction:column; justify-content:space-between; height:38px; margin-top:12px; margin-left:2px; }
+  .rpPill { display:inline-block; min-width:36px; text-align:center; padding:2px 5px; border-radius:11px; font-size:9px; color:#222; }
+  .rpMode { display:flex; border:1px solid #888; height:30px; align-items:center; }
+  .rpMode div:first-child { background:#d9e4f2; width:84px; height:100%; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:10.5px; }
+  .rpMode div:last-child { flex:1; text-align:center; font-weight:700; font-size:13px; }
+  .rpFoot { position:absolute; left:24px; right:24px; bottom:26px; display:flex; border:1px solid #888; background:#e6e6e6; font-size:10px; }
+  .rpFoot div { padding:4px 10px; } .rpFoot .b { background:#fff; flex:1; text-align:center; font-weight:600; } .rpFoot .a { background:#555; color:#fff; width:84px; text-align:center; }
+  .rpPg { position:absolute; bottom:8px; left:0; right:0; text-align:center; font-size:9px; color:#666; }
+  .rpR { border:1px solid #c9c9c9; }
+  .rpRow { display:flex; border-bottom:1px solid #d4d4d4; }
+  .rpRow:last-child { border-bottom:0; }
+  .rpG { width:50px; flex:none; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:10.5px; border-right:1px solid #d4d4d4; text-align:center; }
+  .rpSubs { flex:1; }
+  .rpSR { display:flex; align-items:stretch; border-bottom:1px solid #eee; }
+  .rpSR:last-child { border-bottom:0; }
+  .rpSN { width:40px; flex:none; font-size:9px; color:#555; display:flex; align-items:center; justify-content:center; text-align:center; border-right:1px solid #eee; }
+  .rpTrack { position:relative; flex:1; margin:4px 22px 13px 8px; }
+  .rpNorm { position:absolute; top:-3px; bottom:-3px; background:#ececec; }
+  .rpBarx { position:absolute; height:7px; } .rpBarx.L { background:#86cdf0; } .rpBarx.R { background:#f5aab3; } .rpBarx.S { background:#a6d36b; } .rpBarx.T { background:#8fd1ba; }
+  .rpBv { position:absolute; font-size:8px; color:#222; line-height:7px; white-space:nowrap; }
+  .rpTk { position:absolute; bottom:-12px; font-size:7px; color:#666; transform:translateX(-50%); }
+  .rpAx { position:absolute; left:0; right:0; bottom:0; border-top:1px solid #aaa; }
+  .rpBase { position:absolute; top:-3px; bottom:-3px; border-left:1px solid #999; }
+  .rpTbl { width:100%; border-collapse:collapse; font-size:9.5px; }
+  .rpTbl td { border:1px solid #ddd; padding:3px 5px; text-align:center; }
+  .rpMemo { border:1px solid #c9c9c9; height:290px; padding:8px 12px; font-size:13px; outline:0; }
+  .rpMemo b { font-size:13px; }
+  .rpSum { border:1px solid #cfcfcf; border-collapse:collapse; width:100%; }
+  .rpSumH { display:grid; grid-template-columns:76px repeat(5,1fr); }
+  .rpSumH div { color:#fff; text-align:center; padding:8px 0; font-size:12px; }
+  .rpSumR { display:grid; grid-template-columns:76px 1fr; border-top:1px solid #d5d5d5; height:42px; }
+  .rpSumR .n { font-size:16px; display:flex; align-items:center; justify-content:center; border-right:1px solid #d5d5d5; }
+  .rpSumR .t { position:relative; background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),#ddd calc(20% - 1px) 20%); }
+  .rpSumR .t i { position:absolute; left:0; top:9px; height:22px; border-radius:0 12px 12px 0; }
+  .rpSumR .t b { position:absolute; top:12px; font-size:12px; font-weight:500; margin-left:6px; }
+  .rpTwo { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:20px; }
+  .rpGauge { border:1px solid #d5d5d5; border-radius:8px; padding:8px 4px 0; text-align:center; background:#fafafa; }
+  .rpGauge .l { text-align:left; font-size:15px; margin:0 0 2px 10px; }
+  .rpGauge .r { font-size:17px; font-weight:700; padding:10px 0 12px; border-top:1px solid #d5d5d5; background:#fff; border-radius:0 0 8px 8px; }
+  .rpBrain { border:1px solid #d5d5d5; padding:10px 14px; display:flex; align-items:center; gap:8px; margin-top:22px; }
+  .rpBrain .tt { font-size:16px; margin-bottom:12px; } .rpBrain .st { font-size:20px; font-weight:700; } .rpBrain .st small { font-size:11px; font-weight:400; color:#555; }
+  .rpBrain p { font-size:10.5px; color:#444; margin:10px 0 0; line-height:1.55; }
+  .rpNote { font-size:9.5px; color:#555; line-height:1.6; margin-top:26px; }
+  .rpCan { width:100%; display:block; }
+  .rpMath { font-size:9.5px; color:#555; line-height:1.6; margin-top:12px; border-top:1px dashed #bbb; padding-top:8px; }
+  @media (max-width:640px) { .exForm .wide { grid-column:span 1; } }
+  @media print {
+    @page { size:A4; margin:0; }
+    html, body { background:#fff !important; }
+    body, body.dbg { padding:0 !important; }
+    header, nav, footer, #dbg, #toast, #exHome, .rpTools, #exRun { display:none !important; }
+    section.view { display:none !important; }
+    #v-exam { display:block !important; padding:0 !important; }
+    #examReportWrap { display:block !important; }
+    #exRpBox { height:auto !important; overflow:visible !important; }
+    #exRpInner { transform:none !important; }
+    .rpPage { margin:0 !important; page-break-after:always; break-after:page; }
+    .rpPage:last-child { page-break-after:auto; break-after:auto; }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
 </style>
 </head>
 <body>
@@ -154,6 +257,7 @@
 <nav>
   <button data-v="dash" class="act">실시간 뇌파</button>
   <button data-v="train">훈련</button>
+  <button data-v="exam">뇌기능 검사</button>
   <button data-v="set">설정</button>
   <button data-v="hist">기록</button>
 </nav>
@@ -225,6 +329,38 @@
     </div>
     <canvas id="stage"></canvas>
     <div id="overlay"><div class="box" id="ovBox"></div></div>
+  </div>
+</section>
+
+<!-- ============ 뇌기능 검사 ============ -->
+<section class="view" id="v-exam">
+  <div id="exHome">
+    <div class="card">
+      <h2>① 피검자 정보 (리포트 상단에 표시)</h2>
+      <div class="exForm" id="exForm"></div>
+    </div>
+    <div class="card">
+      <h2>② 뇌기능 검사</h2>
+      <div class="note" style="margin:0 0 10px">폐안(눈 감기) → 개안(눈 뜨기) 순서로 각 <b id="exSecLbl">60</b>초씩 측정합니다. 센서를 닦고 머리카락을 치운 뒤, 의자에 편하게 앉아 얼굴·턱 힘을 빼고 진행하세요. 측정 시간은 설정 탭의 "뇌기능 검사"에서 바꿀 수 있습니다.</div>
+      <div class="chips" style="margin:0 0 6px"><button id="exStart">검사 시작</button><button class="sec" id="exSample">샘플 리포트 보기</button></div>
+      <div id="exRun">
+        <div class="ph" id="exPh">-</div>
+        <div class="cd" id="exCd">0</div>
+        <div class="msg" id="exMsg"></div>
+        <div class="bar"><i id="exBar" style="background:var(--pri)"></i></div>
+        <div class="chips" style="justify-content:center" id="exChips"></div>
+        <button class="sec" id="exCancel" style="margin-top:12px">검사 취소</button>
+      </div>
+    </div>
+    <div class="card"><h2>지난 검사</h2><div id="exList"></div></div>
+  </div>
+  <div id="examReportWrap">
+    <div class="rpTools">
+      <button class="sec" id="exBack">← 돌아가기</button>
+      <button id="exPrint">인쇄 / PDF 저장</button>
+      <span class="note" style="margin:0">인쇄 창에서 "PDF로 저장"을 고르세요 (여백 없음 · 배경 그래픽 켜기 권장)</span>
+    </div>
+    <div id="exRpBox"><div id="exRpInner"></div></div>
   </div>
 </section>
 
@@ -346,6 +482,8 @@ const SCHEMA = [
   // 기억
   { g:'기억 훈련 (순서 기억)', k:'memStart', l:'시작 길이', min:2, max:6, step:1, d:3 },
   { g:'기억 훈련 (순서 기억)', k:'memSpeed', l:'패턴 제시 속도', u:'ms', min:250, max:1200, step:50, d:600 },
+  { g:'뇌기능 검사', k:'examSec', l:'상태별 측정 시간 (폐안·개안)', u:'초', min:30, max:180, step:10, d:60, h:'각 상태를 이 시간만큼 측정합니다 (권장 60초 이상)' },
+  { g:'뇌기능 검사', k:'examSkip', l:'상태 전환 직후 제외 시간', u:'초', min:2, max:15, step:1, d:5, h:'눈을 감거나 뜬 직후의 불안정한 신호를 분석에서 뺍니다' },
   { g:'기억 훈련 (순서 기억)', k:'memGate', l:'집중 게이트', u:'초', min:0, max:6, step:0.5, d:1.5, h:'각 라운드 전, 집중 지표가 임계 이상으로 이 시간 유지돼야 패턴이 나타남 (0 = 끔, 신호 없으면 자동 끔)' },
 ];
 const DEF = Object.fromEntries(SCHEMA.filter(s => s.t !== 'btn').map(s => [s.k, s.d]));
@@ -1356,11 +1494,364 @@ $('btnDbg').onclick = () => setDbg(!document.body.classList.contains('dbg'));
 $('dbgClose').onclick = () => setDbg(false);
 { const v = store.get('mt_dbg'); setDbg(v == null ? innerWidth >= 1100 : v === '1'); }
 
+/* ================= 뇌기능 검사 (폐안 → 개안) ================= */
+// ※ PANAXTOS BQ2 의 산출식은 비공개입니다. 아래 지표는 Muse 4채널(TP9·AF7·AF8·TP10)로 계산 가능한 근사 지표이며,
+//   첨부 리포트 1건의 수치 규모에 맞춰 환산한 참고용 값입니다(의료 진단 아님).
+const EXB = [['Delta', 1, 4], ['Theta', 4, 8], ['Alpha', 8, 12], ['SMR', 12, 15], ['BetaL', 15, 20], ['BetaH', 20, 30], ['Gamma', 30, 45]];
+const EXN = 1024, EXDF = FS / EXN, EXK = Math.floor(60 / EXDF) + 1, EXCOLS = 90;
+const EXPAIRS = [[1, 2], [0, 3]];
+const EXI_DEF = { name: '', birth: '', sex: 'M', height: '', weight: '', blood: 'A', smoke: '안함', drink: '안함', hand: '오른손', sight: '-', symptom: '건강함', meds: '없음', examiner: '', center: 'Muse 뇌기능 검사' };
+let EXI = { ...EXI_DEF };
+try { Object.assign(EXI, JSON.parse(store.get('mt_exinfo') || '{}')); } catch (e) {}
+const EXF = [['name', '이름', 'text'], ['birth', '생년월일', 'date'], ['sex', '성별', ['M', 'F']], ['height', '키 (cm)', 'number'], ['weight', '체중 (kg)', 'number'], ['blood', '혈액형', ['A', 'B', 'O', 'AB']],
+  ['smoke', '흡연', ['안함', '함']], ['drink', '음주', ['안함', '함']], ['hand', '주로 쓰는 손', ['오른손', '왼손']], ['symptom', '증상', 'text', 1], ['meds', '복용약', 'text', 1], ['examiner', '측정자', 'text'], ['center', '센터/기관명', 'text']];
+function buildExForm() {
+  $('exForm').innerHTML = EXF.map(([k, l, t, w]) => `<label class="${w ? 'wide' : ''}">${l}` + (Array.isArray(t)
+    ? `<select data-i="${k}">${t.map(o => `<option ${EXI[k] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+    : `<input data-i="${k}" type="${t}" value="${String(EXI[k] ?? '').replace(/"/g, '&quot;')}">`) + '</label>').join('');
+}
+function exInfoRead() { document.querySelectorAll('#exForm [data-i]').forEach(e => { EXI[e.dataset.i] = e.value; }); store.set('mt_exinfo', JSON.stringify(EXI)); }
+$('exForm').addEventListener('change', exInfoRead);
+
+/* ---- 데이터 수집 ---- */
+function examNewAgg() {
+  const mk = () => new Float64Array(EXK);
+  const ph = () => ({ n: 0, rej: 0, tot: 0, psd: [0, 1, 2, 3].map(mk), sq: [0, 0, 0, 0], sqn: 0,
+    pairs: EXPAIRS.map(() => ({ sr: mk(), si: mk(), xx: mk(), yy: mk(), pr: mk(), pi: mk() })), rows: { L: [], R: [] } });
+  return { closed: ph(), open: ph() };
+}
+const exGroups = useTP => ({ L: useTP ? [0, 1] : [1], R: useTP ? [3, 2] : [2] });
+function examFrame(agg, id, useTP) {
+  const P = agg[id], hw = hann(EXN); P.tot++;
+  const chs = useTP ? [0, 1, 2, 3] : [1, 2], lim = CFG.artifactUv * 1.5;
+  for (const c of chs) { let cnt = 0; for (let i = WIN - EXN; i < WIN; i++) if (Math.abs(buf[c][i]) > lim) cnt++; if (cnt / EXN > 0.08) { P.rej++; return false; } }
+  const X = [], sc = 2 / (FS * (3 * EXN / 8));
+  for (let c = 0; c < 4; c++) {
+    const re = new Float32Array(EXN), im = new Float32Array(EXN);
+    for (let i = 0; i < EXN; i++) re[i] = buf[c][WIN - EXN + i] * hw[i];
+    fft(re, im); X.push([re, im]);
+    for (let k = 0; k < EXK; k++) P.psd[c][k] += (re[k] * re[k] + im[k] * im[k]) * sc;
+    let q = 0; for (let i = WIN - FS; i < WIN; i++) q += buf[c][i] * buf[c][i]; P.sq[c] += q / FS;
+  }
+  P.sqn++;
+  EXPAIRS.forEach(([a, b], pi) => {
+    const A = X[a], B = X[b], Q = P.pairs[pi];
+    for (let k = 0; k < EXK; k++) {
+      const sr = A[0][k] * B[0][k] + A[1][k] * B[1][k], si = A[1][k] * B[0][k] - A[0][k] * B[1][k], mg = Math.hypot(sr, si) || 1;
+      Q.sr[k] += sr; Q.si[k] += si; Q.xx[k] += A[0][k] ** 2 + A[1][k] ** 2; Q.yy[k] += B[0][k] ** 2 + B[1][k] ** 2; Q.pr[k] += sr / mg; Q.pi[k] += si / mg;
+    }
+  });
+  const g = exGroups(useTP);
+  for (const h of ['L', 'R']) {
+    const row = new Array(EXCOLS);
+    for (let j = 0; j < EXCOLS; j++) {
+      const lo = 1 + j * 0.5, k0 = Math.ceil(lo / EXDF), k1 = Math.ceil((lo + 0.5) / EXDF); let s = 0, m = 0;
+      for (let k = k0; k < k1; k++) { let p = 0; for (const c of g[h]) p += (X[c][0][k] ** 2 + X[c][1][k] ** 2) * sc; s += Math.sqrt(p / g[h].length * EXDF); m++; }
+      row[j] = Math.min(999, Math.round((m ? s / m : 0) * 10));
+    }
+    P.rows[h].push(row);
+  }
+  P.n++; return true;
+}
+
+/* ---- 지표 계산 ---- */
+const EXLV = [{ n: '매우나쁨', c: '#e2694a' }, { n: '나쁨', c: '#f4a259' }, { n: '보통', c: '#e8c36a' }, { n: '좋음', c: '#2a9d8f' }, { n: '매우좋음', c: '#245b73' }];
+// 5단계 위치(0~5). th = 4개의 경계값(오름차순), lo/hi = 눈금 양끝, lowerBetter면 값이 낮을수록 좋음
+function exLevel(v, th, lo, hi, lowerBetter) {
+  const e = [lo, ...th, hi]; let i = 0; while (i < 4 && v >= e[i + 1]) i++;
+  let p = i + clamp((v - e[i]) / ((e[i + 1] - e[i]) || 1), 0, 1);
+  if (lowerBetter) p = 5 - p; return clamp(p, 0, 4.999);
+}
+const EXSCALE = { stress: [[10, 25, 40, 55], 0, 80, true], sleep: [[25, 50, 65, 80], 0, 100, false], cog: [[10, 18, 24, 33], 0, 40, false], attn: [[20, 35, 50, 70], 0, 100, false], self: [[10, 20, 30, 40], 0, 50, false] };
+const exPos = (k, v) => exLevel(v, ...EXSCALE[k]);
+function examCompute(agg, info, useTP) {
+  const df = EXDF, g = exGroups(useTP), out = { v: 1, ts: Date.now(), info, useTP, ph: {}, m: {} };
+  const bandAmp = (A, lo, hi) => { let s = 0; for (let k = Math.ceil(lo / df); k < hi / df && k < A.length; k++) s += A[k] * A[k]; return Math.sqrt(s); };
+  const bandsOf = A => EXB.map(b => bandAmp(A, b[1], b[2]));
+  const rel = a => { const t = a.reduce((x, y) => x + y, 0) || 1; return a.map(v => v / t * 100); };
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  let cohAll = [], plvAll = [], cohA = [];
+  for (const id of ['closed', 'open']) {
+    const P = agg[id], n = Math.max(1, P.n);
+    const chA = P.psd.map(a => Array.from(a, v => Math.sqrt(v / n * df)));
+    const hemi = gr => Array.from({ length: EXK }, (_, k) => Math.sqrt(gr.reduce((s, c) => s + P.psd[c][k] / n, 0) / gr.length * df));
+    const aL = hemi(g.L), aR = hemi(g.R), absL = bandsOf(aL), absR = bandsOf(aR);
+    const rms = gr => Math.sqrt(gr.reduce((s, c) => s + P.sq[c] / Math.max(1, P.sqn), 0) / gr.length);
+    (useTP ? EXPAIRS : [EXPAIRS[0]]).forEach((_, pi) => {
+      const Q = P.pairs[pi]; let c = 0, p = 0, a = 0, nc = 0, na = 0;
+      for (let k = Math.ceil(4 / df); k <= 30 / df; k++) { c += (Q.sr[k] ** 2 + Q.si[k] ** 2) / ((Q.xx[k] * Q.yy[k]) || 1); p += Math.hypot(Q.pr[k], Q.pi[k]) / n; nc++; if (k * df >= 8 && k * df < 12) { a += (Q.sr[k] ** 2 + Q.si[k] ** 2) / ((Q.xx[k] * Q.yy[k]) || 1); na++; } }
+      cohAll.push(c / nc); plvAll.push(p / nc); if (id === 'closed') cohA.push(a / Math.max(1, na));
+    });
+    out.ph[id] = { n: P.n, rej: P.rej, tot: P.tot, specL: aL.slice(0, 181).map(v => +v.toFixed(3)), specR: aR.slice(0, 181).map(v => +v.toFixed(3)),
+      absL, absR, relL: rel(absL), relR: rel(absR), absCh: chA.map(bandsOf), rawL: rms(g.L), rawR: rms(g.R), rows: P.rows };
+  }
+  const c = out.ph.closed, o = out.ph.open, m = out.m, H = ['L', 'R'];
+  const peak = A => { let bk = Math.ceil(7 / df), bv = -1; for (let k = bk; k <= 13 / df; k++) if (A[k] > bv) { bv = A[k]; bk = k; } return [bk * df, bv]; };
+  const pk = { L: peak(c.specL), R: peak(c.specR) };
+  m.iaf = { L: pk.L[0], R: pk.R[0] }; m.pkAmp = { L: pk.L[1], R: pk.R[1] }; m.corrA = avg(cohA);
+  m.cog = {}; m.block = {}; m.phys = {}; m.ment = {}; m.stress = {}; m.dis = {}; m.mov = {}; m.hyp = {}; m.attn = {}; m.sev = {};
+  for (const h of H) {
+    m.cog[h] = 40 * clamp((m.iaf[h] - 4) / 6.5, 0, 1);
+    m.block[h] = clamp((c['abs' + h][2] - o['abs' + h][2]) / (c['abs' + h][2] || 1) * 100, -50, 50);
+    const r = o['rel' + h];
+    m.phys[h] = clamp((r[6] - 10) * 1.7, 0, 50); m.ment[h] = clamp(r[4] + r[5] - 15, 0, 30); m.stress[h] = clamp((m.phys[h] + m.ment[h]) * 0.95, 0, 100);
+    m.dis[h] = clamp(8 * r[1] / Math.max(1, r[3] + r[4]), 0, 20); m.mov[h] = clamp(0.62 * r[0], 0, 60); m.hyp[h] = clamp(r[5] * 1.03, 0, 20);
+    m.attn[h] = clamp(100 - 2.5 * m.dis[h] - m.mov[h] - 1.7 * m.hyp[h], 0, 100);
+  }
+  m.cog.T = avg([m.cog.L, m.cog.R]); m.stress.T = avg([m.stress.L, m.stress.R]); m.attn.T = avg([m.attn.L, m.attn.R]);
+  m.sleep = clamp(50 + 0.6 * avg([m.block.L, m.block.R]) - 0.35 * (avg([o.relL[0], o.relR[0]]) - 25), 0, 100);
+  // 정서(전두 알파 좌우비) · 행동(측두 베타 좌우비, TP 미사용 시 전두)
+  const ratio = (a, b) => 100 / (1 + Math.exp(-4 * Math.log((a + 1e-9) / (b + 1e-9))));
+  const fa = ph => ph.absCh[2][2] / (ph.absCh[1][2] || 1e-9);
+  m.emoR = ratio(avg([c.absCh[2][2], o.absCh[2][2]]), avg([c.absCh[1][2], o.absCh[1][2]]));
+  const bt = (ph, ch) => ph.absCh[ch][4] + ph.absCh[ch][5];
+  m.behR = useTP ? ratio(bt(o, 3), bt(o, 0)) : ratio(bt(o, 2), bt(o, 1));
+  m.emo = clamp(50 - 1.77 * (m.emoR - 50), 0, 100); m.beh = clamp(50 - 2.1 * (m.behR - 50), 0, 100);
+  const mr = (a, b) => (a + b) / 2;
+  const rawL = mr(c.rawL, o.rawL), rawR = mr(c.rawR, o.rawR), sL = c.absL.concat(o.absL).reduce((x, y) => x + y, 0), sR = c.absR.concat(o.absR).reduce((x, y) => x + y, 0);
+  m.rawBal = clamp((rawR - rawL) / (((rawR + rawL) / 2) || 1) * 100, -50, 50); m.bandBal = clamp((sR - sL) / (((sR + sL) / 2) || 1) * 100, -50, 50);
+  m.balance = clamp(100 - Math.abs(m.rawBal) - Math.abs(m.bandBal), 0, 100);
+  m.corr = clamp(avg(cohAll) * 100, 0, 100); m.cons = clamp(avg(plvAll) * 100, 0, 100); m.sync = (m.corr + m.cons) / 2;
+  m.rest = clamp(0.72 * avg([c.relL[2], c.relR[2]]), 0, 50); m.attnAb = clamp(0.4 * avg([o.relL[3], o.relR[3]]), 0, 50); m.focusAb = clamp(0.5 * avg([o.relL[4], o.relR[4]]), 0, 50);
+  m.self = clamp(1.15 * (0.5 * m.rest + 0.25 * m.attnAb + 0.25 * m.focusAb), 0, 50);
+  for (const h of H) m.sev[h] = clamp(100 * (1 - avg([exPos('stress', m.stress[h]), exPos('cog', m.cog[h]), exPos('attn', m.attn[h]), exPos('sleep', m.sleep), exPos('self', m.self)]) / 5), 0, 100);
+  const weakest = [['rest', m.rest / 25], ['attn', m.attnAb / 28], ['focus', m.focusAb / 28]].sort((a, b) => a[1] - b[1])[0][0];
+  m.mode = weakest === 'rest' ? '이완 (호흡 · 뇌이완)' : weakest === 'attn' ? 'SMR / 저베타' : '집중';
+  return out;
+}
+
+/* ---- 샘플(첨부 PDF 수치 규모 재현) ---- */
+function examSample() {
+  const cA = [[7.54, 4.52, 4.51, 3.83, 3.86, 4.39, 5.46], [7.10, 4.47, 4.84, 3.91, 3.92, 4.47, 5.45]], oA = [[13.9, 5.50, 5.20, 4.43, 4.23, 6.06, 7.11], [13.6, 4.84, 5.30, 4.52, 4.21, 5.97, 7.05]];
+  const rel = a => { const t = a.reduce((x, y) => x + y, 0); return a.map(v => v / t * 100); };
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const curve = (open, h) => Array.from({ length: 181 }, (_, k) => { const f = k * EXDF; const s = h ? 1.02 : 1;
+    let v = open ? 4.5 + 14 * Math.exp(-((f - 1.5) ** 2) / 1.2) + 2.2 * Math.exp(-((f - 9) ** 2) / 3) + 1.4 * Math.exp(-((f - 25) ** 2) / 6) + 1.5 * Math.exp(-((f - 19) ** 2) / 5) - 3 * Math.exp(-((f - 5) ** 2) / 1.5)
+              : 4.4 + 4.2 * Math.exp(-((f - 1.5) ** 2) / 1.3) + 1.2 * Math.exp(-((f - 2.5) ** 2) / 1) + 1.0 * Math.exp(-((f - 9) ** 2) / 1.4) + 0.5 * Math.exp(-((f - 24) ** 2) / 8);
+    if (f < 0.7) v = 3 + f * 2; return Math.max(0.5, +(v * s + (rnd() - .5) * 0.25).toFixed(3)); });
+  const rows = open => { const o = { L: [], R: [] }; for (const h of ['L', 'R']) for (let r = 0; r < 60; r++) o[h].push(Array.from({ length: EXCOLS }, (_, j) => { const f = 1 + j * .5; const b = open ? 60 + 380 * Math.exp(-((f - 1.5) ** 2) / 3) + 60 * Math.exp(-((f - 9) ** 2) / 3) : 55 + 120 * Math.exp(-((f - 1.5) ** 2) / 3) + 50 * Math.exp(-((f - 9) ** 2) / 2); return Math.round(Math.max(10, b * (.85 + .3 * rnd()))); })); return o; };
+  const mkPh = (A, open, raw) => ({ n: 55, rej: 0, tot: 55, specL: curve(open, 0), specR: curve(open, 1), absL: A[0], absR: A[1], relL: rel(A[0]), relR: rel(A[1]), absCh: [A[0], A[0], A[1], A[1]].map((a, i) => a.map(v => v * (1 + (i % 2 ? .02 : -.02)))), rawL: raw[0], rawR: raw[1], rows: rows(open) });
+  const R = { v: 1, sample: true, ts: Date.now(), useTP: true, info: { ...EXI_DEF, name: '샘플', birth: '1980-01-01', height: '173', weight: '70', examiner: '샘플', center: 'Muse 뇌기능 검사 (샘플)', symptom: '건강함', meds: '없음' }, ph: { closed: mkPh(cA, false, [148.7, 147.4]), open: mkPh(oA, true, [147.4, 145.5]) } };
+  R.m = { iaf: { L: 9, R: 9 }, pkAmp: { L: 5.26, R: 5.98 }, corrA: .98, cog: { L: 31, R: 30, T: 31 }, block: { L: -7, R: -4 }, sleep: 45, emoR: 72, emo: 11, behR: 58, beh: 33,
+    phys: { L: 12, R: 10 }, ment: { L: 9, R: 8 }, stress: { L: 20, R: 17, T: 18 }, dis: { L: 5, R: 5 }, mov: { L: 21, R: 20 }, hyp: { L: 15, R: 15 }, attn: { L: 40, R: 39, T: 40 }, rawBal: 0, bandBal: -2, balance: 98, corr: 100, cons: 74, sync: 87,
+    rest: 11, attnAb: 4, focusAb: 5, self: 9, sev: { L: 47, R: 40 }, mode: 'SMR / 저베타' };
+  return R;
+}
+
+/* ---- 그리기 도구 ---- */
+function jet(t) { t = clamp(t, 0, 1); const r = clamp(1.5 - Math.abs(4 * t - 3), 0, 1), g = clamp(1.5 - Math.abs(4 * t - 2), 0, 1), b = clamp(1.5 - Math.abs(4 * t - 1), 0, 1); return [r * 255 | 0, g * 255 | 0, b * 255 | 0]; }
+const EXPOS = [[-.75, .15], [-.4, -.45], [.4, -.45], [.75, .15]];   // TP9, AF7, AF8, TP10
+function headImg(vals, vmax) {
+  const S = 72, cv = document.createElement('canvas'); cv.width = cv.height = S; const ctx = cv.getContext('2d'), im = ctx.createImageData(S, S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const u = (x + .5) / S * 2.3 - 1.15, v = (y + .5) / S * 2.3 - 1.15; if (u * u + v * v > 1) continue;
+    let w = 0, a = 0; for (let i = 0; i < 4; i++) { const d = ((u - EXPOS[i][0]) ** 2 + (v - EXPOS[i][1]) ** 2) + 0.03, ww = 1 / (d * d); w += ww; a += ww * vals[i]; }
+    const [r, g, b] = jet(a / w / vmax), p = (y * S + x) * 4; im.data[p] = r; im.data[p + 1] = g; im.data[p + 2] = b; im.data[p + 3] = 255;
+  }
+  ctx.putImageData(im, 0, 0); ctx.strokeStyle = '#555'; ctx.lineWidth = 1.5; const c0 = S / 2;
+  ctx.beginPath(); ctx.arc(c0, c0, S / 2.3, 0, 7); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(c0 - 7, 2); ctx.lineTo(c0, -2); ctx.lineTo(c0 + 7, 2); ctx.stroke();
+  return cv.toDataURL();
+}
+function specSVG(ph) {
+  const W = 316, H = 150, l = 24, r = 6, t = 18, b = 18, w = W - l - r, h = H - t - b, X = f => l + f / 30 * w, Y = v => t + h - clamp(v, 0, 20) / 20 * h;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;font-family:sans-serif">`;
+  s += `<rect x="${X(4)}" y="${t}" width="${X(8) - X(4)}" height="${h}" fill="#f9d2a8" opacity=".75"/><rect x="${X(8)}" y="${t}" width="${X(13) - X(8)}" height="${h}" fill="#c9d8f6" opacity=".85"/>`;
+  [0, 5, 10, 15, 20].forEach(v => { s += `<line x1="${l}" x2="${W - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ddd" stroke-width=".6"/><text x="${l - 3}" y="${Y(v) + 3}" font-size="8" text-anchor="end" fill="#555">${v}</text>`; });
+  for (let f = 0; f <= 30; f += 2) s += `<text x="${X(f)}" y="${H - 6}" font-size="8" text-anchor="middle" fill="#555">${f}</text>`;
+  s += `<text x="${W / 2}" y="${H - 0.5}" font-size="7" text-anchor="middle" fill="#555">Hz</text><text x="4" y="${t - 6}" font-size="7" fill="#555">µV</text>`;
+  const path = A => A.slice(0, Math.floor(30 / EXDF) + 1).map((v, k) => `${k ? 'L' : 'M'}${X(k * EXDF).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+  s += `<path d="${path(ph.specL)}" fill="none" stroke="#3f6fb5" stroke-width="1"/><path d="${path(ph.specR)}" fill="none" stroke="#e0626e" stroke-width="1"/>`;
+  s += `<circle cx="${W / 2 - 22}" cy="9" r="3" fill="#3f6fb5"/><text x="${W / 2 - 16}" y="12" font-size="8.5" fill="#333">left</text><circle cx="${W / 2 + 10}" cy="9" r="3" fill="#e0626e"/><text x="${W / 2 + 16}" y="12" font-size="8.5" fill="#333">right</text>`;
+  return s + '</svg>';
+}
+function faceSVG(kind, x, y, r) {
+  const col = kind === 'bad' ? '#f2994a' : kind === 'mid' ? '#f2c94c' : '#6fcf97';
+  const mo = kind === 'bad' ? `M${x - r * .4} ${y + r * .5} Q${x} ${y + r * .05} ${x + r * .4} ${y + r * .5}` : kind === 'mid' ? `M${x - r * .4} ${y + r * .3} L${x + r * .4} ${y + r * .3}` : `M${x - r * .4} ${y + r * .1} Q${x} ${y + r * .65} ${x + r * .4} ${y + r * .1}`;
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/><circle cx="${x - r * .3}" cy="${y - r * .2}" r="${r * .1}" fill="#333"/><circle cx="${x + r * .3}" cy="${y - r * .2}" r="${r * .1}" fill="#333"/><path d="${mo}" stroke="#333" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+}
+function gaugeSVG(score, lL, lR, pal, kind) {
+  const cx = 150, cy = 150, R1 = 135, R0 = 58, P = (r, a) => [cx + r * Math.cos(a), cy - r * Math.sin(a)]; let s = '';
+  for (let i = 0; i < 7; i++) { const a0 = Math.PI * (1 - i / 7), a1 = Math.PI * (1 - (i + 1) / 7), p0 = P(R1, a0), p1 = P(R1, a1), p2 = P(R0, a1), p3 = P(R0, a0);
+    s += `<path d="M${p0[0]} ${p0[1]} A${R1} ${R1} 0 0 1 ${p1[0]} ${p1[1]} L${p2[0]} ${p2[1]} A${R0} ${R0} 0 0 0 ${p3[0]} ${p3[1]} Z" fill="${pal[i]}" stroke="#fff" stroke-width="1"/>`; }
+  const a = Math.PI * (1 - clamp(score, 0, 100) / 100), f = P(112, a), q = P(R0, a);
+  s += `<line x1="${q[0]}" y1="${q[1]}" x2="${f[0]}" y2="${f[1]}" stroke="#222" stroke-width="2"/>${faceSVG(kind, f[0], f[1], 15)}`;
+  s += `<text x="${cx}" y="58" font-size="13" text-anchor="middle" fill="#333">평균</text><text x="${cx}" y="${cy - 28}" font-size="11" text-anchor="middle" fill="#444">내 점수</text><text x="${cx}" y="${cy - 12}" font-size="12" text-anchor="middle" fill="#444">(${Math.round(score)})</text>`;
+  s += `<text x="6" y="${cy - 4}" font-size="14" fill="#333">${lL}</text><text x="294" y="${cy - 4}" font-size="14" text-anchor="end" fill="#333">${lR}</text>`;
+  return `<svg viewBox="0 0 300 160" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:sans-serif">${s}</svg>`;
+}
+function brainSVG(bg, fg) {
+  const hemi = `<path d="M50 20 C34 12 14 24 16 44 C9 56 16 74 30 76 C34 86 48 88 50 78 Z"/>`;
+  return `<svg viewBox="0 0 100 100" width="120" height="120" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="48" fill="${bg}"/><g fill="${fg}">${hemi}<g transform="translate(100,0) scale(-1,1)">${hemi}</g></g>
+  <g stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"><path d="M26 36 q8 -4 12 4"/><path d="M22 52 q10 -4 14 4 q4 6 10 2"/><path d="M30 66 q8 -2 12 4"/><path d="M74 36 q-8 -4 -12 4"/><path d="M78 52 q-10 -4 -14 4 q-4 6 -10 2"/><path d="M70 66 q-8 -2 -12 4"/><path d="M50 22 V78" stroke-width="1.5"/></g></svg>`;
+}
+function exDate(ts, p = true) { const d = new Date(ts), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}.${z(d.getMonth() + 1)}.${z(d.getDate())}` + (p ? ` ${z(d.getHours())}:${z(d.getMinutes())}` : ''); }
+const f1 = (v, d = 0) => (+v).toFixed(d);
+
+/* ---- 리포트 ---- */
+function rpHeader(R) {
+  const i = R.info, bd = i.birth ? i.birth.replace(/-/g, '.') + '.' : '-', ln = (a, b) => `<p><span>${a}</span><b style="font-weight:500">${b || '-'}</b></p>`;
+  return `<div class="rpHead"><div class="rpTitle">Muse 뇌기능 검사 결과리포트</div><div class="rpCenter">${i.center || ''}</div></div><div class="rpBar"><i></i></div>
+  <div class="rpInfo"><div>${ln('이름', i.name)}${ln('체중', i.weight ? i.weight + 'kg' : '')}</div><div>${ln('생년월일', bd)}${ln('키', i.height ? i.height + 'cm' : '')}</div><div>${ln('성별', i.sex)}${ln('혈액형', i.blood)}</div><div>${ln('흡연', i.smoke)}${ln('음주', i.drink)}</div><div>${ln('측정일', exDate(R.ts))}${ln('시력', (i.sight || '-') + ' | ' + (i.hand || ''))}</div></div>
+  <div class="rpInfo2"><div><span>증상</span><b style="font-weight:500">${i.symptom || '-'}</b></div><div><span>복용약</span><b style="font-weight:500">${i.meds || '-'}</b></div></div>`;
+}
+function rpSpecPanel(title, ph) {
+  const bandsRow = (arr, vmax, kind) => EXB.map((b, bi) => {
+    const chv = ph.absCh.map(c => c[bi]), vals = kind === 'abs' ? chv : (() => { const out = [0, 1, 2, 3].map(c => { const t = ph.absCh[c].reduce((x, y) => x + y, 0) || 1; return ph.absCh[c][bi] / t * 100; }); return out; })();
+    const L = kind === 'abs' ? ph.absL[bi] : ph.relL[bi], Rr = kind === 'abs' ? ph.absR[bi] : ph.relR[bi];
+    return `<div class="rpHead7">${b[0].replace('Beta', 'Beta')}<img src="${headImg(vals, vmax)}"><div class="v"><b>${f1(L, kind === 'abs' ? 2 : 1)}</b> <b>${f1(Rr, kind === 'abs' ? 2 : 1)}</b></div></div>`;
+  }).join('');
+  const cbar = (ticks) => `<div class="rpCbar" style="background:linear-gradient(to bottom,${[1, .8, .6, .4, .2, 0].map(t => `rgb(${jet(t).join(',')})`).join(',')})"></div><div class="rpCtick">${ticks.map(t => `<span>${t}</span>`).join('')}</div>`;
+  return `<div class="rpPanel"><div class="rpPt">${title}</div>${specSVG(ph)}
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px"><span class="rpSub">브레인 맵 보기</span><span class="rpSub">절대세기 원시뇌파 <span class="rpPill" style="background:#9fd4f2">${f1(ph.rawL, 1)}</span> <span class="rpPill" style="background:#f6b9c0">${f1(ph.rawR, 1)}</span></span></div>
+   <div class="rpSub">[절대세기]</div><div class="rpMapRow">${bandsRow(0, 10, 'abs')}${cbar([10, 8, 6, 4, 2, 0])}</div>
+   <div class="rpSub">[상대세기]</div><div class="rpMapRow">${bandsRow(0, 50, 'rel')}${cbar([50, 40, 30, 20, 10, 0])}</div></div>`;
+}
+// 가로 막대 행
+function rpBars(o) {   // {min,max,ticks,normal:[a,b],L,R,v,kind:'S'|'T'}
+  const P = x => (clamp(x, o.min, o.max) - o.min) / (o.max - o.min) * 100, z = P(0 < o.min ? o.min : 0);
+  const bar = (v, cls, top) => { const p = P(v), l = Math.min(p, z), w = Math.abs(p - z); const lab = `<span class="rpBv" style="left:calc(${l + w}% + 3px);top:${top}px">${Math.round(v * 100) / 100 === Math.round(v) ? Math.round(v) : f1(v, 1)}</span>`; return `<div class="rpBarx ${cls}" style="left:${l}%;width:${w}%;top:${top}px"></div>${lab}`; };
+  const hasLR = o.L != null;
+  return `<div class="rpTrack" style="height:${hasLR ? 17 : 8}px"><div class="rpNorm" style="left:${P(o.normal[0])}%;width:${P(o.normal[1]) - P(o.normal[0])}%"></div>${o.min < 0 ? `<div class="rpBase" style="left:${P(0)}%"></div>` : ''}
+   ${hasLR ? bar(o.L, 'L', 0) + bar(o.R, 'R', 9) : bar(o.v, o.kind || 'S', 0)}<div class="rpAx"></div>${o.ticks.map(t => `<span class="rpTk" style="left:${P(t)}%">${t}</span>`).join('')}</div>`;
+}
+function rpRows(R) {
+  const m = R.m, sr = (name, o) => `<div class="rpSR"><div class="rpSN">${name}</div>${rpBars(o)}</div>`, grp = (g, inner) => `<div class="rpRow"><div class="rpG">${g}</div><div class="rpSubs">${inner}</div></div>`;
+  const lr = (a, b, o) => ({ L: a, R: b, ...o });
+  const rhythm = `<table class="rpTbl"><tr><td style="width:42px;color:#555">좌뇌</td><td>${f1(m.iaf.L)} Hz</td><td>${f1(m.pkAmp.L, 2)} µV</td><td rowspan="2">${f1(m.corrA, 2)}</td></tr><tr><td style="color:#555">우뇌</td><td>${f1(m.iaf.R)} Hz</td><td>${f1(m.pkAmp.R, 2)} µV</td></tr></table>`;
+  const t4 = (a, b, c, d) => [a, b, c, d];
+  return `<div class="rpR">
+   ${grp('기초<br>율동', rhythm)}
+   ${grp('인지', sr('인지도', lr(m.cog.L, m.cog.R, { min: 0, max: 40, ticks: [0, 20, 24, 40], normal: [24, 40] })) + sr('종합', { min: 0, max: 40, ticks: [0, 20, 24, 40], normal: [24, 40], v: m.cog.T }))}
+   ${grp('수면', sr('알파<br>소실률', lr(m.block.L, m.block.R, { min: -50, max: 50, ticks: [-50, 0, 5, 50], normal: [5, 50] })) + sr('종합', { min: 0, max: 100, ticks: [0, 50, 55, 100], normal: [55, 100], v: m.sleep }))}
+   ${grp('정서', sr('우세율', lr(100 - m.emoR, m.emoR, { min: 0, max: 100, ticks: [0, 40, 50, 60, 100], normal: [40, 60] })) + sr('종합', { min: 0, max: 100, ticks: [0, 40, 50, 60, 100], normal: [40, 60], v: m.emo }))}
+   ${grp('행동', sr('우세율', lr(100 - m.behR, m.behR, { min: 0, max: 100, ticks: [0, 40, 50, 60, 100], normal: [40, 60] })) + sr('종합', { min: 0, max: 100, ticks: [0, 40, 50, 60, 100], normal: [40, 60], v: m.beh }))}
+   ${grp('스트<br>레스', sr('신체', lr(m.phys.L, m.phys.R, { min: 0, max: 50, ticks: [0, 10, 25, 50], normal: [0, 10] })) + sr('정신', lr(m.ment.L, m.ment.R, { min: 0, max: 30, ticks: [0, 10, 15, 30], normal: [0, 10] })) + sr('종합', lr(m.stress.L, m.stress.R, { min: 0, max: 100, ticks: [0, 20, 50, 100], normal: [0, 20] })))}
+   ${grp('주의', sr('산만도', lr(m.dis.L, m.dis.R, { min: 0, max: 20, ticks: [0, 8, 10, 20], normal: [0, 8] })) + sr('움직임', lr(m.mov.L, m.mov.R, { min: 0, max: 60, ticks: [0, 24, 30, 60], normal: [0, 24] })) + sr('과잉<br>행동', lr(m.hyp.L, m.hyp.R, { min: 0, max: 20, ticks: [0, 8, 10, 20], normal: [0, 8] })) + sr('종합', lr(m.attn.L, m.attn.R, { min: 0, max: 100, ticks: [0, 40, 50, 100], normal: [50, 100] })))}
+   ${grp('뇌균형', sr('Raw', { min: -50, max: 50, ticks: [-50, -10, 0, 10, 50], normal: [-10, 10], v: m.rawBal, kind: 'T' }) + sr('Band', { min: -50, max: 50, ticks: [-50, -10, 0, 10, 50], normal: [-10, 10], v: m.bandBal, kind: 'T' }) + sr('종합', { min: 0, max: 100, ticks: [0, 50, 80, 100], normal: [80, 100], v: m.balance }))}
+   ${grp('좌우<br>연결', sr('상관성', { min: 0, max: 100, ticks: [0, 40, 50, 100], normal: [50, 100], v: m.corr, kind: 'T' }) + sr('일관성', { min: 0, max: 100, ticks: [0, 50, 60, 100], normal: [60, 100], v: m.cons, kind: 'T' }) + sr('종합', { min: 0, max: 100, ticks: [0, 50, 60, 100], normal: [60, 100], v: m.sync, kind: 'T' }))}
+   ${grp('자기<br>조절', sr('휴식', { min: 0, max: 50, ticks: [0, 25, 50], normal: [25, 50], v: m.rest, kind: 'T' }) + sr('주의력', { min: 0, max: 50, ticks: [0, 25, 28, 50], normal: [28, 50], v: m.attnAb, kind: 'T' }) + sr('집중력', { min: 0, max: 50, ticks: [0, 25, 28, 50], normal: [28, 50], v: m.focusAb, kind: 'T' }) + sr('종합', { min: 0, max: 50, ticks: [0, 25, 50], normal: [28, 50], v: m.self, kind: 'T' }))}
+   ${grp('증상의<br>경중', sr('', lr(m.sev.L, m.sev.R, { min: 0, max: 100, ticks: [0, 100], normal: [0, 0] })))}
+  </div>`;
+}
+function rpFoot(R, n) {
+  const i = R.info, fn = `${i.name || '무명'}_${exDate(R.ts).replace(/[. :]/g, '')}.muse`;
+  return (n === 1 ? `<div class="rpFoot"><div class="a">측정자</div><div class="b">${i.examiner || '-'}</div><div class="a">파일명</div><div class="b">${fn}</div></div>` : '') + `<div class="rpPg">- ${n} -</div>`;
+}
+function draw3D(cv, rowsAll, nClosed) {
+  const W = 1000, H = 300; cv.width = W; cv.height = H; const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, W, H);
+  const rows = rowsAll, nr = rows.length; if (nr < 2) return;
+  const all = rows.flat().sort((a, b) => a - b), p98 = (all[Math.floor(all.length * .98)] || 0) / 10, nice = [10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200], TOP = nice.find(v => v >= p98 * 1.15) || 200;
+  const padL = 70, Dx = 170, Dy = 80, Hh = 140, baseY = H - 50, Wx = W - padL - 40 - Dx, X = (x, z) => padL + x / EXCOLS * Wx + z / nr * Dx, Y = (h, z) => baseY - z / nr * Dy - clamp(h, 0, TOP) / TOP * Hh;
+  ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1; ctx.fillStyle = '#666'; ctx.font = '10px sans-serif';
+  ctx.beginPath(); ctx.moveTo(X(0, 0), baseY); ctx.lineTo(X(EXCOLS, 0), baseY); ctx.lineTo(X(EXCOLS, nr), Y(0, nr)); ctx.lineTo(X(0, nr), Y(0, nr)); ctx.closePath(); ctx.stroke();
+  for (let v = 0; v <= TOP + 1e-9; v += TOP / 5) { ctx.beginPath(); ctx.moveTo(X(0, nr), Y(v, nr)); ctx.lineTo(X(0, nr) - 4, Y(v, nr)); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(+v.toFixed(1), X(0, nr) - 6, Y(v, nr) + 3); }
+  ctx.textAlign = 'center'; for (let f = 0; f <= 40; f += 10) ctx.fillText(f + 'Hz', X(f * 2 - 2, 0), baseY + 14);
+  for (let z = nr - 2; z >= 0; z--) for (let x = 0; x < EXCOLS - 1; x++) {
+    const a = rows[z][x] / 10, b = rows[z][x + 1] / 10, c = rows[z + 1][x + 1] / 10, d = rows[z + 1][x] / 10, hv = (a + b + c + d) / 4, [r, g, bl] = jet(hv / TOP * .92 + .05);
+    ctx.fillStyle = `rgb(${r},${g},${bl})`; ctx.beginPath(); ctx.moveTo(X(x, z), Y(a, z)); ctx.lineTo(X(x + 1, z), Y(b, z)); ctx.lineTo(X(x + 1, z + 1), Y(c, z + 1)); ctx.lineTo(X(x, z + 1), Y(d, z + 1)); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = '#444'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
+  ctx.textAlign = 'right'; ctx.fillText('깊이 방향 = 시간 (앞쪽 폐안 ' + nClosed + '초 → 뒤쪽 개안)', W - 20, H - 8);
+  ctx.textAlign = 'left'; ctx.fillText('µV', 14, 20);
+}
+function rpPage3(R) {
+  const m = R.m, items = [['스트레스', 'stress', m.stress.T], ['수면', 'sleep', m.sleep], ['인지', 'cog', m.cog.T], ['주의', 'attn', m.attn.T], ['자기조절', 'self', m.self]];
+  const sum = items.map(([n, k, v]) => { const p = exPos(k, v), L = EXLV[Math.floor(p)]; return `<div class="rpSumR"><div class="n">${n}</div><div class="t"><i style="width:${p / 5 * 100}%;background:${L.c}"></i><b style="left:${p / 5 * 100}%">(${Math.round(v)})</b></div></div>`; }).join('');
+  const klass = (s, neg, pos) => s < 20 ? [neg, '나쁨', 'bad'] : s < 40 ? [neg, '보통', 'mid'] : s <= 60 ? ['평균', '좋음', 'good'] : s <= 80 ? [pos, '보통', 'mid'] : [pos, '나쁨', 'bad'];
+  const ke = klass(m.emo, '명랑', '우울'), kb = klass(m.beh, '소극', '조급');
+  const lab = k => k[0] === '평균' ? '평균 (좋음)' : `${k[0]} (${k[1]})`;
+  const bal = m.balance >= 80 ? '좋음' : m.balance >= 60 ? '보통' : '나쁨', syn = m.sync >= 60 ? '좋음' : m.sync >= 45 ? '보통' : '나쁨';
+  const palE = ['#6e72a8', '#8a8ec0', '#b9bce0', '#f2e9b8', '#b9bce0', '#8a8ec0', '#6e72a8'], palB = ['#d98a8a', '#e6a3a3', '#f2c3c0', '#f2e9b8', '#f2c3c0', '#e6a3a3', '#d98a8a'];
+  return `<div class="rpPage">${rpHeader(R)}
+  <div style="font-size:15px;margin:10px 0 10px"><b>•</b> 항목별 측정 결과 (요약)</div>
+  <div class="rpSum"><div class="rpSumH"><div style="background:#fff;color:#555;font-size:10px;text-align:right;padding:6px 6px">상태 / 항목</div>${EXLV.map(l => `<div style="background:${l.c}">${l.n}</div>`).join('')}</div>${sum}</div>
+  <div class="rpTwo"><div><div style="font-size:15px;margin-bottom:6px"><b>•</b> 정서</div><div class="rpGauge">${gaugeSVG(m.emo, '명랑', '우울', palE, ke[2])}<div class="r">${lab(ke)}</div></div></div>
+  <div><div style="font-size:15px;margin-bottom:6px"><b>•</b> 행동</div><div class="rpGauge">${gaugeSVG(m.beh, '소극', '조급', palB, kb[2])}<div class="r">${lab(kb)}</div></div></div></div>
+  <div class="rpTwo" style="margin-top:6px"><div class="rpBrain"><div style="flex:1"><div class="tt">• 뇌균형형</div><div class="st">${bal} <small>(${Math.round(m.balance)})</small></div><p>좌뇌 : 논리적사고, 언어, 기억<br>우뇌 : 일화적 기억, 감성, 정서, 공감</p></div>${brainSVG('#cfe6f2', '#2a9d8f')}</div>
+  <div class="rpBrain"><div style="flex:1"><div class="tt">• 뇌 동시성</div><div class="st">${syn} <small>(${Math.round(m.sync)})</small></div><p>좌뇌와 우뇌의 상호 협력성<br>뇌의 효율성 상태</p></div>${brainSVG('#d4ece6', '#2a9d8f')}</div></div>
+  <div class="rpNote">본 결과는 Muse 4채널 건식 전극 뇌파를 이용한 참고용 웰니스 지표이며, 확정 결과나 의료 진단이 아닙니다. 보다 정확한 상태 확인은 전문가와 상담하시기 바랍니다.<br>※ 각 지표는 Muse로 계산 가능한 근사 산출식을 사용하므로 전문 장비(19채널)의 결과와 수치가 다를 수 있습니다.</div>
+  ${rpFoot(R, 3)}</div>`;
+}
+function renderReport(R) {
+  const c = R.ph.closed, o = R.ph.open, flat = h => c.rows[h].concat([new Array(EXCOLS).fill(0)], o.rows[h]);
+  const modeTxt = R.m.mode;
+  $('exRpInner').innerHTML = `
+  <div class="rpPage">${rpHeader(R)}<div class="rpCols"><div>${rpSpecPanel('폐안스펙트럼', c)}${rpSpecPanel('개안스펙트럼', o)}<div class="rpMode"><div>추천 훈련모드</div><div>${modeTxt}</div></div></div>
+  <div>${rpRows(R)}</div></div>${rpFoot(R, 1)}</div>
+  <div class="rpPage">${rpHeader(R).split('<div class="rpInfo">')[0]}<div class="rpPt" style="margin:8px 0 4px">3D 스펙트럼</div>
+   <div class="rpPanel"><div style="font-size:12px;font-weight:700">좌뇌</div><canvas class="rpCan" id="c3L"></canvas></div><div class="rpPanel"><div style="font-size:12px;font-weight:700">우뇌</div><canvas class="rpCan" id="c3R"></canvas></div>
+   <div class="rpMemo" contenteditable="true" id="exMemo" spellcheck="false"><b>memo</b><br></div>
+   <div class="rpMath"><b>측정 정보</b> · 폐안 유효 ${c.n}/${c.tot}회, 개안 유효 ${o.n}/${o.tot}회(1초 간격 분석, 움직임 제외) · 좌뇌=${R.useTP ? 'TP9·AF7' : 'AF7'} 평균, 우뇌=${R.useTP ? 'AF8·TP10' : 'AF8'} 평균 · 대역: δ1–4 θ4–8 α8–12 SMR12–15 β저15–20 β고20–30 γ30–45Hz · 세기는 µV(RMS), 상대세기는 대역 진폭 비율(%) · 빨강/파랑=우/좌</div>
+   ${rpFoot(R, 2)}</div>
+  ${rpPage3(R)}`;
+  draw3D($('c3L'), flat('L'), c.rows.L.length); draw3D($('c3R'), flat('R'), c.rows.R.length);
+  const memo = $('exMemo'); if (R.memo) memo.innerHTML = R.memo; memo.addEventListener('blur', () => { R.memo = memo.innerHTML; exPersist(R); });
+  fitReport();
+}
+function fitReport() {
+  const box = $('exRpBox'), inner = $('exRpInner'); if (!box || !$('examReportWrap').classList.contains('show')) return;
+  const s = Math.min(1, box.parentElement.clientWidth / 794); inner.style.transform = `scale(${s})`; box.style.height = (inner.scrollHeight * s) + 'px';
+}
+window.addEventListener('resize', fitReport);
+
+/* ---- 저장 / 목록 ---- */
+const exLoad = () => { try { return JSON.parse(store.get('mt_exams') || '[]'); } catch (e) { return []; } };
+function exPersist(R) { if (R.sample) return; const a = exLoad(), i = a.findIndex(x => x.ts === R.ts); if (i >= 0) a[i] = R; else a.unshift(R); store.set('mt_exams', JSON.stringify(a.slice(0, 8))); }
+function exRenderList() {
+  const a = exLoad();
+  $('exList').innerHTML = a.length ? a.map((r, i) => `<div class="exItem"><span><b>${r.info.name || '이름 없음'}</b> · ${exDate(r.ts)}</span><button class="sec" data-ex="open" data-i="${i}">리포트 보기</button><button class="sec" data-ex="del" data-i="${i}">삭제</button></div>`).join('') : '<div class="note">저장된 검사가 없습니다. (최근 8건 보관, 이 기기 브라우저에만 저장)</div>';
+}
+$('exList').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ex]'); if (!b) return; const a = exLoad(), i = +b.dataset.i;
+  if (b.dataset.ex === 'open') showReport(a[i]); else if (confirm('이 검사 기록을 삭제할까요?')) { a.splice(i, 1); store.set('mt_exams', JSON.stringify(a)); exRenderList(); }
+});
+function showReport(R) { $('exHome').style.display = 'none'; $('examReportWrap').classList.add('show'); renderReport(R); window.scrollTo(0, 0); }
+$('exBack').onclick = () => { $('examReportWrap').classList.remove('show'); $('exHome').style.display = ''; exRenderList(); };
+$('exPrint').onclick = () => window.print();
+$('exSample').onclick = () => showReport(examSample());
+
+/* ---- 진행 ---- */
+let EXR = null;
+function examUI() {
+  if (!EXR) return; const r = EXR, ph = r.phases[r.pi], el = (performance.now() - r.t0) / 1000, left = Math.max(0, Math.ceil(ph.sec - el)), P = r.agg[ph.id];
+  $('exPh').textContent = `${r.pi + 1}/${r.phases.length} · ${ph.name}`; $('exCd').textContent = left; $('exBar').style.width = clamp(el / ph.sec * 100, 0, 100) + '%';
+  $('exMsg').textContent = el < CFG.examSkip ? '안정화 중… ' + ph.msg : ph.msg;
+  $('exChips').innerHTML = `<span class="chip">유효 <b>${P.n}</b>회</span><span class="chip">움직임 제외 <b>${P.rej}</b>회</span>` + CH.map((c, i) => `<span class="chip" style="color:${COLORS[i]}">${c} <b>${quality[i] > .66 ? '좋음' : quality[i] > .33 ? '보통' : '나쁨'}</b></span>`).join('');
+}
+function examTick() {
+  const r = EXR; if (!r) return; const ph = r.phases[r.pi], el = (performance.now() - r.t0) / 1000;
+  if (el >= ph.sec) {
+    r.pi++; r.t0 = performance.now();
+    if (r.pi >= r.phases.length) { examFinish(); return; }
+    tone(880, .25, .25); setTimeout(() => tone(880, .25, .25), 320); examUI(); return;
+  }
+  if (el >= CFG.examSkip && src !== 'none' && M.live) examFrame(r.agg, ph.id, r.useTP);
+  examUI();
+}
+function examStart() {
+  if (src === 'none' || !M.live) { toast('Muse 또는 데모 모드를 먼저 켜세요'); return; }
+  if (sess && !sess.done) { toast('진행 중인 훈련을 먼저 종료하세요'); return; }
+  if (EXR) return; exInfoRead(); const sec = +CFG.examSec;
+  EXR = { agg: examNewAgg(), pi: 0, t0: performance.now(), useTP: !!CFG.useTP, info: { ...EXI }, ts: Date.now(),
+    phases: [{ id: 'closed', name: '폐안', sec, msg: '눈을 감고 편안히 가만히 있으세요' }, { id: 'open', name: '개안', sec, msg: '눈을 뜨고 정면의 한 점을 바라보세요 (깜빡임은 괜찮아요)' }] };
+  EXR.timer = setInterval(examTick, 1000); $('exRun').classList.add('show'); $('exStart').disabled = true; tone(660, .3, .25); examUI();
+}
+function examStop() { if (EXR) { clearInterval(EXR.timer); EXR = null; } $('exRun').classList.remove('show'); $('exStart').disabled = false; }
+function examFinish() {
+  const r = EXR; examStop(); tone(1047, .5, .3);
+  if (r.agg.closed.n < 8 || r.agg.open.n < 8) { toast('유효 데이터가 부족합니다(움직임·접촉 불량). 다시 시도하세요'); return; }
+  const R = examCompute(r.agg, r.info, r.useTP); R.ts = r.ts; exPersist(R); showReport(R);
+}
+$('exStart').onclick = examStart; $('exCancel').onclick = () => { examStop(); toast('검사를 취소했습니다'); };
+$('exSecLbl').textContent = CFG.examSec;
+buildExForm(); exRenderList();
+
 /* ================= 탭 / 헤더 / 루프 ================= */
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('act', x === b));
   document.querySelectorAll('section.view').forEach(v => v.classList.toggle('act', v.id === 'v-' + b.dataset.v));
-  view = b.dataset.v; if (view === 'hist') renderHist(); if (view === 'train') calLabel();
+  view = b.dataset.v; if (view === 'hist') renderHist(); if (view === 'train') calLabel(); if (view === 'exam') { $('exSecLbl').textContent = CFG.examSec; exRenderList(); fitReport(); }
 });
 $('btnConnect').onclick = connectMuse;
 $('btnDemo').onclick = () => { if (src === 'demo') { stopDemo(); clearBuffers(); setSource('none'); } else startDemo(); };
@@ -1383,7 +1874,7 @@ buildSettings(); calLabel(); setSource('none');
 requestAnimationFrame(frame);
 
 // 테스트용 훅 (콘솔에서 __mt.* 로 접근)
-window.__mt = { DBG, MON, stopDemo, clearBuffers, humRms, push: pushSamples, buf, quality, qsd, M, GAMES, get sess() { return sess; }, CFG, startDemo, startSession, endSession };
+window.__mt = { DBG, MON, stopDemo, clearBuffers, humRms, push: pushSamples, buf, quality, qsd, M, GAMES, get sess() { return sess; }, CFG, startDemo, startSession, endSession, examSample, renderReport, showReport, examCompute, examNewAgg, examFrame };
 })();
 </script>
 </body>
