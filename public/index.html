@@ -437,12 +437,10 @@ const SCHEMA = [
   { g:'주파수 대역 (Hz)', k:'gLo', l:'감마 시작 (베타 상한)', u:'Hz', min:20, max:35, step:1, d:30 },
   { g:'주파수 대역 (Hz)', k:'gHi', l:'감마 상한', u:'Hz', min:36, max:60, step:1, d:45 },
   // 공통
-  { g:'브레인헬스 훈련', k:'bhMin', l:'훈련 시간 (기본·유리잔·대포·기억력·사고력·일출·경주)', u:'분', min:1, max:30, step:1, d:10 },
+  { g:'브레인헬스 훈련', k:'bhMin', l:'훈련 시간 (기본·유리잔·대포·사고력·뇌건강·경주)', u:'분', min:1, max:30, step:1, d:10 },
   { g:'브레인헬스 훈련', k:'bhBreathMin', l:'호흡 훈련 시간', u:'분', min:1, max:30, step:1, d:5 },
   { g:'브레인헬스 훈련', k:'bhBreathSec', l:'호흡 시간 (들숨·날숨 각, 훈련 화면에서도 변경 가능)', u:'초', min:2, max:10, step:1, d:3 },
-  { g:'브레인헬스 훈련', k:'bhGlassSteps', l:'뇌이완 3단계: 유리잔 1개를 만드는 피드백 횟수', u:'회', min:5, max:40, step:1, d:15 },
   { g:'브레인헬스 훈련', k:'bhCannonWin', l:'집중력(대포): 띵 이후 표적을 클릭할 수 있는 시간', u:'초', min:1.5, max:6, step:0.5, d:3 },
-  { g:'브레인헬스 훈련', k:'bhMemShow', l:'기억력 배치 보여주는 시간', u:'초', min:2, max:15, step:1, d:6 },
   { g:'공통 훈련', k:'sessionMin', l:'세션 시간', u:'분', min:1, max:30, step:1, d:5 },
   { g:'공통 훈련', k:'rewardPct', l:'보상 임계 점수 (적응형이면 시작값)', u:'점', min:30, max:85, step:1, d:55, h:'지표가 이 점수 이상이면 보상 (높을수록 어려움)' },
   { g:'공통 훈련', k:'thrMode', l:'보상 임계 방식', t:'sel', o:[[0,'고정 — 아래 "보상 임계 점수" 그대로'],[1,'백분위 — 최근 분포로 목표 보상 비율 유지'],[2,'래칫 — 넘으면 띵 + 임계를 한 칸 올림, 못 따라오면 내림']], d:2, h:'호흡·뇌이완·명상·집중·SMR/저베타에 적용' },
@@ -576,7 +574,12 @@ function fbUpdate(rewarding, score) {
   }
   FB.was = rewarding;
 }
-function fbStop() { if (!FB) return; try { if (FB.g) { const t = FB.a.currentTime; FB.g.gain.setTargetAtTime(0, t, .05); FB.o1.stop(t + .3); FB.o2.stop(t + .3); } } catch (e) {} FB = null; }
+function stopSpeech() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
+function speak(t) {
+  if (!CFG.sound || !('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; const v = speechSynthesis.getVoices().find(x => /^ko/i.test(x.lang)); if (v) u.voice = v; u.rate = .85; u.pitch = .95; u.volume = Math.min(1, .3 + CFG.volume); speechSynthesis.speak(u); } catch (e) {}
+}
+function fbStop() { stopSpeech(); if (!FB) return; try { if (FB.g) { const t = FB.a.currentTime; FB.g.gain.setTargetAtTime(0, t, .05); FB.o1.stop(t + .3); FB.o2.stop(t + .3); } } catch (e) {} FB = null; }
 const bell = () => { tone(528, 3, .3); tone(1056, 2, .12); tone(1584, 1.2, .05); };
 
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('show'), 2600); }
@@ -1318,7 +1321,7 @@ let bhFx = [];   // 파티클
 const bhBreath = bhStd({ id: 'bhBreath', name: '호흡 훈련', ic: '🌡️', grad: '#4cc9f0,#4361ee', metric: 'relax', hudLbl: '이완',
   desc: '들숨 N초 · 날숨 N초(같은 시간)에 맞춰 호흡하세요. 게이지도 같은 주기로 올라갔다 내려갑니다. 초 설정은 훈련 화면 위쪽에서 바로 바꿀 수 있어요.',
   dur: () => CFG.bhBreathMin * 60,
-  init() { this.t = 0; this.u = 0; this.r = 0; this.ph = '들이쉬세요'; this.last = ''; this.breaths = 0; this.osc = null; this.calm = 0;
+  init() { this.t = 0; this.u = 0; this.r = 0; this.ph = '들이쉬세요'; this.last = ''; this.breaths = 0; this.osc = null; this.calm = 0; this.fl = 0;
     if (CFG.sound) { try { const a = ac(); this.osc = a.createOscillator(); this.og = a.createGain(); this.osc.type = 'sine'; this.og.gain.value = 0; this.osc.connect(this.og).connect(a.destination); this.osc.start(); } catch (e) { this.osc = null; } } },
   update(dt, s) {
     this.t += dt; const B = clamp(CFG.bhBreathSec, 2, 10);
@@ -1327,8 +1330,9 @@ const bhBreath = bhStd({ id: 'bhBreath', name: '호흡 훈련', ic: '🌡️', g
     if (this.u < .5) { this.r = ease(this.u * 2); this.ph = '들이쉬세요'; } else { this.r = 1 - ease((this.u - .5) * 2); this.ph = '내쉬세요'; }
     if (this.ph !== this.last) { this.last = this.ph; tone(this.ph === '들이쉬세요' ? 440 : 330, .35, .12); }
     if (this.osc) { this.osc.frequency.value = 180 + 120 * this.r; this.og.gain.value = CFG.sound ? 0.05 * CFG.volume : 0; }
-    this.calm += ((s.rewarding ? 1 : 0) - this.calm) * Math.min(1, dt * 2);
+    this.calm += ((s.rewarding ? 1 : 0) - this.calm) * Math.min(1, dt * 2); this.fl = Math.max(0, this.fl - dt * 1.5);
   },
+  onFeedback() { this.fl = 1; },
   end() { if (this.osc) { try { this.osc.stop(); } catch (e) {} this.osc = null; } bhSave(this, sess); },
   reward: defReward('relax'),
   draw(ctx, w, h, s) {
@@ -1342,7 +1346,7 @@ const bhBreath = bhStd({ id: 'bhBreath', name: '호흡 훈련', ic: '🌡️', g
     const lh = (th - tw * 1.3) * lvN + tw * .7, ly = top + th - tw * .35 - lh - tw * .15;
     ctx.save(); rr(ctx, cx - tw / 2 + 5, top + 5, tw - 10, th - tw * .35 - 10, tw / 2 - 4); ctx.clip();
     const lg = ctx.createLinearGradient(0, top + th, 0, top); lg.addColorStop(0, '#ff5d8f'); lg.addColorStop(.5, '#ffb86b'); lg.addColorStop(1, '#ffe66d');
-    glow(ctx, '#ff7a90', 14 + 14 * this.calm); ctx.fillStyle = lg; ctx.fillRect(cx - tw / 2, ly, tw, th); noGlow(ctx); ctx.restore();
+    glow(ctx, '#ff7a90', 14 + 14 * this.calm + 26 * this.fl); ctx.fillStyle = lg; ctx.fillRect(cx - tw / 2, ly, tw, th); noGlow(ctx); ctx.restore();
     ctx.beginPath(); ctx.arc(cx, top + th - tw * .55, tw * .72, 0, 7); glow(ctx, '#ff5d8f', 22); ctx.fillStyle = '#ff5d8f'; ctx.fill(); noGlow(ctx);
     ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; for (let i = 0; i <= 10; i++) { const y = top + 14 + (th - tw * 1.6 - 14) * (1 - i / 10); ctx.beginPath(); ctx.moveTo(cx + tw / 2 + 6, y); ctx.lineTo(cx + tw / 2 + (i % 5 ? 12 : 20), y); ctx.stroke(); }
     text(ctx, this.ph, cx, top - 12, 22, this.ph === '들이쉬세요' ? '#9be7ff' : '#ffd1dc');
@@ -1421,15 +1425,15 @@ function gobletPath(ctx, cx, yB, gh, gw) {
   ctx.closePath();
 }
 const bhFountain = bhStd({ id: 'bhFountain', name: '뇌이완 3단계', ic: '🥂', grad: '#a78bfa,#7c3aed', metric: 'relax', hudLbl: '이완',
-  desc: '이완해서 피드백 소리(띵)가 울릴 때마다 크리스탈 유리잔이 아래에서부터 조금씩 만들어집니다. 잔이 완성되면 보너스!',
+  desc: '이완해서 피드백 소리(띵)가 울릴 때마다 크리스탈 유리잔이 아래에서부터 15~20%씩 만들어집니다. 잔이 완성되면 보너스!',
   init() { this.t = 0; this.tgt = 0; this.shown = 0; this.cups = 0; this.pts = 0; this.hold = 0; this.flash = 0; this.sp = []; },
   onFeedback() {
-    const n = Math.max(5, CFG.bhGlassSteps); this.tgt = Math.min(1, this.tgt + 1 / n); this.pts += 1; this.flash = 1;
+    this.tgt = Math.min(1, this.tgt + rand(.15, .2)); this.pts += 1; this.flash = 1;
     for (let i = 0; i < 10; i++) this.sp.push({ a: Math.random() * 6.28, d: rand(0, 1), v: rand(.15, .5), l: 0, y: 'edge', fy: 0 });
   },
   update(dt) {
     this.t += dt; this.flash = Math.max(0, this.flash - dt * 1.6);
-    this.shown += (this.tgt - this.shown) * Math.min(1, dt * 1.6);
+    this.shown += (this.tgt - this.shown) * Math.min(1, dt * 2.4);
     if (this.tgt >= .999 && this.shown >= .985 && !this.hold) { this.hold = 2.6; this.cups++; this.pts += 10; bell(); for (let i = 0; i < 40; i++) this.sp.push({ a: Math.random() * 6.28, d: rand(0, 1.2), v: rand(.2, .8), l: 0, y: 'burst', fy: Math.random() }); }
     if (this.hold) { this.hold -= dt; if (this.hold <= 0) { this.hold = 0; this.tgt = 0; this.shown = 0; } }
     for (const p of this.sp) p.l += dt; this.sp = this.sp.filter(p => p.l < 1.6);
@@ -1645,151 +1649,170 @@ const bhArcher = bhStd({ id: 'bhArcher', name: '집중력', ic: '💣', grad: '#
   score: s => s.g.pts,
   summary() { return [`명중 ${this.hits}/${this.shots}발 · 기둥 벽 ${this.wall - 1}회 완파`, `평균 발사 파워 ${this.shots ? Math.round(this.qsum / this.shots * 100) : 0}% · 놓친 띵 ${this.winMiss}회`]; } });
 
-/* ---------- 5. 기억력 (행성 배치 기억) ---------- */
-const BHP = [['#ff7a59', '#7a1f12', 0], ['#ffd166', '#8a5a00', 1], ['#7bdff2', '#1b4965', 0], ['#b388ff', '#3a1c71', 3], ['#80ed99', '#1b4332', 0], ['#ff8fab', '#6a1b4d', 1], ['#f4a261', '#5c3317', 2], ['#e0e1dd', '#415a77', 3], ['#4cc9f0', '#023e8a', 2]];
-function planet(ctx, i, x, y, r, a = 1) {
-  const [c1, c2, f] = BHP[i]; ctx.save(); ctx.globalAlpha = a;
-  const gl = ctx.createRadialGradient(x, y, r * .5, x, y, r * 1.8); gl.addColorStop(0, c1 + '55'); gl.addColorStop(1, c1 + '00'); ctx.fillStyle = gl; ctx.fillRect(x - r * 2, y - r * 2, r * 4, r * 4);
-  const ring = (front) => { ctx.save(); ctx.translate(x, y); ctx.rotate(-.35); ctx.strokeStyle = c1 + 'cc'; ctx.lineWidth = r * .16; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.55, r * .45, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); ctx.stroke(); ctx.restore(); };
-  if (f === 1) ring(false);
-  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
-  const g = ctx.createRadialGradient(x - r * .4, y - r * .45, r * .1, x, y, r * 1.05); g.addColorStop(0, '#ffffff'); g.addColorStop(.15, c1); g.addColorStop(1, c2); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-  if (f === 2) { for (let k = -3; k <= 3; k++) { ctx.fillStyle = k % 2 ? 'rgba(255,255,255,.18)' : 'rgba(0,0,0,.18)'; ctx.fillRect(x - r, y + k * r * .26, r * 2, r * .13); } }
-  if (f === 3) { ctx.fillStyle = 'rgba(0,0,0,.2)'; [[.3, -.2, .22], [-.35, .3, .18], [.1, .5, .12], [-.2, -.45, .1]].forEach(([dx, dy, rr_]) => { ctx.beginPath(); ctx.arc(x + dx * r, y + dy * r, rr_ * r, 0, 7); ctx.fill(); }); }
-  const sh = ctx.createRadialGradient(x + r * .5, y + r * .5, r * .3, x + r * .5, y + r * .5, r * 1.3); sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = sh; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
-  if (f === 1) ring(true); ctx.restore();
-}
-const bhMemory = bhStd({ id: 'bhMemory', name: '기억력', ic: '🪐', grad: '#60a5fa,#7c3aed', metric: 'focus', needSignal: false, hudLbl: '집중',
-  desc: '3×3으로 놓인 행성의 위치를 외우세요. 가려진 뒤 제시되는 행성이 있던 칸을 누르면 정답! 3번 틀리면 배치를 다시 보여줍니다.',
-  init() { this.level = 1; this.pts = 0; this.ok = 0; this.bad = 0; this.lives = 3; this.flash = 0; this.fc = ''; this.newLayout(); },
-  newLayout() { this.lay = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - .5); this.order = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => Math.random() - .5); this.qi = 0; this.phase = 'study'; this.t = Math.max(1.8, CFG.bhMemShow - (this.level - 1) * .4); this.t0 = this.t; this.lives = 3; },
-  update(dt, s) {
-    this.flash = Math.max(0, this.flash - dt * 2);
-    if (this.phase === 'study') { this.t -= dt; if (this.t <= 0) { this.phase = 'cover'; this.t = .6; } }
-    else if (this.phase === 'cover') { this.t -= dt; if (this.t <= 0) this.phase = 'ask'; }
-    else if (this.phase === 'relearn') { this.t -= dt; if (this.t <= 0) { this.phase = 'cover'; this.t = .6; this.lives = 3; } }
-    else if (this.phase === 'next') { this.t -= dt; if (this.t <= 0) { if (this.qi >= 9) { this.level++; this.newLayout(); } else this.phase = 'ask'; } }
-  },
-  geo(w, h) { const sz = Math.min(w * .62, h * .72), c = sz / 3; return { x0: w * (w < 560 ? .06 : .09), y0: h * .5 - sz / 2 + 24, c, sz }; },
-  onPointer(x, y, w, h) {
-    if (this.phase !== 'ask') return; const { x0, y0, c } = this.geo(w, h), col = Math.floor((x - x0) / c), row = Math.floor((y - y0) / c); if (col < 0 || col > 2 || row < 0 || row > 2) return;
-    const cell = row * 3 + col, want = this.lay.indexOf(this.order[this.qi]); this.sel = cell;
-    if (cell === want) { this.ok++; this.pts += 10 + (M.focus >= TH() && src !== 'none' ? 5 : 0); this.qi++; this.fc = '#80ed99'; this.flash = 1; this.phase = 'next'; this.t = .6; tone(740, .18, .2); setTimeout(() => tone(990, .2, .2), 110); }
-    else { this.bad++; this.lives--; this.fc = '#ef476f'; this.flash = 1; tone(150, .3, .25, 'square'); if (this.lives <= 0) { this.phase = 'relearn'; this.t = 2.2; } }
-  },
-  reward: defReward('focus'),
-  draw(ctx, w, h, s) {
-    vgrad(ctx, w, h, [[0, '#04040f'], [1, '#12103a']]);
-    for (let i = 0; i < 60; i++) { const x = (i * 97.3 % 1) * w, y = (i * 53.7 % 1) * h, tw = .4 + .6 * Math.abs(Math.sin(performance.now() / 900 + i)); ctx.fillStyle = `rgba(255,255,255,${.25 * tw})`; ctx.fillRect(((i * 191) % w), ((i * 113) % h), 1.6, 1.6); }
-    const { x0, y0, c, sz } = this.geo(w, h); glass(ctx, x0 - 10, y0 - 10, sz + 20, sz + 20, 20, .07);
-    for (let i = 0; i < 9; i++) {
-      const cx = x0 + (i % 3) * c + c / 2, cy = y0 + Math.floor(i / 3) * c + c / 2, r = c * .34, show = this.phase === 'study' || this.phase === 'relearn' || (this.phase === 'cover' && this.t > .3);
-      if (show) planet(ctx, this.lay[i], cx, cy, r);
-      else { ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); const g = ctx.createRadialGradient(cx - r * .3, cy - r * .3, 1, cx, cy, r); g.addColorStop(0, '#2a2f66'); g.addColorStop(1, '#0d0f2b'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(140,160,255,.35)'; ctx.stroke(); text(ctx, '?', cx, cy + 7, 20, 'rgba(180,195,255,.55)'); }
-      if (this.sel === i && this.flash > 0) { ctx.beginPath(); ctx.arc(cx, cy, r * 1.15, 0, 7); ctx.strokeStyle = this.fc; ctx.lineWidth = 3; ctx.globalAlpha = this.flash; ctx.stroke(); ctx.globalAlpha = 1; }
-    }
-    const px = w < 560 ? w * .8 : w * .78;
-    if (this.phase === 'ask' || this.phase === 'next') {
-      const tpl = this.order[Math.min(this.qi, 8)]; planet(ctx, this.phase === 'next' && this.qi >= 9 ? this.order[8] : tpl, px, h * .45, Math.min(w, h) * .09);
-      text(ctx, '이 행성은 어디에 있었나요?', px, h * .45 + Math.min(w, h) * .17, 13, '#c9d3e6');
-    } else if (this.phase === 'study') {
-      text(ctx, '배치를 외우세요', px, h * .42, 15, '#c9d3e6'); text(ctx, Math.ceil(this.t) + '', px, h * .42 + 56, 48, '#80ed99');
-      ctx.strokeStyle = '#80ed99'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(px, h * .42 + 40, 40, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (this.t / this.t0)); ctx.stroke();
-    } else if (this.phase === 'relearn') text(ctx, '다시 한번 보세요', px, h * .45, 15, '#ffd166');
-    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(px - 36 + i * 36, h - 40, 11, 0, 7); ctx.fillStyle = i < this.lives ? '#ff5d8f' : 'rgba(255,255,255,.12)'; if (i < this.lives) glow(ctx, '#ff5d8f', 12); ctx.fill(); noGlow(ctx); if (i >= this.lives) text(ctx, '✕', px - 36 + i * 36, h - 34, 13, '#8a93a1'); }
-    text(ctx, `레벨 ${this.level} · ${Math.min(this.qi, 9)}/9`, px, h - 70, 12, '#8a93a1');
-    bhHud(ctx, w, h, s, { pct: this.ok + this.bad ? this.ok / (this.ok + this.bad) * 100 : 0 });
-  },
-  score: s => s.g.pts, summary() { return [`정답 ${this.ok} · 오답 ${this.bad}`, `도달 레벨 ${this.level}`]; } });
-
-/* ---------- 6. 사고력 (칠교) ---------- */
-// 칠교 7조각으로 실루엣을 채웁니다. 집중이 올라가면 다음 조각이 나타나고, 끌어서 맞는 자리에 놓으세요.
 const TG_FIGS = [{"n":"물고기","p":[["L",[[3,2],[5,2],[3,4]]],["L",[[3,2],[3,0],[5,2]]],["M",[[2,1],[3,0],[3,2]]],["P",[[3,3],[2,2],[2,1],[3,2]]],["Q",[[2,1],[2,2],[1,2],[1,1]]],["S",[[2,1],[1,1],[2,0]]],["S",[[1,2],[0,2],[1,1]]]]},{"n":"펭귄","p":[["L",[[1,0],[3,0],[1,2]]],["L",[[3,2],[1,2],[3,0]]],["M",[[2,3],[1,2],[3,2]]],["S",[[1,3],[1,2],[2,3]]],["Q",[[1,3],[2,3],[2,4],[1,4]]],["P",[[0,1],[1,2],[1,3],[0,2]]],["S",[[1,3],[1,4],[0,3]]]]},{"n":"토끼","p":[["L",[[1,0],[3,0],[1,2]]],["L",[[3,2],[1,2],[3,0]]],["M",[[2,3],[1,2],[3,2]]],["P",[[1,2],[2,3],[2,4],[1,3]]],["Q",[[2,4],[2,3],[3,3],[3,4]]],["S",[[1,2],[1,3],[0,2]]],["S",[[0,3],[0,2],[1,3]]]]},{"n":"집","p":[["L",[[3,2],[5,2],[3,4]]],["L",[[3,2],[3,4],[1,2]]],["M",[[2,1],[3,2],[1,2]]],["P",[[2,0],[3,1],[3,2],[2,1]]],["S",[[1,1],[2,1],[1,2]]],["Q",[[0,2],[0,1],[1,1],[1,2]]],["S",[[1,1],[0,1],[1,0]]]]},{"n":"오리","p":[["L",[[3,2],[5,2],[3,4]]],["L",[[3,2],[3,0],[5,2]]],["M",[[2,1],[3,0],[3,2]]],["P",[[2,1],[3,2],[3,3],[2,2]]],["Q",[[1,1],[2,1],[2,2],[1,2]]],["S",[[1,2],[0,2],[1,1]]],["S",[[2,2],[2,3],[1,2]]]]},{"n":"낙타","p":[["L",[[2,2],[4,2],[2,4]]],["M",[[1,3],[2,2],[2,4]]],["P",[[2,2],[1,3],[0,3],[1,2]]],["S",[[1,2],[1,1],[2,2]]],["Q",[[0,3],[1,3],[1,4],[0,4]]],["S",[[1,4],[1,5],[0,4]]],["L",[[4,2],[2,2],[4,0]]]]}];
+/* ---------- 5. 사고력 (칠교) ---------- */
+// 집중하면 전체 그림의 테두리가 나타납니다. 테두리가 보일 때 오른쪽의 칠교 조각을 끌어다 맞추세요.
+// 우클릭(또는 더블탭) = 오른쪽 45° 회전 · 맞는 자리 근처에서는 자석처럼 붙습니다.
 const TGC = { L: '#ff6b81', M: '#2ed8a3', S: '#4da3ff', Q: '#ffd166', P: '#b388ff' };
-const polyArea = p => Math.abs(p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
-const bhTangram = bhStd({ id: 'bhTangram', name: '사고력', ic: '🧩', grad: '#ffd166,#ff6b81', metric: 'focus', needSignal: false, hudLbl: '집중',
-  desc: '집중하면 칠교 조각이 하나씩 나타납니다. 끌어서 실루엣의 맞는 자리에 놓아 도형을 완성하세요.',
-  init() { this.fi = 0; this.pts = 0; this.done = 0; this.t = 0; this.load(); },
-  load() { const f = TG_FIGS[this.fi % TG_FIGS.length]; this.fig = f; this.pcs = f.p.map(([t, poly], i) => ({ t, tgt: poly, placed: false, cur: null, i, ar: polyArea(poly) })).sort((a, b) => b.ar - a.ar); this.active = null; this.drag = null; this.gate = 0; this.idle = 0; this.celeb = 0; const xs = f.p.flatMap(x => x[1].map(p => p[0])), ys = f.p.flatMap(x => x[1].map(p => p[1])); this.bb = [Math.max(...xs), Math.max(...ys)]; },
-  tf(w, h) { const u = Math.min(w * .5 / this.bb[0], h * .62 / this.bb[1]), ox = w * (w < 560 ? .06 : .1) + (w * .5 - this.bb[0] * u) / 2, oy = h * .84 - (h * .62 - this.bb[1] * u) / 2; return { u, ox, oy }; },
-  scr(poly, g, dx = 0, dy = 0) { return poly.map(([x, y]) => [g.ox + x * g.u + dx, g.oy - y * g.u + dy]); },
-  cen(poly) { return [poly.reduce((a, p) => a + p[0], 0) / poly.length, poly.reduce((a, p) => a + p[1], 0) / poly.length]; },
-  update(dt, s) {
-    this.t += dt; this.celeb = Math.max(0, this.celeb - dt); if (this.celeb > 0 && this.celeb - dt <= 0) { this.fi++; this.load(); return; }
-    if (this.celeb > 0) return;
-    if (!this.active) {
-      const nx = this.pcs.find(p => !p.placed); if (!nx) { this.done++; this.pts += 30; this.celeb = 1.8; bell(); return; }
-      this.gate += (src === 'none' || !M.ready || s.rewarding) ? dt : -dt * 1.5; this.gate = clamp(this.gate, 0, 1.2);
-      if (this.gate >= 1.2 || src === 'none') { this.active = nx; nx.cur = null; nx.born = this.t; this.idle = 0; tone(520, .15, .15); }
-    } else this.idle += dt;
+const bhTangram = bhStd({ id: 'bhTangram', name: '사고력', ic: '🧩', grad: '#ffd166,#ff6b81', metric: 'focus', hudLbl: '집중',
+  desc: '집중하면 전체 그림의 테두리가 나타나요. 테두리가 보일 때 칠교 조각을 끌어다 맞추세요. 우클릭(더블탭)으로 오른쪽 회전, 가까워지면 자석처럼 붙습니다.',
+  init() { this.fi = 0; this.pts = 0; this.done = 0; this.t = 0; this.vis = 0; this.hold = 0; this.flash = 0; this.msgT = 0; this.load(); },
+  load() {
+    const f = TG_FIGS[this.fi % TG_FIGS.length]; this.fig = f; this.slots = f.p.map(([t, poly], i) => ({ t, poly, filled: false, i }));
+    const xs = f.p.flatMap(x => x[1].map(p => p[0])), ys = f.p.flatMap(x => x[1].map(p => p[1])); this.bb = [Math.max(...xs), Math.max(...ys)];
+    this.pcs = null; this.drag = null; this.hl = null; this.celeb = 0; this.lastTap = [0, null];
   },
-  stagePos(w, h, p) { const g = this.tf(w, h), c = this.cen(this.scr(p.tgt, g)); return [w * (w < 560 ? .78 : .8) - c[0], h * .42 - c[1]]; },
+  tf(w, h) { const u = Math.min(w * .46 / this.bb[0], h * .6 / this.bb[1]), ox = w * (w < 560 ? .04 : .07) + (w * .46 - this.bb[0] * u) / 2, oy = h * .8 - (h * .6 - this.bb[1] * u) / 2; return { u, ox, oy }; },
+  scr(poly, g) { return poly.map(([x, y]) => [g.ox + x * g.u, g.oy - y * g.u]); },
+  cen(poly) { return [poly.reduce((a, p) => a + p[0], 0) / poly.length, poly.reduce((a, p) => a + p[1], 0) / poly.length]; },
   inPoly(pt, poly) { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; },
-  onPointer(x, y, w, h) { const p = this.active; if (!p) return; const g = this.tf(w, h); if (!p.cur) p.cur = this.stagePos(w, h, p); const poly = this.scr(p.tgt, g, p.cur[0], p.cur[1]); if (this.inPoly([x, y], poly)) this.drag = [x - p.cur[0], y - p.cur[1]]; },
-  onMove(x, y) { if (this.drag && this.active) this.active.cur = [x - this.drag[0], y - this.drag[1]]; },
+  ensure(w, h) {
+    if (this.pcs) return; const g = this.tf(w, h), tx0 = w * .56, tw = w * .41, ty0 = h * .2, th = h * .66, cols = 2, rows = 4;
+    const order = this.slots.map((s, i) => i).sort(() => Math.random() - .5);
+    this.pcs = this.slots.map((s, i) => { const c = this.cen(s.poly), k = order[i]; return { t: s.t, rel: s.poly.map(([x, y]) => [x - c[0], -(y - c[1])]), x: tx0 + ((k % cols) + .5) * tw / cols + rand(-8, 8), y: ty0 + (Math.floor(k / cols) + .5) * th / rows + rand(-6, 6), ang: [45, 90, 135, 180, 225, 270, 315][Math.floor(Math.random() * 7)], placed: false, slot: null }; });
+    this.z = this.pcs.slice();
+  },
+  pp(p, g) { const a = p.ang * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a); return p.rel.map(([x, y]) => [p.x + x * g.u * ca - y * g.u * sa, p.y + x * g.u * sa + y * g.u * ca]); },
+  match(p, g, px = p.x, py = p.y) {
+    const V = this.pp(p, g); let best = null;
+    for (const s of this.slots) {
+      if (s.filled || s.t !== p.t) continue; const S = this.scr(s.poly, g), sc = this.cen(S), dx = sc[0] - p.x, dy = sc[1] - p.y;
+      if (!S.every(sv => V.some(pv => Math.hypot(pv[0] + dx - sv[0], pv[1] + dy - sv[1]) < g.u * .14))) continue;
+      const d = Math.hypot(px - sc[0], py - sc[1]); if (!best || d < best.d) best = { s, sc, d };
+    }
+    return best;
+  },
+  pickPiece(x, y, w, h) { this.ensure(w, h); const g = this.tf(w, h); for (let i = this.z.length - 1; i >= 0; i--) { const p = this.z[i]; if (!p.placed && this.inPoly([x, y], this.pp(p, g))) return p; } return null; },
+  rotate(p) { p.ang = (p.ang + 45) % 360; tone(300, .06, .1); },
+  onRight(x, y, w, h) { const p = this.drag ? this.drag.p : this.pickPiece(x, y, w, h); if (p) this.rotate(p); },
+  onPointer(x, y, w, h) {
+    const p = this.pickPiece(x, y, w, h); if (!p) return; const now = performance.now();
+    if (this.lastTap[1] === p && now - this.lastTap[0] < 350) { this.rotate(p); this.lastTap = [0, null]; return; }
+    this.lastTap = [now, p]; this.z.splice(this.z.indexOf(p), 1); this.z.push(p); this.drag = { p, ox: x - p.x, oy: y - p.y };
+  },
+  onMove(x, y) {
+    if (!this.drag) return; const p = this.drag.p, g = this.tf(this.cw || 800, this.ch || 500), rx = x - this.drag.ox, ry = y - this.drag.oy;
+    p.x = rx; p.y = ry; this.hl = null;
+    if (this.vis > .4) { const b = this.match(p, g, rx, ry); if (b && b.d < g.u * 1.1) { const f = Math.pow(clamp(1 - b.d / (g.u * 1.1), 0, 1), .8) * .85; p.x = rx + (b.sc[0] - rx) * f; p.y = ry + (b.sc[1] - ry) * f; this.hl = b.s; } }
+  },
   onUp() {
-    const p = this.active; if (!this.drag || !p) return; this.drag = null; const g = this.tf(canvasW(), canvasH()), c = Math.hypot(p.cur[0], p.cur[1]);
-    if (c < g.u * .42) { p.placed = true; p.cur = [0, 0]; this.active = null; this.pts += 10; this.gate = 0; tone(660, .15, .2); setTimeout(() => tone(880, .18, .2), 90); }
+    if (!this.drag) return; const p = this.drag.p; this.drag = null; const g = this.tf(this.cw || 800, this.ch || 500); this.hl = null;
+    const b = this.match(p, g);
+    if (b && b.d < g.u * .5) {
+      if (this.vis < .4) { this.msg = '집중하면 테두리가 보여요'; this.msgT = 1.8; return; }
+      p.placed = true; p.slot = b.s; b.s.filled = true; p.x = b.sc[0]; p.y = b.sc[1]; this.pts += 10; tone(660, .15, .2); setTimeout(() => tone(880, .18, .2), 90);
+      if (this.slots.every(s => s.filled)) { this.done++; this.pts += 30; this.celeb = 2; bell(); }
+    }
+  },
+  onFeedback() { this.hold = 5; this.flash = 1; },
+  update(dt, s) {
+    this.t += dt; this.flash = Math.max(0, this.flash - dt * 1.5); this.hold = Math.max(0, this.hold - dt); this.msgT = Math.max(0, this.msgT - dt);
+    const on = src === 'none' || !M.ready || s.rewarding || this.hold > 0; this.vis = clamp(this.vis + (on ? dt / .7 : -dt / 3), 0, 1);
+    if (this.celeb > 0) { this.celeb -= dt; if (this.celeb <= 0) { this.fi++; this.load(); } }
   },
   reward: defReward('focus'),
   draw(ctx, w, h, s) {
+    this.cw = w; this.ch = h; this.ensure(w, h);
     vgrad(ctx, w, h, [[0, '#101636'], [1, '#2a1650']]);
-    const g = this.tf(w, h); const tgtAll = this.pcs;
-    // 실루엣
-    ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5;
-    for (const p of tgtAll) { const q = this.scr(p.tgt, g); ctx.beginPath(); q.forEach((v, i) => i ? ctx.lineTo(...v) : ctx.moveTo(...v)); ctx.closePath(); if (!p.placed) { ctx.fill(); } }
-    for (const p of tgtAll) if (p.placed) { const q = this.scr(p.tgt, g); ctx.beginPath(); q.forEach((v, i) => i ? ctx.lineTo(...v) : ctx.moveTo(...v)); ctx.closePath(); glow(ctx, TGC[p.t], 14); ctx.fillStyle = TGC[p.t] + (this.celeb > 0 ? 'ff' : 'dd'); ctx.fill(); noGlow(ctx); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5; ctx.stroke(); }
-    const p = this.active;
-    if (p) {
-      if (!p.cur) p.cur = this.stagePos(w, h, p);
-      if (this.idle > 8) { const q = this.scr(p.tgt, g); ctx.beginPath(); q.forEach((v, i) => i ? ctx.lineTo(...v) : ctx.moveTo(...v)); ctx.closePath(); ctx.strokeStyle = `rgba(255,255,255,${.35 + .35 * Math.sin(this.t * 5)})`; ctx.setLineDash([6, 5]); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]); }
-      const q = this.scr(p.tgt, g, p.cur[0], p.cur[1]), pop = Math.min(1, (this.t - p.born) * 4); ctx.save(); const c = this.cen(q); ctx.translate(c[0], c[1]); ctx.scale(.6 + .4 * pop, .6 + .4 * pop); ctx.translate(-c[0], -c[1]);
-      ctx.beginPath(); q.forEach((v, i) => i ? ctx.lineTo(...v) : ctx.moveTo(...v)); ctx.closePath(); glow(ctx, TGC[p.t], this.drag ? 26 : 14); ctx.fillStyle = TGC[p.t]; ctx.fill(); noGlow(ctx); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
-    } else if (this.celeb > 0) text(ctx, `🎉 ${this.fig.n} 완성! +30`, w / 2, h * .2, 26, '#ffe66d');
-    else { const bw = 220, bx = w * .8 - bw / 2 + (w < 560 ? -w * .02 : 0), by = h * .42; text(ctx, '집중하면 다음 조각이 나타나요', bx + bw / 2, by - 10, 13, '#c9d3e6'); rr(ctx, bx, by, bw, 8, 4); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); rr(ctx, bx, by, bw * clamp(this.gate / 1.2, 0, 1), 8, 4); ctx.fillStyle = '#ffd166'; ctx.fill(); }
-    text(ctx, `${this.fig.n} · 조각 ${this.pcs.filter(x => x.placed).length}/7 · 완성 ${this.done}`, w / 2, h - 18, 13, '#9fb0cf');
+    const g = this.tf(w, h), v = this.vis, path = q => { ctx.beginPath(); q.forEach((a, i) => i ? ctx.lineTo(...a) : ctx.moveTo(...a)); ctx.closePath(); };
+    // 전체 그림 테두리 (집중할 때만 보임)
+    for (const sl of this.slots) {
+      const q = this.scr(sl.poly, g); path(q);
+      if (sl.filled) continue;
+      ctx.fillStyle = `rgba(255,255,255,${.02 + .13 * v})`; ctx.fill();
+      glow(ctx, `rgba(160,200,255,${v})`, 8 * v); ctx.strokeStyle = `rgba(190,215,255,${.08 + .85 * v})`; ctx.lineWidth = 1.5 + v; ctx.stroke(); noGlow(ctx);
+      if (this.hl === sl) { ctx.fillStyle = 'rgba(128,237,153,.3)'; ctx.fill(); ctx.strokeStyle = '#80ed99'; ctx.lineWidth = 3; ctx.stroke(); }
+    }
+    if (v < .12) text(ctx, '집중하면 그림의 테두리가 나타나요', w * .27, h * .45, 14, 'rgba(200,215,255,.8)');
+    // 트레이 안내
+    text(ctx, '조각 · 끌어서 이동 / 우클릭(더블탭) 회전', w * .765, h * .15, 12, '#8a93a1');
+    // 조각 (놓인 것 먼저)
+    for (const p of this.z) { if (!p.placed) continue; const q = this.pp(p, g); path(q); glow(ctx, TGC[p.t], 12); ctx.fillStyle = TGC[p.t] + (this.celeb > 0 ? 'ff' : 'dd'); ctx.fill(); noGlow(ctx); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+    for (const p of this.z) { if (p.placed) continue; const q = this.pp(p, g), dr = this.drag && this.drag.p === p; path(q); glow(ctx, TGC[p.t], dr ? 24 : 10); ctx.fillStyle = TGC[p.t]; ctx.fill(); noGlow(ctx); ctx.strokeStyle = '#fff'; ctx.lineWidth = dr ? 2.5 : 1.5; ctx.stroke(); }
+    // 집중 게이지
+    const bx = g.ox, by = h * .87, bw = Math.min(220, w * .4); rr(ctx, bx, by, bw, 7, 4); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); rr(ctx, bx, by, Math.max(6, bw * v), 7, 4); ctx.fillStyle = v > .4 ? '#80ed99' : '#ffd166'; ctx.fill();
+    text(ctx, v > .4 ? '테두리 보임 — 조각을 맞춰 보세요' : '집중해서 테두리를 나타내세요', bx + bw / 2, by + 24, 12, '#c9d3e6');
+    if (this.msgT > 0) text(ctx, this.msg, w / 2, h * .12 + 40, 16, '#ffd166');
+    if (this.celeb > 0) text(ctx, `🎉 ${this.fig.n} 완성! +30`, w / 2, h * .2, 26, '#ffe66d');
+    text(ctx, `조각 ${this.slots.filter(x => x.filled).length}/7 · 완성 ${this.done}`, w * .765, h - 18, 13, '#9fb0cf');
     bhHud(ctx, w, h, s);
   },
-  score: s => s.g.pts, summary() { return [`완성한 도형 ${this.done}개`, `배치한 조각 ${this.pcs.filter(x => x.placed).length + this.done * 7}개`]; } });
+  score: s => s.g.pts, summary() { return [`완성한 도형 ${this.done}개`, `배치한 조각 ${this.slots.filter(x => x.filled).length + this.done * 7}개`]; } });
 
-/* ---------- 7. 뇌건강 2단계 (일출) ---------- */
-const bhSunrise = bhStd({ id: 'bhSunrise', name: '뇌건강 2단계', ic: '🌅', grad: '#ffb86b,#ff5d8f', metric: 'relax', hudLbl: '이완',
-  desc: '이완되면 수평선 위로 해가 떠올라 하늘과 바다가 환해집니다. 긴장하면 해가 지며 붉게 어두워집니다.',
-  init() { this.t = 0; this.lv = 0; this.pts = 0; this.peak = 0; },
-  update(dt, s) { this.t += dt; const tg = s.rewarding ? 1 : (src === 'none' ? .1 : .1 + M.relax / 100 * .25); this.lv += (tg - this.lv) * Math.min(1, dt * (tg > this.lv ? .35 : .5)); this.peak = Math.max(this.peak, this.lv); if (s.rewarding) this.pts += dt; },
+/* ---------- 6. 뇌건강 2단계 (십자가 · 말씀 TTS) ---------- */
+const BH_VERSES = [
+  '예수 그리스도께서 지금 나의 몸과 마음을 치료해 주십니다.',
+  '예수님의 보혈이 나의 온몸에 흘러 모든 아픔을 씻어 주십니다.',
+  '성령님이 내 마음에 임하셔서 두려움과 염려를 몰아내 주십니다.',
+  '주님이 주시는 평안이 내 영혼 깊은 곳을 가득 채웁니다.',
+  '예수님이 채찍에 맞으심으로 내가 나음을 얻었습니다.',
+  '보혈의 능력으로 내 생각과 마음이 깨끗하게 회복됩니다.',
+  '성령님이 내 몸의 약한 곳마다 새 힘과 생명을 부어 주십니다.',
+  '주님이 나의 호흡과 맥박을 붙드시고 내 몸을 온전케 하십니다.',
+  '나는 주님 안에서 안전하며, 주님의 평강이 내 마음과 생각을 지키십니다.',
+  '오늘 하루도 주님의 은혜 안에서 평안하게 보내세요.',
+];
+function wrapText(ctx, str, maxW) { const out = []; let line = ''; for (const ch of str) { if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ch.trim() ? ch : ''; } else line += ch; } if (line) out.push(line); return out; }
+const bhSunrise = bhStd({ id: 'bhSunrise', name: '뇌건강 2단계', ic: '✝️', grad: '#ffd27a,#c0392b', metric: 'relax', hudLbl: '이완',
+  desc: '십자가 앞에서 이완하세요. 피드백 소리가 10번 울릴 때마다 예수 그리스도의 치료와 평안, 보혈, 성령에 관한 말씀이 음성(TTS)으로 들립니다. 문장은 10가지입니다.',
+  init() { this.t = 0; this.lv = .2; this.n = 0; this.verses = 0; this.line = ''; this.lineT = 0; this.pulse = 0; this.drops = []; },
+  onFeedback() {
+    this.n++; this.pulse = 1;
+    if (this.n % 10 === 0) { this.line = BH_VERSES[(this.n / 10 - 1) % BH_VERSES.length]; this.lineT = 16; this.verses++; speak(this.line); }
+  },
+  update(dt, s) {
+    this.t += dt; this.pulse = Math.max(0, this.pulse - dt * .9); this.lineT = Math.max(0, this.lineT - dt);
+    const tg = s.rewarding ? 1 : (src === 'none' ? .3 : .2 + M.relax / 100 * .25); this.lv += (tg - this.lv) * Math.min(1, dt * (tg > this.lv ? .5 : .4));
+    if (Math.random() < dt * (2 + 5 * this.lv + 12 * this.pulse)) this.drops.push({ x: rand(-.02, .02), y: 0, v: rand(.05, .12), l: 0, life: rand(3, 5) });
+    for (const d of this.drops) { d.l += dt; d.y += d.v * dt * (1 + d.l * .4); } this.drops = this.drops.filter(d => d.l < d.life);
+  },
   reward: defReward('relax'),
   draw(ctx, w, h, s) {
-    const L2 = this.lv, hz = h * .62;
-    const top = mix('0a0a1f', 'a8d8ff', Math.pow(L2, .9)), mid = mix('2a0d2e', 'ffd3a1', L2), bot = mix('7a1a10', 'fff1c9', L2);
-    vgrad(ctx, w, hz, [[0, top], [.6, mid], [1, bot]]);
-    if (L2 < .45) for (let i = 0; i < 70; i++) { ctx.fillStyle = `rgba(255,255,255,${(.45 - L2) * (.4 + .6 * Math.abs(Math.sin(this.t * 1.3 + i)))})`; ctx.fillRect((i * 173.3) % w, (i * 89.7) % (hz * .8), 1.6, 1.6); }
-    const sx = w / 2, sy = hz + 26 - L2 * hz * .62, sr = Math.min(w, h) * (.07 + .05 * L2);
-    if (L2 > .55) { ctx.save(); ctx.translate(sx, sy); ctx.rotate(this.t * .05); for (let i = 0; i < 14; i++) { ctx.rotate(Math.PI * 2 / 14); const g = ctx.createLinearGradient(0, 0, 0, -hz); g.addColorStop(0, `rgba(255,240,200,${(L2 - .55) * .45})`); g.addColorStop(1, 'rgba(255,240,200,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-24, -hz * 1.1); ctx.lineTo(24, -hz * 1.1); ctx.fill(); } ctx.restore(); }
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, hz); ctx.clip();
-    const bl = ctx.createRadialGradient(sx, sy, sr * .4, sx, sy, sr * (3 + 4 * L2)); bl.addColorStop(0, L2 > .5 ? 'rgba(255,245,210,.85)' : 'rgba(255,80,40,.7)'); bl.addColorStop(1, 'rgba(255,120,60,0)'); ctx.fillStyle = bl; ctx.fillRect(0, 0, w, hz);
-    glow(ctx, L2 > .5 ? '#fff3c4' : '#ff4d2e', 40); ctx.fillStyle = L2 > .5 ? '#fffbe6' : mix('ff3b1f', 'fffbe6', L2 * 1.4); ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 7); ctx.fill(); noGlow(ctx); ctx.restore();
-    // 구름
-    ctx.fillStyle = `rgba(255,${180 + 60 * L2 | 0},${150 + 90 * L2 | 0},${.18 + .12 * L2})`; for (let i = 0; i < 4; i++) { const cx = ((this.t * (6 + i * 3) + i * w / 3) % (w + 240)) - 120, cy = hz * (.22 + i * .12); ctx.beginPath(); ctx.ellipse(cx, cy, 90, 16, 0, 0, 7); ctx.ellipse(cx + 40, cy - 8, 60, 14, 0, 0, 7); ctx.fill(); }
-    // 바다
-    const sea = ctx.createLinearGradient(0, hz, 0, h); sea.addColorStop(0, mix('3a1208', '8fd3ff', L2)); sea.addColorStop(1, mix('0a0510', '1b4f8f', L2)); ctx.fillStyle = sea; ctx.fillRect(0, hz, w, h - hz);
-    for (let i = 0; i < 26; i++) { const y = hz + 6 + Math.pow(i / 26, 1.6) * (h - hz), wv = Math.sin(this.t * 1.4 + i) * 10, len = (sr * 1.5) * (1 - i / 34) + 10; ctx.fillStyle = L2 > .5 ? `rgba(255,244,200,${.45 - i * .014})` : `rgba(255,90,40,${.4 - i * .014})`; ctx.fillRect(sx - len / 2 + wv, y, len, 2 + i * .1); }
-    text(ctx, L2 > .7 ? '맑고 평온한 상태예요' : L2 > .35 ? '조금 더 힘을 빼 보세요' : '숨을 길게 내쉬며 이완해 보세요', w / 2, h - 22, 14, 'rgba(255,255,255,.85)');
-    bhHud(ctx, w, h, s, { elapsed: true });
+    const L2 = this.lv, P = this.pulse, cx = w / 2, cy = h * .42, m = Math.min(w, h), glowK = .35 + .4 * L2 + .45 * P;
+    vgrad(ctx, w, h, [[0, '#050716'], [.55, mix('#14102e', '#3a2a4a', L2)], [1, mix('#1a0f1c', '#5a2a2a', L2)]]);
+    for (let i = 0; i < 50; i++) { const tw = .3 + .7 * Math.abs(Math.sin(this.t * .8 + i)); ctx.fillStyle = `rgba(255,255,255,${.35 * tw * (1 - L2 * .4)})`; ctx.fillRect((i * 167.3) % w, (i * 71.9) % (h * .6), 1.5, 1.5); }
+    // 후광 · 빛줄기
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(this.t * .04);
+    for (let i = 0; i < 16; i++) { ctx.rotate(Math.PI * 2 / 16); const g = ctx.createLinearGradient(0, 0, 0, -m * .9); g.addColorStop(0, `rgba(255,236,170,${.22 * glowK})`); g.addColorStop(1, 'rgba(255,236,170,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-m * .018, 0); ctx.lineTo(m * .018, 0); ctx.lineTo(m * .05, -m * .9); ctx.lineTo(-m * .05, -m * .9); ctx.fill(); }
+    ctx.restore();
+    const hg = ctx.createRadialGradient(cx, cy, m * .02, cx, cy, m * .55); hg.addColorStop(0, `rgba(255,240,190,${.55 * glowK})`); hg.addColorStop(1, 'rgba(255,200,120,0)'); ctx.fillStyle = hg; ctx.fillRect(0, 0, w, h);
+    // 보혈: 십자가 중심에서 아래로 흐르는 붉은 빛
+    const cw = m * .075, ch = m * .56, bw = m * .34, bt = cy - ch * .5, by = cy - ch * .2;
+    for (const d of this.drops) { const x = cx + d.x * m, y = by + d.y * m * 2.2, a = Math.sin(Math.min(1, d.l / d.life) * Math.PI) * .75; if (y > h * .86) continue; glow(ctx, '#ff3b4a', 8); ctx.fillStyle = `rgba(220,40,55,${a})`; ctx.beginPath(); ctx.ellipse(x, y, m * .006, m * .012, 0, 0, 7); ctx.fill(); noGlow(ctx); }
+    // 십자가
+    const cg = ctx.createLinearGradient(cx - cw, 0, cx + cw, 0); cg.addColorStop(0, '#d9b45a'); cg.addColorStop(.5, '#fff4cf'); cg.addColorStop(1, '#c39a3c');
+    glow(ctx, '#ffe9a8', 18 + 40 * glowK); ctx.fillStyle = cg;
+    rr(ctx, cx - cw / 2, bt, cw, ch, 6); ctx.fill(); rr(ctx, cx - bw / 2, by, bw, cw, 6); ctx.fill(); noGlow(ctx);
+    ctx.fillStyle = `rgba(200,30,45,${.35 + .35 * L2})`; rr(ctx, cx - cw * .16, by + cw, cw * .32, ch * .52, 4); ctx.fill();
+    // 언덕
+    ctx.fillStyle = '#0b0712'; ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(0, h * .88); ctx.quadraticCurveTo(w * .5, h * .78, w, h * .88); ctx.lineTo(w, h); ctx.fill();
+    // 말씀 자막
+    if (this.lineT > 0) {
+      ctx.font = `600 ${w < 560 ? 15 : 19}px ${BHF}`; const lines = wrapText(ctx, this.line, Math.min(w * .84, 640)), lh = w < 560 ? 22 : 28, ph = lines.length * lh + 22, a = Math.min(1, this.lineT / 2);
+      ctx.globalAlpha = a; glass(ctx, cx - Math.min(w * .44, 340), h - 64 - ph, Math.min(w * .88, 680), ph, 14, .12);
+      lines.forEach((ln, i) => text(ctx, ln, cx, h - 64 - ph + 28 + i * lh, w < 560 ? 15 : 19, '#fff4d6')); ctx.globalAlpha = 1;
+    } else text(ctx, '이완하며 말씀을 기다리세요', cx, h - 78, 13, 'rgba(255,255,255,.6)');
+    text(ctx, `피드백 ${this.n % 10}/10 → 다음 말씀 (${this.verses}/10)`, cx, h - 22, 12, '#b9aebf');
+    bhHud(ctx, w, h, s);
   },
-  score: s => Math.round(s.g.pts * 10), summary(s) { return [`이완 유지 ${s.rewardT.toFixed(0)}초`, `최고 밝기 ${Math.round(this.peak * 100)}%`]; } });
+  end() { stopSpeech(); bhSave(this, sess); },
+  score: s => s.g.n * 10 + s.g.verses * 50, summary(s) { return [`들은 말씀 ${this.verses}개 · 피드백 ${this.n}회`, `이완 유지 ${s.rewardT.toFixed(0)}초`]; } });
 
 /* ---------- 8. 자동차 경주 ---------- */
-const bhRace = bhStd({ id: 'bhRace', name: '자동차 경주', ic: '🏎️', grad: '#f72585,#4361ee', metric: 'focus', hudLbl: '집중',
-  desc: '집중할수록 차가 빨라집니다. 집중이 흐트러지면 속도가 줄어요. 한 바퀴를 돌 때마다 LAP이 올라갑니다.',
-  init() { this.pos = 0; this.v = 0; this.lap = 1; this.dist = 0; this.t = 0; this.cv = 0; this.LAP = 4200; },
+const m0 = (w, h) => Math.min(w, h);
+const bhRace = bhStd({ id: 'bhRace', name: '자동차 경주', ic: '🏎️', grad: '#f72585,#4361ee', metric: 'smr', hudLbl: 'SMR·저베타',
+  desc: '좌뇌 저베타(15–18Hz)와 우뇌 SMR(12–15Hz)을 함께 올리고 세타·고베타는 낮게 유지하면 차가 빨라집니다. 피드백 소리(띵)가 날 때마다 부스트!',
+  init() { this.pos = 0; this.v = 0; this.lap = 1; this.dist = 0; this.t = 0; this.cv = 0; this.LAP = 4200; this.boost = 0; },
+  onFeedback() { this.boost = 1; },
   curve(z) { return Math.sin(z * .0021) * .9 + Math.sin(z * .0053 + 1) * .5; },
   update(dt, s) {
-    this.t += dt; const mx = 120, tg = s.rewarding ? mx * (.6 + .4 * M.focus / 100) : (src === 'none' ? 40 : 14 + M.focus / 100 * 30);
+    this.t += dt; this.boost = Math.max(0, this.boost - dt * .6); const sv = (M.smr + M.lb) / 2, mx = 120, tg0 = s.rewarding ? mx * (.6 + .4 * sv / 100) : (src === 'none' ? 40 : 14 + sv / 100 * 30), tg = tg0 * (1 + .25 * this.boost);
     this.v += (tg - this.v) * Math.min(1, dt * (tg > this.v ? .5 : .8)); this.pos += this.v * dt; this.dist += this.v * dt;
     this.cv += (this.curve(this.pos + 220) - this.cv) * Math.min(1, dt * 3);
     if (this.dist >= this.LAP * this.lap) { this.lap++; tone(880, .2, .2); setTimeout(() => tone(1175, .3, .2), 140); }
   },
-  reward: defReward('focus'),
+  reward: s => GAMES.find(g => g.id === 'smr').reward(s), adaptVal: () => GAMES.find(g => g.id === 'smr').adaptVal(), inhibOK: () => GAMES.find(g => g.id === 'smr').inhibOK(),
+  val: () => (M.smr + M.lb) / 2, hud() { return { v: (M.smr + M.lb) / 2, thr: sess && sess.ctl ? sess.ctl.thr : CFG.rewardPct, lbl: '좌 ' + Math.round(M.lb) + ' · 우 ' + Math.round(M.smr) }; },
   draw(ctx, w, h, s) {
     const hz = h * .46, pos = this.pos;
     vgrad(ctx, w, hz, [[0, '#0d0221'], [.55, '#541388'], [1, '#ff2a6d']]);
@@ -1816,14 +1839,16 @@ const bhRace = bhStd({ id: 'bhRace', name: '자동차 경주', ic: '🏎️', gr
     ctx.lineWidth = 8; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.beginPath(); ctx.arc(gx, gy, gr, Math.PI * .8, Math.PI * 2.2); ctx.stroke();
     const gg = ctx.createLinearGradient(gx - gr, 0, gx + gr, 0); gg.addColorStop(0, '#4cc9f0'); gg.addColorStop(1, '#f72585'); ctx.strokeStyle = gg; glow(ctx, '#4cc9f0', 12); ctx.beginPath(); ctx.arc(gx, gy, gr, Math.PI * .8, Math.PI * (.8 + 1.4 * frac)); ctx.stroke(); noGlow(ctx); ctx.lineCap = 'butt';
     text(ctx, String(Math.round(this.v * 1.6)), gx, gy + 8, Math.min(28, gr * .55), '#fff'); text(ctx, 'km/h', gx, gy + 26, 10, '#8a93a1');
+    if (this.boost > 0) { ctx.fillStyle = `rgba(80,220,255,${this.boost * .14})`; ctx.fillRect(0, 0, w, h); ctx.strokeStyle = `rgba(255,255,255,${this.boost * .5})`; ctx.lineWidth = 2; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283 + this.t, r0 = m0(w, h) * .35, r1 = r0 + m0(w, h) * .3 * this.boost; ctx.beginPath(); ctx.moveTo(w / 2 + Math.cos(a) * r0, hz + Math.sin(a) * r0 * .5); ctx.lineTo(w / 2 + Math.cos(a) * r1, hz + Math.sin(a) * r1 * .5); ctx.stroke(); } text(ctx, 'BOOST!', w / 2, h * .3, 26, `rgba(255,240,150,${Math.min(1, this.boost * 1.3)})`); }
+    if (w >= 700) [['좌 저β', M.lb, '#ffd166'], ['우 SMR', M.smr, '#4cc9f0']].forEach(([lb, v, col], i) => { const x = w / 2 - 70, y = 18 + i * 20; text(ctx, lb, x - 8, y + 9, 11, '#c9d3e6', 'right'); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(x, y, 140, 8); ctx.fillStyle = col; ctx.fillRect(x, y, 140 * clamp(v, 0, 100) / 100, 8); });
     bhHud(ctx, w, h, s, { extra: ['LAP', this.lap, '#f72585'] });
   },
   score: s => Math.floor(s.g.dist / 40), summary() { return [`주행 거리 ${(this.dist / 100).toFixed(1)}km 상당 · LAP ${this.lap}`]; } });
 
-[bhBreath, bhBasic, bhMemory, bhFountain, bhArcher, bhTangram, bhSunrise, bhRace].forEach(g => GAMES.push(g));
-// 메뉴 순서: 호흡 · 기본 · 뇌이완3 · 집중력 · 기억력 · 사고력 · 뇌건강2 · 자동차
-GAMES.splice(0, GAMES.length, ...GAMES.filter(g => g.mode !== 'bh'), ...['bhBreath', 'bhBasic', 'bhFountain', 'bhArcher', 'bhMemory', 'bhTangram', 'bhSunrise', 'bhRace'].map(id => GAMES.find(g => g.id === id)));
-ADAPT_IDS.push('bhBreath', 'bhBasic', 'bhFountain', 'bhArcher', 'bhSunrise', 'bhRace'); FB_IDS.push('bhBasic', 'bhFountain', 'bhArcher', 'bhSunrise');
+[bhBreath, bhBasic, bhFountain, bhArcher, bhTangram, bhSunrise, bhRace].forEach(g => GAMES.push(g));
+// 메뉴 순서: 호흡 · 기본 · 뇌이완3 · 집중력 · 사고력 · 뇌건강2 · 자동차
+GAMES.splice(0, GAMES.length, ...GAMES.filter(g => g.mode !== 'bh'), ...['bhBreath', 'bhBasic', 'bhFountain', 'bhArcher', 'bhTangram', 'bhSunrise', 'bhRace'].map(id => GAMES.find(g => g.id === id)));
+ADAPT_IDS.push('bhBreath', 'bhBasic', 'bhFountain', 'bhArcher', 'bhTangram', 'bhSunrise', 'bhRace'); FB_IDS.push('bhBreath', 'bhBasic', 'bhFountain', 'bhArcher', 'bhTangram', 'bhSunrise', 'bhRace');
 const canvasW = () => stage.getBoundingClientRect().width, canvasH = () => stage.getBoundingClientRect().height;
 
 const MODES = [
@@ -1866,8 +1891,8 @@ function endSession(abort) {
   if (src !== 'none') extra.push(`움직임 노이즈 ${ap.toFixed(0)}% (낮을수록 좋음)`);
   const rec = { ts: Date.now(), id: s.g.id, name: s.g.name, score, dur: Math.round(s.t), rp: Math.round(rp), avg: avg == null ? null : Math.round(avg), src };
   if (s.t >= 5) { const recs = loadRecs(); recs.unshift(rec); store.set('mt_recs', JSON.stringify(recs.slice(0, 200))); }
-  $('ovBox').innerHTML = `<h3>${s.g.name} 훈련 완료</h3><div class="score">${score}<span style="font-size:14px;color:var(--mute)"> 점</span></div><ul style="margin:0 0 14px;padding-left:18px">${[...lines, ...extra].map(x => `<li>${x}</li>`).join('')}</ul><button id="ovBack">확인</button>`;
-  $('overlay').classList.add('show');
+  $('ovBox').innerHTML = `<h3>${s.g.name} 훈련 완료</h3><div class="score">${score}<span style="font-size:14px;color:var(--mute)"> 점</span></div><ul style="margin:0 0 14px;padding-left:18px">${[...lines, ...extra].map(x => `<li>${x}</li>`).join('')}</ul><button id="ovBack">확인</button><div style="margin-top:8px;font-size:11px;color:var(--mute)">바깥 화면을 누르거나 ESC로도 닫을 수 있어요</div>`;
+  $('overlay').classList.add('show'); s.endAt = performance.now();
   $('ovBack').onclick = closeStage;
 }
 function closeStage() {
@@ -1875,6 +1900,7 @@ function closeStage() {
   if (sess && !sess.done) { sess.done = true; if (sess.g.end) sess.g.end(); }
   sess = null; monKey = ''; dbgReset(); $('brCtl').classList.remove('show'); $('stageWrap').classList.remove('show'); $('overlay').classList.remove('show'); $('menu').style.display = ''; $('calCard').style.display = '';
 }
+document.addEventListener('pointerdown', e => { if (sess && sess.done && $('overlay').classList.contains('show') && performance.now() - (sess.endAt || 0) > 500 && !e.target.closest('#ovBox')) closeStage(); });
 function sndLabel() { $('btnSnd').textContent = CFG.sound ? '🔊' : '🔇'; }
 $('btnSnd').onclick = () => {
   CFG.sound = !CFG.sound; saveCfg(); sndLabel();
@@ -1921,8 +1947,10 @@ const stage = $('stage');
 stage.addEventListener('pointermove', e => { if (!sess || sess.done || !sess.g.onMove) return; const r = stage.getBoundingClientRect(); sess.g.onMove(e.clientX - r.left, e.clientY - r.top); });
 addEventListener('pointerup', () => { if (sess && !sess.done && sess.g.onUp) sess.g.onUp(); });
 stage.style.touchAction = 'none';
-stage.addEventListener('pointerdown', e => { if (!sess || sess.done || !sess.g.onPointer) return; const r = stage.getBoundingClientRect(); sess.g.onPointer(e.clientX - r.left, e.clientY - r.top, r.width, r.height); });
-document.addEventListener('keydown', e => { if (sess && !sess.done && sess.g.onKey && e.code === 'Space') { e.preventDefault(); sess.g.onKey(e); } });
+stage.addEventListener('contextmenu', e => { e.preventDefault(); if (!sess || sess.done || !sess.g.onRight) return; const r = stage.getBoundingClientRect(); sess.g.onRight(e.clientX - r.left, e.clientY - r.top, r.width, r.height); });
+stage.addEventListener('pointerdown', e => { if (e.button || !sess || sess.done || !sess.g.onPointer) return; const r = stage.getBoundingClientRect(); sess.g.onPointer(e.clientX - r.left, e.clientY - r.top, r.width, r.height); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (sess && !sess.done) { e.preventDefault(); endSession(false); } else if (sess && $('overlay').classList.contains('show')) closeStage(); return; } if (sess && !sess.done && sess.g.onKey && e.code === 'Space') { e.preventDefault(); sess.g.onKey(e); } });
 
 /* ================= 설정 UI ================= */
 function buildSettings() {
