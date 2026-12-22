@@ -1951,7 +1951,6 @@ const bhArcher = bhStd({ id: 'bhArcher', name: '집중력', ic: '💣', grad: '#
     const win = Math.max(1.5, CFG.bhCannonWin);
     if (this.arm) { glass(ctx, w / 2 - 150, 66, 300, 46, 12, .14); text(ctx, '🔔 띵! 표적 돌탑을 클릭하세요', w / 2, 86, 15, '#ffe66d'); ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(w / 2 - 130, 98, 260, 6); ctx.fillStyle = '#ffe66d'; ctx.fillRect(w / 2 - 130, 98, 260 * clamp(1 - this.arm.t / win, 0, 1), 6); }
     else if (!this.shot && !this.msgT) text(ctx, '집중해서 띵 소리를 기다리세요', w / 2, 90, 14, 'rgba(255,255,255,.7)');
-    if (this.msgT > 0) text(ctx, this.msg, w / 2, h * .3, 22, this.msgOk ? '#ffe66d' : '#ff9aa9');
     // 발사 파워 (타이밍 + 뇌파)
     const Q = this.qual(this.arm ? this.arm.t : 0), q = Q.q, qc = q >= .55 ? '#80ed99' : q >= .3 ? '#ffb347' : '#ef476f', bx = 16, bh = Math.min(110, h * .24), byy = h - 52 - bh;
     glass(ctx, bx - 6, byy - 26, 74, bh + 52, 12, .08); text(ctx, '발사 파워', bx + 31, byy - 8, 11, '#9aa6b8');
@@ -2086,13 +2085,14 @@ function bhVerses() {
 const bhSunrise = bhStd({ id: 'bhSunrise', name: '뇌건강', ic: '✝️', grad: '#ffd27a,#c0392b', metric: 'relax', hudLbl: '이완',
   desc: '십자가 앞에서 이완하세요. 시작할 때 첫 말씀이 나오고, 피드백 소리가 10번 울릴 때마다 예수 그리스도의 치료와 평안, 보혈, 성령에 관한 말씀이 음성(TTS)으로 들립니다. 문장은 10가지입니다.',
   init() { this.t = 0; this.lv = .2; this.n = 0; this.verses = 0; this.line = ''; this.lineT = 0; this.pulse = 0;
-    this.list = bhVerses(); this.line = this.list[0]; this.lineT = 16; this.verses = 1; speak(this.line); prefetchTTS(this.list[1 % this.list.length]); },   // 시작하자마자 첫 말씀
+    this.list = bhVerses(); this.line = ''; this.verses = 0; this.first = 2; prefetchTTS(this.list[0]); },   // 시작 2초 뒤 첫 말씀 (그 사이 음성을 미리 준비)
   onFeedback() {
     this.n++; this.pulse = 1;
     if (this.n % 10 === 0) { const L = this.list, i = (this.n / 10) % L.length; this.line = L[i]; this.lineT = 16; this.verses++; speak(this.line); prefetchTTS(L[(i + 1) % L.length]); }
   },
   update(dt, s) {
     this.t += dt; this.pulse = Math.max(0, this.pulse - dt * .9); this.lineT = Math.max(0, this.lineT - dt);
+    if (this.first > 0) { this.first -= dt; if (this.first <= 0) { this.line = this.list[0]; this.lineT = 16; this.verses = 1; speak(this.line); prefetchTTS(this.list[1 % this.list.length]); } }
     const tg = s.rewarding ? 1 : (src === 'none' ? .3 : .2 + modeV() / 100 * .25); this.lv += (tg - this.lv) * Math.min(1, dt * (tg > this.lv ? .5 : .4));
   },
   reward: defReward('relax'),
