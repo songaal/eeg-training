@@ -579,7 +579,8 @@ const SCHEMA = [
   { g:'소리 피드백', k:'preview', l:'선택한 띵 소리 미리듣기', t:'btn' },
   // 래칫
   { g:'래칫 임계 (방식 3)', k:'ratchetStep', l:'레벨업 폭', u:'점', min:0.5, max:10, step:0.5, d:2, h:'임계를 넘으면 "현재 지표 + 이 값"으로 임계를 올립니다 (클수록 어려움)' },
-  { g:'래칫 임계 (방식 3)', k:'ratchetFollow', l:'못 따라올 때 내리기까지 시간', u:'초', min:1, max:15, step:0.5, d:4, h:'이 시간 동안 임계를 못 넘으면, 그동안의 최고 지표 + 레벨업 폭으로 임계를 낮춥니다' },
+  { g:'래칫 임계 (방식 3)', k:'ratchetFollow', l:'못 따라올 때 내리기까지 시간', u:'초', min:1, max:30, step:0.5, d:8, h:'이 시간 동안 임계를 못 넘으면, 그동안의 최고 지표 + 레벨업 폭으로 임계를 낮춥니다' },
+  { g:'래칫 임계 (방식 3)', k:'ratchetDrop', l:'임계 하향 최대 폭 (1회)', u:'점', min:0.5, max:10, step:0.5, d:1.5, h:'못 따라올 때 임계가 한 번에 내려가는 최대 폭입니다 (작을수록 임계가 천천히 내려가 오래 버팀)' },
   { g:'래칫 임계 (방식 3)', k:'ratchetGap', l:'띵 최소 간격', u:'초', min:2, max:8, step:0.5, d:2, h:'레벨업이 연속될 때 소리가 너무 빽빽하지 않도록 (최소 2초)' },
   { g:'래칫 임계 (방식 3)', k:'ratchetZone', l:'보상 구간 폭 (임계 아래)', u:'점', min:2, max:20, step:1, d:8, h:'임계 − 이 값 이상이면 "보상 중"으로 봄 (점수·시각 효과·연속음에 사용)' },
   // 호흡
@@ -1220,7 +1221,7 @@ class ThrCtl {
       } else {
         this.below += dt; this.belowMax = Math.max(this.belowMax, v);
         if (this.below >= CFG.ratchetFollow) {
-          const nt = clamp(this.belowMax + CFG.ratchetStep, 30, 95);
+          const nt = Math.max(clamp(this.belowMax + CFG.ratchetStep, 30, 95), this.thr - CFG.ratchetDrop);   // 한 번에 ratchetDrop 이상 내려가지 않음
           if (nt < this.thr) { this.thr = nt; this.down++; ev = 'down'; }
           this.below = 0; this.belowMax = 0;
         }
@@ -2152,11 +2153,11 @@ GAMES.splice(0, GAMES.length, ...GAMES.filter(g => g.mode !== 'bh'), ...['bhBrea
 /* ---------- 훈련모드 (휴식 / 주의력 / 집중) : 브레인헬스 훈련 전체의 피드백 지표·설정을 바꿉니다 ---------- */
 const TMODES = {
   rest:  { n: '휴식', ic: '🌿', metric: 'relax', hud: '이완 (α/β)', desc: '전체 알파(8–13Hz) ÷ 베타 비율을 올립니다 — 긴장을 풀수록 피드백',
-           cfg: { rewardPct: 50, smoothSec: 4, gain: 1.0, ratchetStep: 2, ratchetFollow: 6, ratchetZone: 10 } },
+           cfg: { rewardPct: 50, smoothSec: 4, gain: 1.0, ratchetStep: 2, ratchetFollow: 12, ratchetDrop: 1, ratchetZone: 10 } },
   attn:  { n: '주의력', ic: '🎯', metric: 'smr', hud: 'SMR·저베타', desc: '우뇌 SMR(12–15Hz) + 좌뇌 저베타(15–18Hz)를 올리고, 세타·고베타는 낮게 유지해야 피드백',
-           cfg: { rewardPct: 55, smoothSec: 3, gain: 1.0, ratchetStep: 2, ratchetFollow: 4, ratchetZone: 8, inhibitPct: 60, smrMode: 0 } },
+           cfg: { rewardPct: 55, smoothSec: 3, gain: 1.0, ratchetStep: 2, ratchetFollow: 10, ratchetDrop: 1.5, ratchetZone: 8, inhibitPct: 60, smrMode: 0 } },
   focus: { n: '집중', ic: '⚡', metric: 'focus', hud: '집중 (β/α+θ)', desc: '전두엽 베타 ÷ (알파+세타)를 올립니다. 고베타(근전도·긴장)가 높으면 피드백 없음',
-           cfg: { rewardPct: 58, smoothSec: 2, gain: 1.1, ratchetStep: 3, ratchetFollow: 3.5, ratchetZone: 6, inhibitPct: 65 } },
+           cfg: { rewardPct: 58, smoothSec: 2, gain: 1.1, ratchetStep: 3, ratchetFollow: 8, ratchetDrop: 2, ratchetZone: 6, inhibitPct: 65 } },
 };
 let TMODE = (() => { try { const v = localStorage.getItem('tmode'); return TMODES[v] ? v : 'attn'; } catch (e) { return 'attn'; } })();
 const tm = () => TMODES[TMODE];
@@ -2185,7 +2186,7 @@ const canvasW = () => stage.getBoundingClientRect().width, canvasH = () => stage
 const MODES = [
   { id:'bh', cls:'bh', title:'✨ 브레인헬스 · 튼튼뇌훈련', sub:'위에서 훈련모드(휴식·주의력·집중)를 고른 뒤 훈련을 시작하세요 · 소리·임계 방식은 설정 탭에서 조절합니다' },
 ];
-const TMCFG_LBL = { rewardPct: '시작 임계', smoothSec: '지표 스무딩', gain: '감도', ratchetStep: '레벨업 폭', ratchetFollow: '내리기까지', ratchetZone: '보상 구간 폭', inhibitPct: '억제 한도' }, TMCFG_U = { rewardPct: '점', smoothSec: '초', gain: '×', ratchetStep: '점', ratchetFollow: '초', ratchetZone: '점', inhibitPct: '점' };
+const TMCFG_LBL = { rewardPct: '시작 임계', smoothSec: '지표 스무딩', gain: '감도', ratchetStep: '레벨업 폭', ratchetFollow: '내리기까지', ratchetDrop: '1회 하향폭', ratchetZone: '보상 구간 폭', inhibitPct: '억제 한도' }, TMCFG_U = { rewardPct: '점', smoothSec: '초', gain: '×', ratchetStep: '점', ratchetFollow: '초', ratchetDrop: '점', ratchetZone: '점', inhibitPct: '점' };
 const TM_SHORT = { rest: '긴장 풀기', attn: 'SMR·저베타↑', focus: '베타↑' };
 const TM_INH = { rest: '억제 없음', attn: '세타·고베타 억제', focus: '고베타 억제' };
 const TM_HELP = {
