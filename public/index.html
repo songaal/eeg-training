@@ -556,7 +556,7 @@ const SCHEMA = [
   { g:'브레인헬스 훈련', k:'bhCannonWin', l:'집중력(대포): 띵 이후 표적을 클릭할 수 있는 시간', u:'초', min:1.5, max:6, step:0.5, d:3 },
   { g:'공통 훈련', k:'sessionMin', l:'세션 시간', u:'분', min:1, max:30, step:1, d:5 },
   { g:'공통 훈련', k:'rewardPct', l:'보상 임계 점수 (적응형이면 시작값)', u:'점', min:30, max:85, step:1, d:55, h:'지표가 이 점수 이상이면 보상 (높을수록 어려움)' },
-  { g:'공통 훈련', k:'autoThr', l:'자동 임계 조절 (브레인헬스)', t:'chk', d:true, h:'보상 임계와 세타·고베타 한도를 최근 60초에 맞춰 조절하고, 6초 넘게 피드백이 없으면 문턱을 서서히 낮춥니다. 켜면 아래 "보상 임계 방식" 대신 백분위 방식을 씁니다' },
+  { g:'공통 훈련', k:'autoThr', l:'자동 임계 조절 (브레인헬스)', t:'chk', d:true, h:'보상 임계와 세타·고베타 한도를 최근 60초에 맞춰 조절하고, 피드백이 없으면 문턱을 서서히 낮춥니다 (시점·속도·최대 폭은 "훈련모드" 설정에서 조절). 켜면 아래 "보상 임계 방식" 대신 백분위 방식을 씁니다' },
   { g:'공통 훈련', k:'thrMode', l:'보상 임계 방식', t:'sel', o:[[0,'고정 — 아래 "보상 임계 점수" 그대로'],[1,'백분위 — 최근 분포로 목표 보상 비율 유지'],[2,'래칫 — 넘으면 띵 + 임계를 한 칸 올림, 못 따라오면 내림']], d:2, h:'호흡·뇌이완·명상·집중·SMR/저베타에 적용' },
   { g:'공통 훈련', k:'adaptWin', l:'관찰 구간 (백분위 방식)', u:'초', min:20, max:180, step:10, d:60, h:'길수록 임계가 천천히·안정적으로 움직입니다' },
   { g:'공통 훈련', k:'targetRate', l:'목표 보상 비율 (백분위 방식)', u:'%', min:40, max:90, step:5, d:65, h:'적응형 임계가 맞추려는 "보상받는 시간 비율" (일반적으로 60–70%)' },
@@ -617,6 +617,31 @@ const SCHEMA = [
   { g:'뇌기능 검사', k:'examSkip', l:'상태 전환 직후 제외 시간', u:'초', min:2, max:15, step:1, d:5, h:'눈을 감거나 뜬 직후의 불안정한 신호를 분석에서 뺍니다' },
   { g:'기억 훈련 (순서 기억)', k:'memGate', l:'집중 게이트', u:'초', min:0, max:6, step:0.5, d:1.5, h:'각 라운드 전, 집중 지표가 임계 이상으로 이 시간 유지돼야 패턴이 나타남 (0 = 끔, 신호 없으면 자동 끔)' },
 ];
+/* ---------- 훈련모드별 설정 (설정 탭에서 수정 · 기본값은 도움말에 표기) ---------- */
+const TM_DEF = {
+  rest:  { rewardPct: 50, smoothSec: 4, gain: 1.0, quietSec: 15, reliefRate: .5,  reliefMax: 15, ratchetStep: 2, ratchetFollow: 12, ratchetDrop: 1,   ratchetZone: 10 },
+  attn:  { rewardPct: 55, smoothSec: 3, gain: 1.0, quietSec: 12, reliefRate: .75, reliefMax: 20, ratchetStep: 2, ratchetFollow: 10, ratchetDrop: 1.5, ratchetZone: 8,  inhibitPct: 60 },
+  focus: { rewardPct: 58, smoothSec: 2, gain: 1.1, quietSec: 10, reliefRate: 1,   reliefMax: 25, ratchetStep: 3, ratchetFollow: 8,  ratchetDrop: 2,   ratchetZone: 6,  inhibitPct: 65 },
+};
+const TM_AUTO = ['quietSec', 'reliefRate', 'reliefMax'];
+const TM_NAMES = { rest: '🌿 휴식', attn: '🎯 주의력', focus: '⚡ 집중' };
+const TM_FIELD = {   // [라벨, 단위, min, max, step, 도움말]
+  rewardPct:     ['시작 임계 점수', '점', 30, 85, 1, '훈련 시작 시 임계(래칫이면 시작값이 현재 지표 기준으로 다시 잡힘). 높을수록 어려움'],
+  smoothSec:     ['지표 스무딩', '초', .5, 10, .5, '클수록 부드럽지만 반응이 느림'],
+  gain:          ['감도', '×', .5, 2.5, .1, '기준선 대비 변화를 점수로 환산하는 배율'],
+  quietSec:      ['임계 낮추기 시작까지 (자동 조절)', '초', 3, 60, 1, '"자동 임계 조절"이 켜져 있을 때, 이 시간 동안 피드백이 없으면 임계를 낮추기 시작함 (클수록 임계가 오래 버팀)'],
+  reliefRate:    ['임계 낮추는 속도 (자동 조절)', '점/초', .1, 6, .1, '피드백이 없을 때 임계를 초당 이만큼 낮춤 (작을수록 천천히 내려감)'],
+  reliefMax:     ['임계 최대 하향 폭 (자동 조절)', '점', 0, 40, 1, '자동 조절이 임계를 낮출 수 있는 최대 점수 (0이면 낮추지 않음)'],
+  ratchetStep:   ['레벨업 폭', '점', .5, 10, .5, '임계를 넘으면 "현재 지표 + 이 값"으로 임계를 올림 (클수록 어려움)'],
+  ratchetFollow: ['못 따라올 때 내리기까지', '초', 1, 30, .5, '이 시간 동안 임계를 못 넘으면 임계를 내림 (클수록 임계가 오래 버팀)'],
+  ratchetDrop:   ['임계 1회 하향 최대 폭', '점', .5, 10, .5, '내릴 때 한 번에 내려가는 최대 점수 (작을수록 천천히 내려감)'],
+  ratchetZone:   ['보상 구간 폭', '점', 2, 20, 1, '임계 − 이 값 이상이면 "보상 중"으로 봄'],
+  inhibitPct:    ['억제 한도 점수', '점', 40, 90, 1, '억제 대역(주의력=세타·고베타, 집중=고베타) 점수가 이 값 이하일 때만 보상 (낮을수록 엄격)'],
+};
+for (const [mk, defs] of Object.entries(TM_DEF)) {
+  SCHEMA.push({ g: '훈련모드 · ' + TM_NAMES[mk], k: 'tmReset_' + mk, l: '이 모드 설정을 기본값으로 되돌리기', t: 'btn', bl: '↺ 기본값 복원' });
+  for (const [f, d] of Object.entries(defs)) { const [l, u, min, max, step, h] = TM_FIELD[f]; SCHEMA.push({ g: '훈련모드 · ' + TM_NAMES[mk], k: `tm_${mk}_${f}`, l, u, min, max, step, d, h: `${h}  [기본값 ${d}${u}]` }); }
+}
 const DEF = Object.fromEntries(SCHEMA.filter(s => s.t !== 'btn').map(s => [s.k, s.d]));
 let CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(store.get('mt_cfg') || '{}')); } catch (e) {}
@@ -2152,13 +2177,11 @@ GAMES.splice(0, GAMES.length, ...GAMES.filter(g => g.mode !== 'bh'), ...['bhBrea
 
 /* ---------- 훈련모드 (휴식 / 주의력 / 집중) : 브레인헬스 훈련 전체의 피드백 지표·설정을 바꿉니다 ---------- */
 const TMODES = {
-  rest:  { n: '휴식', ic: '🌿', metric: 'relax', hud: '이완 (α/β)', desc: '전체 알파(8–13Hz) ÷ 베타 비율을 올립니다 — 긴장을 풀수록 피드백',
-           cfg: { rewardPct: 50, smoothSec: 4, gain: 1.0, ratchetStep: 2, ratchetFollow: 12, ratchetDrop: 1, ratchetZone: 10 } },
-  attn:  { n: '주의력', ic: '🎯', metric: 'smr', hud: 'SMR·저베타', desc: '우뇌 SMR(12–15Hz) + 좌뇌 저베타(15–18Hz)를 올리고, 세타·고베타는 낮게 유지해야 피드백',
-           cfg: { rewardPct: 55, smoothSec: 3, gain: 1.0, ratchetStep: 2, ratchetFollow: 10, ratchetDrop: 1.5, ratchetZone: 8, inhibitPct: 60, smrMode: 0 } },
-  focus: { n: '집중', ic: '⚡', metric: 'focus', hud: '집중 (β/α+θ)', desc: '전두엽 베타 ÷ (알파+세타)를 올립니다. 고베타(근전도·긴장)가 높으면 피드백 없음',
-           cfg: { rewardPct: 58, smoothSec: 2, gain: 1.1, ratchetStep: 3, ratchetFollow: 8, ratchetDrop: 2, ratchetZone: 6, inhibitPct: 65 } },
+  rest:  { n: '휴식', ic: '🌿', metric: 'relax', hud: '이완 (α/β)', desc: '전체 알파(8–13Hz) ÷ 베타 비율을 올립니다 — 긴장을 풀수록 피드백', },
+  attn:  { n: '주의력', ic: '🎯', metric: 'smr', hud: 'SMR·저베타', desc: '우뇌 SMR(12–15Hz) + 좌뇌 저베타(15–18Hz)를 올리고, 세타·고베타는 낮게 유지해야 피드백', },
+  focus: { n: '집중', ic: '⚡', metric: 'focus', hud: '집중 (β/α+θ)', desc: '전두엽 베타 ÷ (알파+세타)를 올립니다. 고베타(근전도·긴장)가 높으면 피드백 없음', },
 };
+for (const k of Object.keys(TMODES)) Object.defineProperty(TMODES[k], 'cfg', { get: () => Object.fromEntries(Object.keys(TM_DEF[k]).map(f => [f, CFG[`tm_${k}_${f}`]])) });
 let TMODE = (() => { try { const v = localStorage.getItem('tmode'); return TMODES[v] ? v : 'attn'; } catch (e) { return 'attn'; } })();
 const tm = () => TMODES[TMODE];
 const modeV = () => TMODE === 'attn' ? (M.smr + M.lb) / 2 : TMODE === 'focus' ? M.focus : M.relax;
@@ -2210,7 +2233,7 @@ function startSession(id) {
   const g = GAMES.find(x => x.id === id);
   if (g.needSignal && src === 'none') { toast('Muse를 먼저 연결하세요'); return; }
   if (CFG.sound) { try { ac(); } catch (e) {} }
-  let cfgBak = null; if (g.mode === 'bh') { cfgBak = {}; for (const [k, v] of Object.entries(tm().cfg)) { cfgBak[k] = CFG[k]; CFG[k] = v; } if (CFG.autoThr) { cfgBak.thrMode = CFG.thrMode; CFG.thrMode = 1; } }
+  let cfgBak = null; if (g.mode === 'bh') { cfgBak = {}; for (const [k, v] of Object.entries(tm().cfg)) { if (TM_AUTO.includes(k)) continue; cfgBak[k] = CFG[k]; CFG[k] = v; } if (CFG.autoThr) { cfgBak.thrMode = CFG.thrMode; CFG.thrMode = 1; } }
   cfgHeld = cfgBak;
   const ctl = new ThrCtl(); ctl.reset(g.adaptVal ? g.adaptVal() : (g.metric ? M[g.metric] : 50));
   sess = { cfgBak, tmode: TMODE, g, ctl, t: 0, dur: g.dur ? g.dur() : CFG.sessionMin * 60, rewardT: 0, sumV: 0, nV: 0, artT: 0, rewarding: false, done: false, relief: 0, dings: 0, fbN: 0, wasRew: false };
@@ -2375,7 +2398,8 @@ function autoTune(s, dt, valid) {
   const top = Math.min(92, modeAdapt() - 2);   // 지금 상태는 계속 보상되도록 판정값보다 2점 아래
   if (top > s.ctl.thr - s.relief) { const now = s.ctl.thr - s.relief; s.ctl.thr = now + (top - now) * Math.min(1, dt * 6); s.relief = 0; s.ctl.max = Math.max(s.ctl.max, s.ctl.thr); }
   s.quiet += dt;
-  if (s.quiet > 6) s.relief = Math.min(40, s.relief + 4 * dt);
+  const tmk = f => CFG[`tm_${s.tmode || TMODE}_${f}`];
+  if (s.quiet > tmk('quietSec')) s.relief = Math.min(tmk('reliefMax'), s.relief + tmk('reliefRate') * dt);
   s.hacc += dt;
   const sample = s.hacc >= .25; if (sample) s.hacc = 0;
   for (const k of ['th', 'hb']) {
@@ -2491,7 +2515,8 @@ $('settings').addEventListener('change', e => {
   else { let v = parseFloat(e.target.value); if (isNaN(v)) v = s.d; v = clamp(v, s.min, s.max); CFG[k] = v; e.target.value = v; }
   saveCfg(); if (k === 'mains') setMains(); if (k === 'ttsKey') renderVoices();
 });
-$('settings').addEventListener('click', e => { if (e.target.dataset.act === 'ttsTest') { ac(); const wasSnd = CFG.sound; CFG.sound = true; speak('예수 그리스도께서 지금 나의 몸과 마음을 치료해 주십니다.'); CFG.sound = wasSnd; return; }
+$('settings').addEventListener('click', e => { const ra = String(e.target.dataset.act || ''); if (ra.startsWith('tmReset_')) { const mk = ra.slice(8); for (const [f, d] of Object.entries(TM_DEF[mk])) CFG[`tm_${mk}_${f}`] = d; saveCfg(); buildSettings(); toast(TM_NAMES[mk] + ' 모드 설정을 기본값으로 되돌렸습니다'); return; }
+  if (e.target.dataset.act === 'ttsTest') { ac(); const wasSnd = CFG.sound; CFG.sound = true; speak('예수 그리스도께서 지금 나의 몸과 마음을 치료해 주십니다.'); CFG.sound = wasSnd; return; }
   if (e.target.dataset.act === 'preview') { ac(); playDing(CFG.dingSound, CFG.dingHz); setTimeout(() => playDing(CFG.dingSound, CFG.dingHz * (CFG.dingFollow ? 1.12 : 1)), 900); } });
 $('btnReset').onclick = () => { if (confirm('설정을 기본값으로 되돌릴까요?')) { CFG = { ...DEF }; saveCfg(); buildSettings(); setMains(); } };
 
