@@ -267,6 +267,13 @@
   .rpGauge .l { text-align:left; font-size:15px; margin:0 0 2px 10px; }
   .rpGauge .r { font-size:17px; font-weight:700; padding:10px 0 12px; border-top:1px solid #d5d5d5; background:#fff; border-radius:0 0 8px 8px; }
   .rpBrain { border:1px solid #d5d5d5; padding:10px 14px; display:flex; align-items:center; gap:8px; margin-top:22px; }
+  .rpDT { font-size:15px; margin:10px 0 8px; }
+  .rpD { display:grid; grid-template-columns:96px 1fr; gap:10px; padding:7px 0; border-bottom:1px solid #ddd; }
+  .rpD .h { text-align:center; } .rpD .h b { display:block; font-size:13px; color:#222; }
+  .rpD .h i { display:inline-block; margin-top:4px; padding:2px 8px; border-radius:10px; font-style:normal; font-size:10px; font-weight:700; color:#fff; }
+  .rpD .h small { display:block; margin-top:3px; font-size:10px; color:#666; }
+  .rpD p { margin:0 0 2px; font-size:10.3px; line-height:1.5; color:#333; }
+  .rpD p.d { color:#777; font-size:9.5px; } .rpD p.r b, .rpD p.l b { color:#3f63b5; }
   .rpBrain .tt { font-size:16px; margin-bottom:12px; } .rpBrain .st { font-size:20px; font-weight:700; } .rpBrain .st small { font-size:11px; font-weight:400; color:#555; }
   .rpBrain p { font-size:10.5px; color:#444; margin:10px 0 0; line-height:1.55; }
   .rpNote { font-size:9.5px; color:#555; line-height:1.6; margin-top:26px; }
@@ -2952,6 +2959,141 @@ function rpPage3(R) {
   <div class="rpNote">본 결과는 Muse 4채널 건식 전극 뇌파를 이용한 참고용 웰니스 지표이며, 확정 결과나 의료 진단이 아닙니다. 보다 정확한 상태 확인은 전문가와 상담하시기 바랍니다.<br>※ 각 지표는 Muse로 계산 가능한 근사 산출식을 사용하므로 전문 장비(19채널)의 결과와 수치가 다를 수 있습니다.</div>
   ${rpFoot(R, 3)}</div>`;
 }
+
+/* ---------- 리포트 상세설명: 항목별 정의 + 점수 구간별 해석/실생활 연결 문구 (참고용 웰니스 설명) ---------- */
+// lv 순서: 5단계는 [매우나쁨, 나쁨, 보통, 좋음, 매우좋음], 정서·행동은 [왼쪽 끝, 왼쪽, 평균, 오른쪽, 오른쪽 끝], 균형·동시성은 [나쁨, 보통, 좋음]. 각 [해석, 실생활]
+const EXDESC = {
+  stress: { n: '스트레스', def: '긴장·각성과 관련된 고베타(20–30Hz) 활동이 얼마나 높은지 봅니다. 낮을수록 좋습니다.', lv: [
+    ['고베타 활동이 매우 높아 몸과 마음이 과긴장 상태에 가깝습니다.', '어깨·목 결림, 두통, 잠들기 어려움, 사소한 일에도 예민해지는 모습으로 이어질 수 있어요. 충분한 휴식이 우선입니다.'],
+    ['긴장도가 평소보다 높은 편입니다.', '피로가 잘 풀리지 않고 짜증이나 불안이 잦아질 수 있어요. 호흡·이완 훈련을 규칙적으로 해 보세요.'],
+    ['긴장과 이완이 균형을 이루는 일반적인 수준입니다.', '일상적인 스트레스는 잘 감당하지만, 바쁜 시기에는 쉽게 지칠 수 있어요.'],
+    ['긴장이 낮고 안정적입니다.', '여유 있게 일과를 소화하고, 예상 밖의 일이 생겨도 비교적 침착하게 대응합니다.'],
+    ['긴장 신호가 거의 없는 매우 편안한 상태입니다.', '마음이 차분해 대인관계와 업무에서 감정 소모가 적고 회복도 빠릅니다.']] },
+  sleep: { n: '수면', def: '눈을 감을 때의 알파 억제 반응과 눈을 뜬 상태의 델타 활동으로 뇌가 쉬고 깨어나는 전환이 잘 되는지 봅니다. 높을수록 좋습니다.', lv: [
+    ['각성과 휴식의 전환이 매우 둔한 상태입니다.', '잠드는 데 오래 걸리거나 자주 깨고, 자도 개운하지 않은 날이 많을 수 있어요. 수면 습관 점검이 필요합니다.'],
+    ['휴식·각성 전환이 원활하지 않은 편입니다.', '낮 졸림이나 피로감이 늘고 집중이 쉽게 흐트러질 수 있어요. 취침·기상 시간을 일정하게 맞춰 보세요.'],
+    ['전환이 보통 수준입니다.', '대체로 잘 자지만 스트레스가 큰 날에는 숙면이 흔들릴 수 있어요.'],
+    ['휴식과 각성 전환이 좋은 편입니다.', '잠들기가 수월하고 아침에 비교적 개운하게 일어납니다.'],
+    ['휴식과 각성 전환이 매우 원활합니다.', '수면의 질이 높아 낮 동안 에너지와 컨디션이 안정적으로 유지됩니다.']] },
+  cog: { n: '인지', def: '눈을 감았을 때 알파 파의 피크 주파수(IAF)로 뇌의 정보처리 속도를 가늠합니다. 높을수록 좋습니다.', lv: [
+    ['정보처리 속도가 매우 느린 편입니다.', '새로운 내용을 익히거나 여러 일을 동시에 할 때 부담이 크고 실수가 잦을 수 있어요. 수면과 휴식을 먼저 챙기세요.'],
+    ['정보처리 속도가 다소 느린 편입니다.', '설명을 이해하는 데 시간이 걸리고 깜빡하는 일이 늘 수 있어요. 규칙적인 운동과 수면이 도움이 됩니다.'],
+    ['정보처리 속도가 보통입니다.', '일상 업무와 학습은 무리 없이 해내며, 피곤하면 속도가 떨어질 수 있어요.'],
+    ['정보처리 속도가 빠른 편입니다.', '새로운 정보를 빠르게 받아들이고 판단과 기억이 안정적입니다.'],
+    ['정보처리 속도가 매우 빠릅니다.', '복잡한 과제도 빠르게 파악하고 전환하며, 학습·문제 해결에서 강점을 보입니다.']] },
+  attn: { n: '주의', def: '눈을 뜬 상태의 산만도(델타 대비 SMR·저베타), 움직임, 과잉행동(고베타)을 종합합니다. 높을수록 좋습니다.', lv: [
+    ['주의가 자주 흩어지고 몸의 움직임도 많은 상태입니다.', '수업·업무 중 딴생각이 잦고 한 가지 일을 끝까지 하기 어렵거나 물건을 자주 잃어버릴 수 있어요.'],
+    ['주의 유지가 약한 편입니다.', '긴 글이나 회의에서 집중이 끊기기 쉽고 마감 직전에 몰아서 하게 될 수 있어요.'],
+    ['주의 수준이 보통입니다.', '일반적인 상황에서는 집중하지만 방해 요소가 많으면 흐트러집니다.'],
+    ['주의가 안정적인 편입니다.', '필요한 만큼 집중을 유지하고, 방해를 받아도 금방 원래 일로 돌아옵니다.'],
+    ['주의가 매우 안정적입니다.', '오래 몰입해도 흔들림이 적어 꼼꼼함과 지속력이 필요한 일에서 강점이 있어요.']] },
+  self: { n: '자기조절', def: '휴식(폐안 알파)·주의력(SMR)·집중력(저베타)을 합쳐 스스로 몸과 마음의 상태를 조절하는 힘을 봅니다. 높을수록 좋습니다.', lv: [
+    ['스스로 이완하거나 집중을 끌어올리는 힘이 매우 부족합니다.', '감정이 쉽게 올라오고 충동적으로 반응하거나, 쉬어야 할 때 쉬지 못하는 모습이 나타날 수 있어요.'],
+    ['조절하는 힘이 부족한 편입니다.', '스트레스가 쌓이면 회복이 더디고 감정 기복이 커질 수 있어요. 훈련모드로 조절 연습을 해 보세요.'],
+    ['조절하는 힘이 보통입니다.', '대체로 감정과 행동을 조절하지만 피곤하거나 바쁠 때는 흔들릴 수 있어요.'],
+    ['조절하는 힘이 좋은 편입니다.', '화가 나거나 긴장돼도 비교적 빨리 평정을 되찾습니다.'],
+    ['조절하는 힘이 매우 좋습니다.', '필요할 때 쉬고 필요할 때 집중하는 전환이 능숙해, 압박 상황에서도 안정적으로 성과를 냅니다.']] },
+  emo: { n: '정서', def: '좌우 전두엽 알파의 균형으로 정서 경향을 봅니다. 가운데(평균)가 가장 좋고, 한쪽 끝은 들뜸(명랑), 반대쪽 끝은 가라앉음(우울) 경향입니다.', lv: [
+    ['한쪽으로 크게 치우쳐 매우 들뜬 경향입니다.', '기분 기복이 크고 충동적으로 말하거나 결정할 수 있어요. 차분히 가라앉히는 시간을 가져 보세요.'],
+    ['다소 활발하고 들뜬 경향입니다.', '사람들과 어울리는 것을 좋아하고 에너지가 넘치지만 계획 없이 일을 벌일 수 있어요.'],
+    ['정서 균형이 잘 맞는 상태입니다.', '기분이 안정적이라 상황에 맞게 감정을 표현하고 대인관계가 편안합니다.'],
+    ['다소 가라앉는 경향입니다.', '의욕이 떨어지고 혼자 있고 싶은 날이 늘 수 있어요. 가벼운 운동, 햇볕, 사람 만나는 시간이 도움이 됩니다.'],
+    ['크게 가라앉는 경향입니다 (진단이 아닌 참고 지표).', '무기력하고 흥미가 줄어드는 느낌이 오래 이어지면 전문가와 상담해 보시길 권합니다.']] },
+  beh: { n: '행동', def: '좌우 측두 베타의 균형으로 행동 경향을 봅니다. 가운데(평균)가 가장 좋고, 한쪽 끝은 소극, 반대쪽 끝은 조급 경향입니다.', lv: [
+    ['매우 신중하고 위축된 경향입니다.', '새로운 일에 선뜻 나서지 못하고 결정을 계속 미루거나 기회를 놓치기 쉬워요.'],
+    ['다소 신중한 경향입니다.', '차분하고 조심스럽지만 시작이 느리고 의견을 말하기를 망설일 수 있어요.'],
+    ['추진력과 신중함이 균형을 이룹니다.', '계획을 세우고 적절한 속도로 실행하며, 상황에 맞게 속도를 조절합니다.'],
+    ['다소 서두르는 경향입니다.', '일을 빨리 끝내려다 세부를 놓치거나 기다리는 시간이 답답하게 느껴질 수 있어요.'],
+    ['매우 급하고 충동적인 경향입니다.', '말과 행동이 앞서 실수나 다툼이 생기기 쉬워요. 호흡을 고르고 한 박자 쉬고 행동해 보세요.']] },
+  balance: { n: '뇌균형', def: '좌뇌와 우뇌의 활동량이 얼마나 고르게 쓰이는지 봅니다. 높을수록 좋습니다.', lv: [
+    ['한쪽 뇌에 치우쳐 사용하고 있습니다.', '논리·언어 쪽 또는 감성·직관 쪽 중 한쪽만 과하게 써서 판단이 쏠리고 피로가 빨리 올 수 있어요.'],
+    ['약간의 치우침이 있습니다.', '대체로 균형 있게 생각하지만 지칠 때는 익숙한 방식에만 의존할 수 있어요.'],
+    ['좌우 뇌가 고르게 활용됩니다.', '논리와 감성을 함께 활용해 판단이 안정적이고, 분석 과제와 창의 과제를 모두 무리 없이 해냅니다.']] },
+  sync: { n: '뇌 동시성', def: '좌뇌와 우뇌가 얼마나 호흡을 맞춰 협력하는지(코히어런스·위상 일치) 봅니다. 높을수록 좋습니다.', lv: [
+    ['좌우 뇌의 협력이 낮은 편입니다.', '여러 정보를 통합하는 일이 버겁고 쉽게 지치거나 멍해질 수 있어요. 충분한 수면과 호흡 훈련이 도움이 됩니다.'],
+    ['좌우 뇌의 협력이 보통입니다.', '일상에는 무리가 없지만 복잡한 과제를 오래 하면 효율이 떨어질 수 있어요.'],
+    ['좌우 뇌의 협력이 원활합니다.', '뇌가 효율적으로 일해 이해·기억·판단이 매끄럽고 피로가 적어요.']] },
+};
+function rpPage4(R) {
+  const m = R.m, C = { bad: '#e2694a', mid: '#e8c36a', good: '#2a9d8f' }, lv5 = (k, v) => Math.min(4, Math.max(0, Math.floor(exPos(k, v))));
+  const kl = s => s < 20 ? 0 : s < 40 ? 1 : s <= 60 ? 2 : s <= 80 ? 3 : 4, klLbl = (i, a, b) => ['(' + a + ')', '(' + a + ')', '평균', '(' + b + ')', '(' + b + ')'][i];
+  const rows = [];
+  for (const [k, key, v] of [['stress', 'stress', m.stress.T], ['sleep', 'sleep', m.sleep], ['cog', 'cog', m.cog.T], ['attn', 'attn', m.attn.T], ['self', 'self', m.self]]) {
+    const i = lv5(key, v); rows.push([EXDESC[k], i, EXLV[i].n, EXLV[i].c, Math.round(v)]);
+  }
+  for (const [k, v, a, b] of [['emo', m.emo, '명랑', '우울'], ['beh', m.beh, '소극', '조급']]) {
+    const i = kl(v), cls = i === 2 ? 'good' : (i === 1 || i === 3) ? 'mid' : 'bad', lbl = i === 2 ? '평균 (좋음)' : (i < 2 ? a : b) + ' (' + (cls === 'mid' ? '보통' : '나쁨') + ')';
+    rows.push([EXDESC[k], i, lbl, C[cls], Math.round(v)]);
+  }
+  { const i = m.balance >= 80 ? 2 : m.balance >= 60 ? 1 : 0; rows.push([EXDESC.balance, i, ['나쁨', '보통', '좋음'][i], [C.bad, C.mid, C.good][i], Math.round(m.balance)]); }
+  { const i = m.sync >= 60 ? 2 : m.sync >= 45 ? 1 : 0; rows.push([EXDESC.sync, i, ['나쁨', '보통', '좋음'][i], [C.bad, C.mid, C.good][i], Math.round(m.sync)]); }
+  const body = rows.map(([d, i, lbl, col, sc]) => `<div class="rpD"><div class="h"><b>${d.n}</b><i style="background:${col}">${lbl}</i><small>점수 ${sc}</small></div><div><p class="d">${d.def}</p><p class="r"><b>해석</b> ${d.lv[i][0]}</p><p class="l"><b>실생활</b> ${d.lv[i][1]}</p></div></div>`).join('');
+  return `<div class="rpPage">${rpHeader(R).split('<div class="rpInfo">')[0]}<div class="rpDT"><b>•</b> 항목별 상세 설명 <small style="font-size:10px;color:#777">· 이번 측정 점수 구간에 해당하는 설명입니다</small></div>${body}
+  <div class="rpNote" style="margin-top:10px">위 설명은 일반적인 경향을 쉽게 풀어 쓴 참고용 안내이며, 개인의 건강 상태를 진단하거나 치료를 대신하지 않습니다. 하루 컨디션(수면·카페인·측정 자세 등)에 따라 값이 달라질 수 있어 여러 번 측정해 변화를 보시길 권합니다.</div>
+  ${rpFoot(R, 4)}</div>`;
+}
+
+// 점수 구간별 보완 훈련 처방 (action item): 어떤 훈련을 · 주안점 · 횟수. 훈련·모드 이름은 앱의 훈련 메뉴와 같습니다.
+const EXACT = {
+  stress: ['호흡 훈련(휴식 모드)부터 시작하세요. 들숨 4초·날숨 6초로 날숨을 길게, 어깨·턱의 힘을 빼는 데 주안점을 둡니다. 뇌이완 3단계로 마무리 · 하루 2회 10분, 주 6일 이상.',
+    '호흡 훈련 + 뇌이완 3단계(휴식 모드). 훈련 내내 이마·턱 힘 빼기에 집중하세요 · 하루 1~2회 10분, 주 5일.',
+    '뇌이완 3단계 또는 뇌건강 2단계(휴식 모드) · 주 3회 10분. 바쁜 날 전후에는 호흡 훈련 5분.',
+    '지금 수준 유지 · 호흡 훈련 5~10분, 주 2~3회.',
+    '유지 · 주 1~2회 휴식 모드로 가볍게 이완 상태를 확인하세요.'],
+  sleep: ['잠들기 30~60분 전 호흡 훈련 또는 뇌건강 2단계(휴식 모드) 10분. 불을 낮추고 눈을 감은 채 날숨에 집중 · 매일 4주 이상, 기상 시간 고정.',
+    '잠들기 전 뇌이완 3단계(휴식 모드) 10분, 주 5일. 낮에는 햇볕을 20분 이상 쬐세요.',
+    '잠들기 전 호흡 훈련 5~10분, 주 3일.',
+    '현재 수면 루틴 유지 · 휴식 모드 훈련 주 1~2회.',
+    '유지 · 규칙적인 취침·기상 시간만 지키세요.'],
+  cog: ['수면·휴식을 먼저 확보한 뒤 사고력(칠교)·집중력(대포) 훈련(집중 모드)을 짧게, 매일 10분. 새로운 것을 배우는 활동을 병행하세요.',
+    '사고력(칠교)·집중력(대포) 집중 모드 · 주 4~5회 10분. 칠교는 조각을 머릿속으로 돌려 본 뒤 옮기는 방식으로 연습합니다.',
+    '사고력(칠교) · 주 3회. 테두리가 보이는 시간을 늘리는 것에 주안점을 둡니다.',
+    '사고력(칠교) · 주 2회로 유지.',
+    '유지 · 더 어려운 도형에 도전해 보세요.'],
+  attn: ['자동차 경주·기본 훈련(주의력 모드). 좌 저베타·우 SMR을 올리고 세타·고베타(멍함·힘주기)는 낮게 유지하세요. 몸을 가만히 두는 데 주안점 · 매일 10분, 4주.',
+    '기본 훈련·자동차 경주(주의력 모드) · 주 5회 10분. 피드백이 이어지는 시간을 조금씩 늘려 가세요.',
+    '주의력 모드(기본 훈련·집중력) · 주 3회 10분.',
+    '주의력 모드 · 주 2회로 유지.',
+    '유지 · 주 1~2회 확인.'],
+  self: ['휴식 모드(호흡·뇌이완)와 주의력 모드(기본·경주)를 번갈아 하며 "이완 ↔ 집중" 전환을 연습하세요 · 하루 두 모드 각 10분, 주 5일.',
+    '하루에 휴식 모드 10분 + 주의력 모드 10분 · 주 4일.',
+    '휴식·주의력 모드를 이틀에 한 번씩 번갈아 10분.',
+    '두 모드를 번갈아 · 주 2~3회로 유지.',
+    '유지 · 새로운 훈련(칠교·대포)으로 폭을 넓혀 보세요.'],
+  emo: ['들뜬 기운 가라앉히기: 호흡 훈련·뇌이완 3단계(휴식 모드), 날숨을 길게 · 매일 10분. 뇌건강 2단계도 도움이 됩니다.',
+    '뇌이완 3단계(휴식 모드) · 주 4회 10분.',
+    '균형 유지 · 이완 훈련 주 2회.',
+    '활력 올리기: 사고력(칠교)·집중력(대포) 집중 모드로 작은 성취를 쌓고 호흡 훈련을 병행 · 주 4~5회, 훈련 후 가벼운 산책.',
+    '집중 모드의 가벼운 훈련 + 호흡 훈련 매일 10분. 2주 뒤에도 처지는 느낌이 이어지면 전문가와 상담하세요.'],
+  beh: ['집중력(대포)·자동차 경주(집중 모드)로 띵 소리에 바로 반응하는 연습 · 매일 10분.',
+    '집중력(대포) 집중 모드 · 주 4회 10분.',
+    '유지 · 주 1~2회.',
+    '속도 늦추기: 호흡 훈련 → 기본 훈련(휴식→주의력 모드). 대포에서는 띵 이후 한 박자 쉬고 조준하세요 · 주 4~5회.',
+    '휴식 모드 호흡 훈련 매일 10분 + 대포에서 천천히 조준하기. 말하기 전·행동 전 한 번 숨 쉬는 습관을 함께 들이세요.'],
+  balance: ['자동차 경주(좌 저베타·우 SMR 동시에 올리기)·기본 훈련(주의력 모드)으로 좌우를 함께 쓰세요 · 주 5회 10분.',
+    '위 훈련을 주 3회.',
+    '유지 · 주 1~2회.'],
+  sync: ['호흡 훈련(휴식 모드)으로 리듬을 맞추고 자동차 경주(좌우 동시)를 병행 · 주 5회 10분, 충분한 수면.',
+    '호흡 훈련 + 자동차 경주 · 주 3회.',
+    '유지 · 주 1~2회.'],
+};
+function rpPage5(R) {
+  const m = R.m, C = { bad: '#e2694a', mid: '#e8c36a', good: '#2a9d8f' }, lv5 = (k, v) => Math.min(4, Math.max(0, Math.floor(exPos(k, v))));
+  const kl = s => s < 20 ? 0 : s < 40 ? 1 : s <= 60 ? 2 : s <= 80 ? 3 : 4;
+  const it = [];   // [키, 이름, 단계 index, 최대 index, 부족도(0~1), 색, 라벨, 점수]
+  for (const [k, v] of [['stress', m.stress.T], ['sleep', m.sleep], ['cog', m.cog.T], ['attn', m.attn.T], ['self', m.self]]) { const i = lv5(k, v); it.push([k, EXDESC[k].n, i, 4 - i, EXLV[i].c, EXLV[i].n, Math.round(v)]); }
+  for (const [k, v] of [['emo', m.emo], ['beh', m.beh]]) { const i = kl(v), d = Math.abs(i - 2); it.push([k, EXDESC[k].n, i, d / 2, d === 0 ? C.good : d === 1 ? C.mid : C.bad, d === 0 ? '평균' : d === 1 ? '보통' : '주의', Math.round(v)]); }
+  for (const [k, v, hi, mid] of [['balance', m.balance, 80, 60], ['sync', m.sync, 60, 45]]) { const i = v >= hi ? 2 : v >= mid ? 1 : 0; it.push([k, EXDESC[k].n, i, (2 - i) / 2, [C.bad, C.mid, C.good][i], ['나쁨', '보통', '좋음'][i], Math.round(v)]); }
+  const need = it.map(x => ({ x, bad: x[0] === 'emo' || x[0] === 'beh' ? Math.abs(x[2] - 2) / 2 : x[0] === 'balance' || x[0] === 'sync' ? (2 - x[2]) / 2 : (4 - x[2]) / 4 })).sort((a, b) => b.bad - a.bad);
+  const top = need.filter(o => o.bad >= .5).slice(0, 3);
+  const rowsH = it.map(x => `<div class="rpD"><div class="h"><b>${x[1]}</b><i style="background:${x[4]}">${x[5]}</i><small>점수 ${x[6]}</small></div><div><p class="r" style="font-size:11.3px;line-height:1.65"><b>처방</b> ${EXACT[x[0]][x[2]]}</p></div></div>`).join('');
+  const topH = top.length ? top.map((o, n) => `<b>${n + 1}순위 ${o.x[1]}</b> (${o.x[5]})`).join(' · ') : '모든 항목이 양호합니다. 현재 습관을 유지하세요.';
+  return `<div class="rpPage">${rpHeader(R).split('<div class="rpInfo">')[0]}<div class="rpDT"><b>•</b> 맞춤 훈련 처방 (Action Plan)</div>
+  <div style="background:#eef3fb;border:1px solid #c9d6ee;border-radius:6px;padding:8px 12px;margin-bottom:6px;font-size:11px;line-height:1.6"><b style="color:#3f63b5">우선 보완 항목</b> &nbsp;${topH}<br><b style="color:#3f63b5">추천 훈련모드</b> &nbsp;${m.mode} &nbsp;·&nbsp; 한 번에 10분 안팎, 피드백 소리가 안정적으로 이어지게 하는 것을 목표로 하고 <b>2~4주 뒤 재검사</b>로 변화를 확인하세요.</div>
+  ${rowsH}
+  <div class="rpNote" style="margin-top:8px">훈련 이름과 모드는 앱의 [훈련] 탭(상단 훈련모드: 휴식·주의력·집중)과 같습니다. 횟수는 일반적인 권장 예시이며, 몸 상태가 좋지 않으면 무리하지 말고 쉬어 가세요. 지속적인 불편감(불면·무기력·집중 곤란 등)은 전문가 상담을 권합니다.</div>
+  ${rpFoot(R, 5)}</div>`;
+}
 function renderReport(R) {
   const c = R.ph.closed, o = R.ph.open, flat = h => c.rows[h].concat([new Array(EXCOLS).fill(0)], o.rows[h]);
   const modeTxt = R.m.mode;
@@ -2963,14 +3105,17 @@ function renderReport(R) {
    <div class="rpMemo" contenteditable="true" id="exMemo" spellcheck="false"><b>memo</b><br></div>
    <div class="rpMath"><b>측정 정보</b> · 폐안 유효 ${c.n}/${c.tot}회, 개안 유효 ${o.n}/${o.tot}회(1초 간격 분석, 움직임 제외) · 좌뇌=${R.useTP ? 'TP9·AF7' : 'AF7'} 평균, 우뇌=${R.useTP ? 'AF8·TP10' : 'AF8'} 평균 · 대역: δ1–4 θ4–8 α8–12 SMR12–15 β저15–20 β고20–30 γ30–45Hz · 세기는 µV(RMS), 상대세기는 대역 진폭 비율(%) · 빨강/파랑=우/좌</div>
    ${rpFoot(R, 2)}</div>
-  ${rpPage3(R)}`;
+  ${rpPage3(R)}
+  ${rpPage4(R)}
+  ${rpPage5(R)}`;
   draw3D($('c3L'), flat('L'), c.rows.L.length); draw3D($('c3R'), flat('R'), c.rows.R.length);
   const memo = $('exMemo'); if (R.memo) memo.innerHTML = R.memo; memo.addEventListener('blur', () => { R.memo = memo.innerHTML; exPersist(R); });
   fitReport();
 }
 function fitReport() {
   const box = $('exRpBox'), inner = $('exRpInner'); if (!box || !$('examReportWrap').classList.contains('show')) return;
-  const s = Math.min(1, box.parentElement.clientWidth / 794); inner.style.transform = `scale(${s})`; box.style.height = (inner.scrollHeight * s) + 'px';
+  const s = Math.min(3, box.parentElement.clientWidth / 794);   // 창 폭에 맞춰 확대·축소
+  inner.style.transform = `scale(${s})`; box.style.height = (inner.scrollHeight * s) + 'px';
 }
 window.addEventListener('resize', fitReport);
 
