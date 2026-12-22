@@ -2526,8 +2526,24 @@ async function cloudSync(justLoggedIn) {
   try { if (!justLoggedIn && lsGet('mt_sync_dirty') === '1') await cloudPush(); else await cloudPull(); }
   catch (e) { cloudErr = '불러오기 실패: ' + e.message; renderAcct(); }
 }
+// 이 브라우저의 설정·기록·기준선을 계정별로 나눠 보관합니다. 계정이 바뀌면 서로 바꿔 끼우고 true 를 돌려줍니다
+function switchUser(user) {
+  const owner = lsGet('mt_owner');
+  if (owner === user) return false;
+  if (!owner) { lsSet('mt_owner', user); return false; }   // 로그인 기능 이전의 데이터는 처음 로그인한 계정 것으로
+  const move = (from, to) => { const v = lsGet(from); lsSet(from, null); if (v != null && to) lsSet(to, v); };
+  const keys = () => { try { return Object.keys(localStorage); } catch (e) { return []; } };
+  for (const k of keys()) if ((k.startsWith('mt_') && k !== 'mt_owner') || k === 'tmode') move(k, owner === '-' ? null : 'u:' + owner + ':' + k);
+  const pre = 'u:' + user + ':';
+  for (const k of keys()) if (k.startsWith(pre)) move(k, k.slice(pre.length));
+  lsSet('mt_owner', user); return true;
+}
 async function acctLogin(path, body) {
-  try { me.user = (await apiCall('login/' + path, 'POST', body)).user; setLock(); await cloudSync(true); }
+  try {
+    const user = (await apiCall('login/' + path, 'POST', body)).user;
+    if (switchUser(user)) { location.reload(); return; }
+    me = await apiCall('me'); setLock(); await cloudSync(true);
+  }
   catch (e) { toast(e.message); }
 }
 // 로그인 전에는 로그인 화면만 보이고 앱은 조작·자동 연결을 하지 않습니다
@@ -2539,19 +2555,40 @@ function setLock() {
   renderAcct();
   if (!locked && !started) { started = true; dispatchEvent(new Event('resize')); connectMuse(true); }   // 기억한 Muse에 자동 연결
 }
+const FIELD = 'min-width:0;background:#0e1218;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px';
 function loginForm(box) {
   if (!me) { box.innerHTML = '서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 배포된 주소(https)에서 열어 주세요.<br><button id="gRetry" style="margin-top:12px">다시 시도</button>'; $('gRetry').onclick = acctInit; return; }
-  if (!me.google && !me.totp) { box.textContent = '로그인이 아직 설정되지 않았습니다. Cloudflare의 Variables and Secrets 에 TOTP_SECRET, 또는 GOOGLE_CLIENT_ID 와 ALLOWED_EMAIL 을 Secret 으로 등록한 뒤 새로고침하세요.'; return; }
-  box.innerHTML = `<div style="margin-bottom:12px;text-align:center">로그인해야 사용할 수 있습니다.</div>${me.google ? '<div id="gBtn" style="margin-bottom:12px;min-height:40px;display:flex;justify-content:center"></div>' : ''}${me.totp ? '<form id="totpForm" style="display:flex;gap:8px"><input id="totpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Authy 6자리 코드" style="flex:1;min-width:0;background:#0e1218;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px"><button>로그인</button></form>' : ''}`;
-  if (me.totp) $('totpForm').onsubmit = e => { e.preventDefault(); const code = $('totpCode').value.trim(); $('totpCode').value = ''; if (/^\d{6}$/.test(code)) acctLogin('totp', { code }); else toast('6자리 숫자를 입력하세요'); };
-  if (me.google) gsiButton();
+  if (!me.google) { box.textContent = '로그인이 아직 설정되지 않았습니다. Cloudflare의 Variables and Secrets 에 GOOGLE_CLIENT_ID 를 등록한 뒤 새로고침하세요.'; return; }
+  box.innerHTML = `<div style="margin-bottom:12px;text-align:center">Google 계정으로 로그인하면 바로 시작할 수 있습니다.</div><div id="gBtn" style="margin-bottom:14px;min-height:40px;display:flex;justify-content:center"></div>
+    <details><summary style="cursor:pointer;text-align:center">인증 앱 코드로 로그인</summary><form id="totpForm" style="display:grid;gap:8px;margin-top:10px"><input id="totpMail" type="email" autocomplete="username" placeholder="Google 이메일" style="${FIELD}"><input id="totpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6자리 코드" style="${FIELD}"><button>로그인</button><small>설정 탭에서 인증 앱을 먼저 등록해야 합니다.</small></form></details>`;
+  $('totpMail').value = lsGet('lastEmail') || '';
+  $('totpForm').onsubmit = e => { e.preventDefault(); const email = $('totpMail').value.trim(), code = $('totpCode').value.trim(); $('totpCode').value = ''; if (email && /^\d{6}$/.test(code)) { lsSet('lastEmail', email); acctLogin('totp', { email, code }); } else toast('이메일과 6자리 숫자를 입력하세요'); };
+  gsiButton();
+}
+function totpBox() {
+  const box = $('totpSet');
+  if (me.via !== 'google') { box.textContent = '인증 앱 등록·해제는 Google로 로그인한 상태에서 할 수 있습니다.'; return; }
+  box.innerHTML = `<div style="margin-bottom:6px">인증 앱(Authy 등) 로그인: ${me.hasTotp ? '등록됨' : '등록 안 함'}</div><div class="chips"><button class="sec" id="totpNew">${me.hasTotp ? '새 키로 다시 등록' : '인증 앱 등록'}</button>${me.hasTotp ? '<button class="sec" id="totpDel">해제</button>' : ''}</div>`;
+  $('totpNew').onclick = async () => {
+    try {
+      const r = await apiCall('totp/setup', 'POST', {});
+      box.innerHTML = `<div>인증 앱에서 "키 직접 입력"을 고르고 아래 키를 넣은 뒤, 나오는 6자리 코드를 입력하세요.</div><code id="totpKey" style="display:block;margin:8px 0;font-size:15px;word-break:break-all;user-select:all;color:var(--text)"></code><a id="totpUri" style="color:#4cc9f0">이 기기의 인증 앱에서 열기</a><form id="totpOk" style="display:flex;gap:8px;margin-top:10px"><input id="totpOkCode" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="6자리 코드" style="flex:1;${FIELD}"><button>확인</button></form>`;
+      $('totpKey').textContent = r.secret; $('totpUri').href = r.uri;
+      $('totpOk').onsubmit = async e => { e.preventDefault(); try { await apiCall('totp/confirm', 'POST', { code: $('totpOkCode').value.trim() }); me.hasTotp = true; lsSet('lastEmail', me.user); toast('인증 앱을 등록했습니다'); totpBox(); } catch (err) { toast(err.message); } };
+    } catch (e) { toast(e.message); }
+  };
+  if (me.hasTotp) $('totpDel').onclick = async () => { if (!confirm('인증 앱 로그인을 해제할까요?')) return; try { await apiCall('totp/remove', 'POST', {}); me.hasTotp = false; totpBox(); } catch (e) { toast(e.message); } };
 }
 function renderAcct() {
   const box = $('acctBody'), gate = $('gateBody');
   if (!me || !me.user) { box.textContent = '로그인이 필요합니다'; loginForm(gate); return; }
-  box.innerHTML = `<div><b id="acctUser"></b> 로 로그인됨</div><div style="margin:4px 0 8px">설정·기준선을 Cloudflare에 자동 저장합니다${cloudAt ? ' · 마지막 저장 ' + new Date(cloudAt).toLocaleString('ko-KR') : ''}${cloudErr ? '<br><span style="color:#ff9aa9">' + cloudErr.replace(/</g, '&lt;') + '</span>' : ''}</div><button class="sec" id="acctOut">로그아웃</button>`;
+  if (!$('acctUser')) {
+    box.innerHTML = '<div><b id="acctUser"></b> 로 로그인됨</div><div id="acctSync" style="margin:4px 0 8px"></div><div id="totpSet" style="margin-bottom:10px"></div><button class="sec" id="acctOut">로그아웃</button>';
+    totpBox();
+    $('acctOut').onclick = async () => { try { await apiCall('logout', 'POST', {}); } catch (e) { toast('로그아웃 실패: ' + e.message); return; } lsSet('mt_sync', null); lsSet('mt_sync_dirty', null); switchUser('-'); location.reload(); };
+  }
   $('acctUser').textContent = me.user;
-  $('acctOut').onclick = async () => { try { await apiCall('logout', 'POST', {}); } catch (e) { toast('로그아웃 실패: ' + e.message); return; } lsSet('mt_sync', null); lsSet('mt_sync_dirty', null); location.reload(); };
+  $('acctSync').innerHTML = `설정·기준선을 계정에 자동 저장합니다${cloudAt ? ' · 마지막 저장 ' + new Date(cloudAt).toLocaleString('ko-KR') : ''}${cloudErr ? '<br><span style="color:#ff9aa9">' + cloudErr.replace(/</g, '&lt;') + '</span>' : ''}`;
 }
 function gsiButton() {
   gsi = gsi || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.onload = ok; sc.onerror = () => { gsi = null; sc.remove(); no(); }; document.head.appendChild(sc); });
@@ -2563,6 +2600,7 @@ function gsiButton() {
 }
 async function acctInit() {
   try { me = await apiCall('me'); } catch (e) { me = null; setLock(); return; }
+  if (me.user && switchUser(me.user)) { location.reload(); return; }
   setLock(); if (me.user) cloudSync(false);
 }
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { if (b.dataset.v === 'set') renderAcct(); }));

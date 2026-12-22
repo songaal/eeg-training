@@ -16,9 +16,9 @@ Cloudflare Workers Builds를 이 저장소에 연결하면 `main` push마다 자
 - 종료 버튼은 확인창 없이 바로 결과 화면으로 이동합니다.
 설정 탭의 "브레인헬스 훈련"에서 시간·호흡·유리잔 단계 수·클릭 제한 시간 등을 바꿀 수 있습니다.
 
-## 로그인 · 설정 클라우드 저장
-**로그인해야 앱을 쓸 수 있습니다**(첫 화면이 로그인). 아래 Secret 을 등록하기 전에는 아무도 들어갈 수 없습니다. Google 계정 또는 인증 앱(Authy 등)의 6자리 코드로 로그인하면 설정·훈련모드·기준선이 Durable Object(SQLite DB)에 저장됩니다. 기준선은 로그인 상태에서는 DB에만 둡니다. (훈련 기록은 저장하지 않음)
-Cloudflare 대시보드 → Workers & Pages → eeg-training → Settings → Variables and Secrets 에 **Secret** 으로 등록:
-- `GOOGLE_CLIENT_ID` : Google Cloud 콘솔의 OAuth 클라이언트(웹) ID. 승인된 JavaScript 원본에 `https://brain.kappy.app`
-- `ALLOWED_EMAIL` : 로그인을 허용할 Google 이메일
-- `TOTP_SECRET` : `python3 -c "import secrets,base64;print(base64.b32encode(secrets.token_bytes(20)).decode())"` 로 만든 키. 같은 키를 Authy 에 직접 입력
+## 로그인 · 계정별 저장
+**로그인해야 앱을 쓸 수 있습니다.** Google 계정이 있으면 누구나 가입되며, 설정·훈련모드·기준선은 계정마다 따로 Durable Object(SQLite DB)에 저장됩니다. 훈련 기록·검사 기록은 서버에 올리지 않고 브라우저에 계정별로 보관합니다.
+설정 탭에서 인증 앱(Authy 등)을 등록하면 이메일 + 6자리 코드로도 로그인할 수 있습니다.
+
+Cloudflare → eeg-training → Settings → Variables and Secrets 에 필요한 값:
+- `GOOGLE_CLIENT_ID` : Google Cloud 콘솔의 OAuth 클라이언트(웹) ID. 승인된 JavaScript 원본에 `https://brain.kappy.app`. 다른 사람도 쓰려면 OAuth 동의 화면을 "외부 · 프로덕션"으로 게시해야 합니다.
