@@ -571,6 +571,7 @@ const SCHEMA = [
   { g:'소리 피드백', k:'dingInterval', l:'띵 반복 간격 (보상 중)', u:'초', min:0, max:8, step:0.5, d:2, h:'0 = 보상 구간에 들어갈 때 한 번만 울림 · 어떤 경우에도 피드백 소리는 최소 2초 간격' },
   { g:'소리 피드백', k:'dingFollow', l:'지표 점수에 따라 음높이 변화', t:'chk', d:false, h:'점수가 높을수록 음이 올라갑니다' },
   { g:'소리 피드백', k:'exitTone', l:'보상 구간 이탈 시 낮은 알림음', t:'chk', d:false },
+  { g:'음성 (TTS · 뇌건강)', k:'bhVerseEvery', l:'말씀이 나오는 간격 (피드백 몇 번마다)', u:'번', min:1, max:50, step:1, d:10, h:'피드백 소리가 이 횟수만큼 울릴 때마다 다음 문장을 들려줍니다 (시작 2초 뒤 첫 문장, 훈련 시간이 끝나면 마지막 문장을 읽고 종료) [기본값 10번]' },
   { g:'음성 (TTS · 뇌건강)', k:'verses', l:'뇌건강 훈련 문장', t:'area', d:'', h:'한 줄에 한 문장씩. 위에서부터 차례대로 읽고, 끝까지 가면 처음으로 돌아갑니다. 모두 지우면 기본 문장으로 돌아갑니다.' },
   { g:'음성 (TTS · 뇌건강)', k:'ttsKey', l:'Google Cloud TTS API 키', t:'txt', d:'', h:'비워 두면 브라우저 기본 음성(부자연스러울 수 있음). Google Cloud에서 Text-to-Speech API를 켜고 만든 API 키를 붙여 넣으세요. 키는 이 기기 브라우저에만 저장됩니다.' },
   { g:'음성 (TTS · 뇌건강)', k:'ttsVoice', l:'음성 선택', t:'voices', o:[['ko-KR-Neural2-A','Neural2-A (여성 · 자연스러움)'],['ko-KR-Neural2-B','Neural2-B (여성)'],['ko-KR-Neural2-C','Neural2-C (남성)'],['ko-KR-Wavenet-D','Wavenet-D (남성)'],['ko-KR-Wavenet-A','Wavenet-A (여성)']], d:'ko-KR-Neural2-A' },
@@ -587,8 +588,6 @@ const SCHEMA = [
   { g:'호흡 훈련', k:'inhale', l:'들숨', u:'초', min:2, max:8, step:0.5, d:4 },
   { g:'호흡 훈련', k:'hold', l:'숨 멈춤', u:'초', min:0, max:6, step:0.5, d:0 },
   { g:'호흡 훈련', k:'exhale', l:'날숨', u:'초', min:2, max:12, step:0.5, d:6 },
-  // 명상
-  { g:'명상 훈련', k:'medStreak', l:'연꽃잎 1장 열리는 지속 시간', u:'초', min:5, max:60, step:1, d:20, h:'명상 지표가 임계 이상으로 이만큼 유지되면 종이 울림' },
   // 집중
   { g:'집중 훈련', k:'focusUp', l:'집중 시 상승 속도', u:'/초', min:2, max:25, step:1, d:8 },
   { g:'집중 훈련', k:'focusDown', l:'놓칠 때 하강 속도', u:'/초', min:1, max:20, step:1, d:5 },
@@ -610,12 +609,8 @@ const SCHEMA = [
   { g:'주의 훈련 (Go/No-Go)', k:'goDur', l:'자극 표시 시간', u:'ms', min:300, max:1500, step:50, d:700 },
   { g:'주의 훈련 (Go/No-Go)', k:'goGap', l:'자극 간격', u:'ms', min:700, max:3000, step:100, d:1300 },
   { g:'주의 훈련 (Go/No-Go)', k:'nogoPct', l:'멈춤(No-Go) 비율', u:'%', min:5, max:50, step:5, d:20 },
-  // 기억
-  { g:'기억 훈련 (순서 기억)', k:'memStart', l:'시작 길이', min:2, max:6, step:1, d:3 },
-  { g:'기억 훈련 (순서 기억)', k:'memSpeed', l:'패턴 제시 속도', u:'ms', min:250, max:1200, step:50, d:600 },
   { g:'뇌기능 검사', k:'examSec', l:'상태별 측정 시간 (폐안·개안)', u:'초', min:30, max:180, step:10, d:60, h:'각 상태를 이 시간만큼 측정합니다 (권장 60초 이상)' },
   { g:'뇌기능 검사', k:'examSkip', l:'상태 전환 직후 제외 시간', u:'초', min:2, max:15, step:1, d:5, h:'눈을 감거나 뜬 직후의 불안정한 신호를 분석에서 뺍니다' },
-  { g:'기억 훈련 (순서 기억)', k:'memGate', l:'집중 게이트', u:'초', min:0, max:6, step:0.5, d:1.5, h:'각 라운드 전, 집중 지표가 임계 이상으로 이 시간 유지돼야 패턴이 나타남 (0 = 끔, 신호 없으면 자동 끔)' },
 ];
 /* ---------- 훈련모드별 설정 (설정 탭에서 수정 · 기본값은 도움말에 표기) ---------- */
 const TM_DEF = {
@@ -732,15 +727,15 @@ async function gTTS(text, voice = CFG.ttsVoice) {
 }
 function prefetchTTS(t) { if (CFG.sound && CFG.ttsKey) gTTS(t).catch(() => {}); }
 function stopSpeech() { ttsTok++; try { if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; } } catch (e) {} try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
-function browserSpeak(t) {
-  if (!('speechSynthesis' in window)) return;
-  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; const v = speechSynthesis.getVoices().find(x => /^ko/i.test(x.lang)); if (v) u.voice = v; u.rate = .85; u.pitch = .95; u.volume = Math.min(1, .3 + CFG.volume); speechSynthesis.speak(u); } catch (e) {}
+function browserSpeak(t, cb) {
+  if (!('speechSynthesis' in window)) { cb && cb(); return; }
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; const v = speechSynthesis.getVoices().find(x => /^ko/i.test(x.lang)); if (v) u.voice = v; u.onend = u.onerror = () => cb && cb(); u.rate = .85; u.pitch = .95; u.volume = Math.min(1, .3 + CFG.volume); speechSynthesis.speak(u); } catch (e) {}
 }
-function speak(t) {
-  if (!CFG.sound) return; stopSpeech(); const tok = ttsTok;
-  if (!String(CFG.ttsKey || '').trim()) { browserSpeak(t); return; }
-  gTTS(t).then(src => { if (tok !== ttsTok) return; ttsAudio = new Audio(src); ttsAudio.volume = Math.min(1, .3 + CFG.volume); return ttsAudio.play(); })
-    .catch(e => { if (tok !== ttsTok) return; toast('Google TTS 오류: ' + e.message + ' → 기본 음성으로 재생'); browserSpeak(t); });
+function speak(t, cb) {
+  if (!CFG.sound) { cb && cb(); return; } stopSpeech(); const tok = ttsTok;
+  if (!String(CFG.ttsKey || '').trim()) { browserSpeak(t, cb); return; }
+  gTTS(t).then(src => { if (tok !== ttsTok) return; ttsAudio = new Audio(src); ttsAudio.volume = Math.min(1, .3 + CFG.volume); if (cb) ttsAudio.onended = ttsAudio.onerror = () => cb(); return ttsAudio.play(); })
+    .catch(e => { if (tok !== ttsTok) return; toast('Google TTS 오류: ' + e.message + ' → 기본 음성으로 재생'); browserSpeak(t, cb); });
 }
 function fbStop() { stopSpeech(); if (!FB) return; try { if (FB.g) { const t = FB.a.currentTime; FB.g.gain.setTargetAtTime(0, t, .05); FB.o1.stop(t + .3); FB.o2.stop(t + .3); } } catch (e) {} FB = null; }
 const bell = () => { tone(528, 3, .3); tone(1056, 2, .12); tone(1584, 1.2, .05); };
@@ -1258,8 +1253,8 @@ class ThrCtl {
 }
 const TH = () => (sess && sess.ctl && ADAPT_IDS.includes(sess.g.id)) ? sess.ctl.zoneLo() - (sess.relief || 0) : CFG.rewardPct;
 const LIM = k => (sess && sess.lim) ? Math.round(Math.min(95, sess.lim[k] + sess.relief)) : CFG.inhibitPct;   // 세타(th)·고베타(hb) 억제 한도
-const ADAPT_IDS = ['breath', 'relax', 'meditate', 'focus', 'smr'];
-const FB_IDS = ['breath', 'relax', 'meditate', 'focus', 'smr', 'balance'];
+const ADAPT_IDS = ['breath', 'relax', 'focus', 'smr'];
+const FB_IDS = ['breath', 'relax', 'focus', 'smr', 'balance'];
 const defReward = key => (s) => M.ready && M[key] >= TH() - (s && s.rewarding ? 3 : 0);
 
 const GAMES = [
@@ -1317,35 +1312,6 @@ const GAMES = [
    },
    score: s => Math.round(s.rewardT * 10),
    summary(s) { return ['이완 보상 유지 ' + s.rewardT.toFixed(0) + '초']; } },
-
- /* ---------- 명상 ---------- */
- { id:'meditate', name:'명상', mode:'rest', metric:'med', needSignal:true, hudLbl:'명상',
-   desc:'명상 지표(전두엽 세타↑·베타↓)를 임계 이상으로 오래 유지하면 연꽃잎이 열리고 종이 울립니다.',
-   init() { this.streak = 0; this.bells = 0; this.best = 0; this.t = 0; },
-   update(dt, s) {
-     this.t += dt;
-     if (s.rewarding) this.streak += dt; else this.streak = Math.max(0, this.streak - dt * 2);
-     this.best = Math.max(this.best, this.streak);
-     if (this.streak >= CFG.medStreak) { this.bells++; this.streak = 0; bell(); }
-   },
-   reward: defReward('med'),
-   draw(ctx, w, h) {
-     const cx = w / 2, cy = h * .56, m = Math.min(w, h), P = this.bells % 9, f = clamp(this.streak / CFG.medStreak, 0, 1);
-     const bg = ctx.createRadialGradient(cx, cy, 10, cx, cy, m * .7); bg.addColorStop(0, `rgba(120,80,200,${.18 + .3 * f})`); bg.addColorStop(1, 'rgba(10,13,18,0)'); ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-     for (let i = 0; i < 3; i++) { const ph = ((this.t / 4) + i / 3) % 1; ctx.strokeStyle = `rgba(190,170,255,${(1 - ph) * .25})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, m * (.1 + ph * .4), 0, 7); ctx.stroke(); }
-     const len = m * .3, wid = len * .3;
-     for (let i = 0; i < 8; i++) {
-       const o = i < P ? 1 : i === P ? f : 0.06;
-       ctx.save(); ctx.translate(cx, cy); ctx.rotate(i * Math.PI / 4);
-       const ll = len * (.45 + .55 * o);
-       ctx.beginPath(); ctx.moveTo(0, 0); ctx.bezierCurveTo(wid, -ll * .3, wid * .8, -ll * .8, 0, -ll); ctx.bezierCurveTo(-wid * .8, -ll * .8, -wid, -ll * .3, 0, 0); ctx.closePath();
-       ctx.fillStyle = `hsla(330,70%,${58 + o * 14}%,${.12 + .75 * o})`; ctx.fill(); ctx.strokeStyle = `rgba(255,200,230,${.2 + .5 * o})`; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
-     }
-     ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(cx, cy, 10 + 4 * f, 0, 7); ctx.fill();
-     text(ctx, `종 ${this.bells}회 · 현재 유지 ${this.streak.toFixed(0)}초 / ${CFG.medStreak}초 · 최장 ${this.best.toFixed(0)}초`, cx, 34, 14, '#c9cfd9');
-   },
-   score: s => s.g.bells * 100 + Math.round(s.rewardT),
-   summary(s) { return ['종 ' + this.bells + '회', '최장 유지 ' + this.best.toFixed(0) + '초']; } },
 
  /* ---------- 집중 ---------- */
  { id:'focus', name:'집중', mode:'focus', metric:'focus', needSignal:true, hudLbl:'집중',
@@ -1482,55 +1448,7 @@ const GAMES = [
      if (rt) o.push(`평균 반응속도 ${Math.round(rt)}ms`);
      if (src !== 'none' && fh != null && fm != null) o.push(`뇌 집중도: 정반응 시 ${fh.toFixed(0)} vs 놓칠 때 ${fm.toFixed(0)}`);
      return o;
-   } },
-
- /* ---------- 기억 (순서 기억) ---------- */
- { id:'memory', name:'기억', mode:'attn', metric:'focus', needSignal:false, hudLbl:'집중',
-   desc:'불이 켜지는 순서를 기억해 같은 순서로 누르세요. 성공하면 길이가 늘어납니다. 집중 게이트를 켜면 집중이 올라야 패턴이 나타납니다.',
-   init() { this.len = CFG.memStart; this.max = 0; this.ok = 0; this.fail = 0; this.pts = 0; this.lit = -1; this.litT = 0; this.msg = ''; this.newRound(); },
-   newRound() {
-     this.seq = Array.from({ length: this.len }, () => Math.floor(Math.random() * 9)); this.pos = 0; this.gate = 0;
-     this.gated = CFG.memGate > 0 && src !== 'none'; this.phase = this.gated ? 'gate' : 'show'; this.t = -0.6;
-   },
-   update(dt) {
-     this.litT = Math.max(0, this.litT - dt); if (this.litT === 0 && this.phase !== 'show') this.lit = -1;
-     if (this.phase === 'gate') {
-       if (M.ready && !M.art && M.focus >= TH()) this.gate += dt; else this.gate = Math.max(0, this.gate - dt * 2);
-       if (this.gate >= CFG.memGate) { this.phase = 'show'; this.t = -0.5; }
-     } else if (this.phase === 'show') {
-       this.t += dt; const slot = CFG.memSpeed / 1000, i = Math.floor(this.t / slot);
-       if (this.t >= 0 && i < this.len) { const on = (this.t % slot) < slot * .7; const nl = on ? this.seq[i] : -1; if (nl !== this.lit && nl >= 0) tone(PF[nl], .25, .2); this.lit = nl; }
-       else this.lit = -1;
-       if (i >= this.len) { this.phase = 'input'; this.lit = -1; this.msg = '이제 따라 누르세요'; }
-     } else if (this.phase === 'result') { this.t -= dt; if (this.t <= 0) this.newRound(); }
-   },
-   geo(w, h) { const size = Math.min(w * .9, h * .74), c = size / 3; return { x0: (w - size) / 2, y0: (h - size) / 2 + 18, c }; },
-   onPointer(x, y, w, h) {
-     if (this.phase !== 'input') return; const { x0, y0, c } = this.geo(w, h);
-     const col = Math.floor((x - x0) / c), row = Math.floor((y - y0) / c); if (col < 0 || col > 2 || row < 0 || row > 2) return;
-     const idx = row * 3 + col; this.lit = idx; this.litT = .25; tone(PF[idx], .25, .2);
-     if (idx === this.seq[this.pos]) {
-       this.pos++;
-       if (this.pos === this.len) { this.ok++; this.max = Math.max(this.max, this.len); this.pts += this.len * 10; this.len++; this.msg = '성공! 다음은 ' + this.len + '개'; this.phase = 'result'; this.t = 1.1; }
-     } else { this.fail++; this.len = Math.max(CFG.memStart, this.len - 1); this.msg = '틀렸어요 — 다시'; this.phase = 'result'; this.t = 1.2; tone(150, .3, .25, 'square'); }
-   },
-   reward: () => false,
-   draw(ctx, w, h) {
-     const { x0, y0, c } = this.geo(w, h);
-     for (let i = 0; i < 9; i++) {
-       const r = Math.floor(i / 3), cc = i % 3, x = x0 + cc * c + 6, y = y0 + r * c + 6, on = this.lit === i;
-       ctx.fillStyle = on ? `hsl(${i * 40},85%,62%)` : `hsl(${i * 40},35%,20%)`; ctx.beginPath(); ctx.roundRect(x, y, c - 12, c - 12, 14); ctx.fill();
-       if (on) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
-     }
-     text(ctx, `길이 ${this.len} · 최고 ${this.max}`, 14, 26, 14, '#c9cfd9', 'left');
-     if (this.phase === 'gate') {
-       text(ctx, '집중을 올려보세요 — 게이트가 차면 패턴이 시작됩니다', w / 2, 30, 14, '#ffd166');
-       ctx.fillStyle = '#222833'; ctx.fillRect(w / 2 - 120, 44, 240, 8); ctx.fillStyle = '#ffd166'; ctx.fillRect(w / 2 - 120, 44, 240 * clamp(this.gate / CFG.memGate, 0, 1), 8);
-     } else if (this.phase === 'show') text(ctx, '패턴을 보세요…', w / 2, 34, 15, '#c9cfd9');
-     else text(ctx, this.msg, w / 2, 34, 15, this.phase === 'result' ? (this.msg.startsWith('성공') ? '#80ed99' : '#ef476f') : '#c9cfd9');
-   },
-   score: s => s.g.pts,
-   summary() { return [`성공 ${this.ok}회 · 실패 ${this.fail}회`, `최대 기억 길이 ${this.max}`]; } },
+   } }
 ];
 const PF = [262, 294, 330, 349, 392, 440, 494, 523, 587];
 /* ================= 브레인헬스 · 튼튼뇌훈련 (8종) ================= */
@@ -2083,15 +2001,18 @@ function bhVerses() {
   return a.length ? a : BH_VERSES;
 }
 const bhSunrise = bhStd({ id: 'bhSunrise', name: '뇌건강', ic: '✝️', grad: '#ffd27a,#c0392b', metric: 'relax', hudLbl: '이완',
-  desc: '십자가 앞에서 이완하세요. 시작할 때 첫 말씀이 나오고, 피드백 소리가 10번 울릴 때마다 예수 그리스도의 치료와 평안, 보혈, 성령에 관한 말씀이 음성(TTS)으로 들립니다. 문장은 10가지입니다.',
+  desc: '십자가 앞에서 이완하세요. 시작할 때 첫 말씀이 나오고, 피드백 소리가 설정한 횟수(기본 10번)마다 예수 그리스도의 치료와 평안, 보혈, 성령에 관한 말씀이 음성(TTS)으로 들립니다. 문장은 10가지입니다.',
   init() { this.t = 0; this.lv = .2; this.n = 0; this.verses = 0; this.line = ''; this.lineT = 0; this.pulse = 0;
     this.list = bhVerses(); this.line = ''; this.verses = 0; this.first = 2; prefetchTTS(this.list[0]); },   // 시작 2초 뒤 첫 말씀 (그 사이 음성을 미리 준비)
+  finale(f) { const L = this.list, t = L[L.length - 1]; this.fin = f; this.line = t; this.lineT = 999; this.verses++; speak(t, () => setTimeout(() => { f.done = true; }, 1500)); },   // 시간 종료 → 마지막 문장을 읽고 마무리
   onFeedback() {
     this.n++; this.pulse = 1;
-    if (this.n % 10 === 0) { const L = this.list, i = (this.n / 10) % L.length; this.line = L[i]; this.lineT = 16; this.verses++; speak(this.line); prefetchTTS(L[(i + 1) % L.length]); }
+    if (this.fin) return;
+    const ev = Math.max(1, Math.round(CFG.bhVerseEvery)); if (this.n % ev === 0) { const L = this.list, i = (this.n / ev) % L.length; this.line = L[i]; this.lineT = 16; this.verses++; speak(this.line); prefetchTTS(L[(i + 1) % L.length]); }
   },
   update(dt, s) {
     this.t += dt; this.pulse = Math.max(0, this.pulse - dt * .9); this.lineT = Math.max(0, this.lineT - dt);
+    if (!this.pf && s.dur - s.t < 15) { this.pf = 1; prefetchTTS(this.list[this.list.length - 1]); }
     if (this.first > 0) { this.first -= dt; if (this.first <= 0) { this.line = this.list[0]; this.lineT = 16; this.verses = 1; speak(this.line); prefetchTTS(this.list[1 % this.list.length]); } }
     const tg = s.rewarding ? 1 : (src === 'none' ? .3 : .2 + modeV() / 100 * .25); this.lv += (tg - this.lv) * Math.min(1, dt * (tg > this.lv ? .5 : .4));
   },
@@ -2427,7 +2348,7 @@ function tickSession(dt) {
     const score = g.val ? g.val() : M[g.metric];
     if (!(adaptive && +CFG.thrMode === 2)) {   // 고정·백분위: 보상 중 주기적으로 피드백 (최소 2초)
       const iv = Math.max(FB_MIN_MS, CFG.dingInterval * 1000), now = performance.now();
-      if (s.rewarding && (CFG.dingInterval > 0 ? now - lastFbT >= iv : !s.wasRew)) fireFb(score);
+      if (!s.fin && s.rewarding && (CFG.dingInterval > 0 ? now - lastFbT >= iv : !s.wasRew)) fireFb(score);
       if (CFG.exitTone && s.wasRew && !s.rewarding) fbDown();
     }
     s.wasRew = s.rewarding;
@@ -2443,7 +2364,10 @@ function tickSession(dt) {
   const rem = Math.max(0, s.dur - s.t); $('hudTime').textContent = Math.floor(rem / 60) + ':' + String(Math.floor(rem % 60)).padStart(2, '0');
   $('hudScore').textContent = g.score(s);
   $('hudArt').classList.toggle('show', src !== 'none' && M.art);
-  if (s.t >= s.dur) endSession(false);
+  if (s.t >= s.dur) {
+    if (g.finale) { if (!s.fin) { s.fin = { t: 0, done: false }; g.finale(s.fin); } s.fin.t += dt; if (s.fin.done || s.fin.t > 30) endSession(false); }
+    else endSession(false);
+  }
 }
 const stage = $('stage');
 stage.addEventListener('pointermove', e => { if (!sess || sess.done || !sess.g.onMove) return; const r = stage.getBoundingClientRect(); sess.g.onMove(e.clientX - r.left, e.clientY - r.top); });
