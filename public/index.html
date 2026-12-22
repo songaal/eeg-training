@@ -30,10 +30,21 @@
   button:disabled { opacity:.4; cursor:not-allowed; }
   #status { font-size:13px; color:var(--mute); }
   .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:#555; margin-right:6px; vertical-align:middle; }
+  #stRow { display:flex; align-items:center; gap:8px; white-space:nowrap; }
+  #chQ { display:inline-flex; gap:4px; }
+  #chQ i { font-style:normal; font-size:11px; font-weight:700; padding:3px 6px; border-radius:6px; background:#2a303a; color:var(--mute); }
+  #chQ i.g { background:var(--ok); color:#0e1116; } #chQ i.y { background:var(--warn); color:#0e1116; } #chQ i.r { background:var(--bad); color:#fff; }
   .dot.live { background:var(--ok); } .dot.demo { background:var(--warn); }
   nav { display:flex; gap:4px; padding:8px 18px 0; border-bottom:1px solid var(--line); }
   nav button { background:transparent; color:var(--mute); border-radius:8px 8px 0 0; padding:9px 18px; font-size:14px; }
   nav button.act { background:var(--card); color:var(--text); border:1px solid var(--line); border-bottom-color:var(--card); margin-bottom:-1px; }
+  #topBar { position:sticky; top:0; z-index:4; background:var(--bg); padding-top:env(safe-area-inset-top); }
+  #mini { display:none; align-items:center; gap:8px; padding:6px 18px 0; font-size:12px; color:var(--mute); white-space:nowrap; }
+  #mini.show { display:flex; }
+  #miniTxt { overflow:hidden; text-overflow:ellipsis; }
+  #miniCh { display:inline-flex; gap:4px; } #miniCh i { width:10px; height:10px; border-radius:3px; background:#2a303a; }
+  #miniCh i.g { background:var(--ok); } #miniCh i.y { background:var(--warn); } #miniCh i.r { background:var(--bad); }
+  #miniBatt { margin-left:auto; }
   section.view { display:none; padding:16px 18px 40px; }
   section.view.act { display:block; }
   .grid2 { display:grid; grid-template-columns:2fr 1fr; gap:14px; }
@@ -62,9 +73,11 @@
   .mode.focus { background:linear-gradient(160deg,#2b2412,#171b22); }
   .mode.bh { grid-column:1/-1; background:linear-gradient(135deg,#1a1245,#0f2a4a 55%,#2a1245); border-color:#4b3fa8; }
   .mode.bh .tr.bhc { position:relative; overflow:hidden; display:inline-flex; flex-direction:column; vertical-align:top; width:calc(25% - 8px); min-width:150px; margin:4px; padding:14px; border-radius:16px; background:linear-gradient(150deg,color-mix(in srgb,var(--g) 28%,#10142e),color-mix(in srgb,var(--g2) 22%,#10142e)); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(6px); box-shadow:0 6px 24px color-mix(in srgb,var(--g2) 25%,transparent); }
-  .mode.bh .tr.bhc i { font-style:normal; font-size:30px; filter:drop-shadow(0 0 10px var(--g)); }
+  .mode.bh { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+  .mode.bh h3 { grid-column:1/-1; }
+  .mode.bh .tr.bhc { display:flex; width:auto; min-width:0; margin:0; aspect-ratio:3/2; align-items:center; justify-content:center; text-align:center; padding:6px; }
+  .mode.bh .tr.bhc i { font-style:normal; font-size:24px; line-height:1.15; filter:drop-shadow(0 0 10px var(--g)); }
   .mode.bh .tr.bhc b { margin-top:4px; background:linear-gradient(90deg,#fff,var(--g)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  @media (max-width:640px) { .mode.bh .tr.bhc { width:calc(50% - 8px); min-width:0; } }
   .mode.attn { background:linear-gradient(160deg,#2a1a30,#171b22); }
   .tmBar { background:linear-gradient(135deg,#14263a,#1d1a35); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:12px; }
   .tmBar .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
@@ -72,6 +85,12 @@
   .tmBar button.tmB { flex:1; min-width:110px; padding:10px 8px; border-radius:12px; border:1px solid var(--line); background:#171b22; color:var(--text); font-size:15px; cursor:pointer; }
   .tmBar button.tmB.on { background:linear-gradient(135deg,#3a6df0,#8a5cf6); border-color:transparent; color:#fff; font-weight:700; box-shadow:0 4px 18px rgba(90,100,240,.4); }
   .tmBar .dsc { margin:8px 0 0; font-size:12px; color:var(--mute); line-height:1.5; }
+  .tmBar label { display:flex; gap:10px; align-items:center; font-size:13px; color:var(--mute); white-space:nowrap; }
+  .tmBar select { flex:1; min-width:0; background:#0e1218; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:15px; font-family:inherit; }
+  details.drop summary { cursor:pointer; display:flex; gap:10px; align-items:center; font-size:13px; }
+  details.drop summary::after { content:'▾'; margin-left:auto; color:var(--mute); } details.drop[open] summary::after { content:'▴'; }
+  details.drop summary::-webkit-details-marker { display:none; } details.drop summary span { color:var(--mute); }
+  details.drop[open] summary { margin-bottom:10px; }
   .mode h3 { margin:0 0 2px; font-size:17px; } .mode p { margin:0 0 10px; font-size:12px; color:var(--mute); }
   .tr { display:block; width:100%; text-align:left; background:#0e1218cc; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; color:var(--text); }
   .tr:hover { border-color:#4d5a70; }
@@ -80,6 +99,13 @@
   #stageWrap.show { display:block; }
   .hud { display:flex; gap:14px; align-items:center; padding:8px 4px 10px; flex-wrap:wrap; }
   .hud b { font-size:16px; }
+  #hudMode { font-size:13px; font-weight:700; border:1px solid var(--line); border-radius:999px; padding:2px 10px; }
+  #hudMode:empty { display:none; }
+  .gates.fold { display:none; }
+  .gates { display:grid; gap:6px; padding:0 4px 10px; font-size:12px; }
+  .gate { display:grid; grid-template-columns:68px calc((100% - 256px) / 3) 1fr; gap:10px; align-items:center; font-variant-numeric:tabular-nums; }
+  #hudLbl { display:none; }
+  .gate .hudbar { min-width:0; order:0; }
   #brCtl { display:none; } #brCtl.show { display:inline-flex !important; }
   .hudbar { flex:1; min-width:160px; height:12px; background:#222833; border-radius:6px; position:relative; overflow:hidden; }
   .hudbar i { position:absolute; left:0; top:0; bottom:0; width:0; background:var(--pri); }
@@ -100,7 +126,7 @@
   .srow small { color:var(--mute); display:block; font-size:11px; margin-top:2px; }
   table { width:100%; border-collapse:collapse; font-size:13px; }
   th, td { text-align:left; padding:7px 8px; border-bottom:1px solid #1f2530; } th { color:var(--mute); font-weight:500; }
-  #toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#262c36; padding:10px 18px; border-radius:10px; font-size:13px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:9; border:1px solid var(--line); }
+  #toast { z-index:2100; position:fixed; left:50%; bottom:28px; transform:translateX(-50%); background:#262c36; padding:10px 18px; border-radius:10px; font-size:13px; opacity:0; transition:opacity .25s; pointer-events:none; z-index:9; border:1px solid var(--line); }
   #toast.show { opacity:1; }
   #dbg { position:fixed; top:0; right:0; bottom:0; width:340px; background:#10141a; border-left:1px solid var(--line); overflow-y:auto; padding:10px 12px 24px; z-index:5; font-size:12px; display:none; }
   body.dbg #dbg { display:block; } body.dbg { padding-right:340px; }
@@ -125,8 +151,7 @@
     header { padding:calc(8px + env(safe-area-inset-top)) 12px 8px; gap:6px; }
     h1 { font-size:15px; flex:1 1 100%; min-width:0; }
     #status { font-size:12px; flex:1 1 100%; order:2; }
-    header button { flex:1 1 0; padding:10px 6px; font-size:13px; min-height:40px; white-space:nowrap; }
-    nav { padding:6px 8px 0; gap:2px; overflow-x:auto; position:sticky; top:0; z-index:4; background:var(--bg); }
+    nav { padding:6px 8px 0; gap:2px; overflow-x:auto; }
     nav button { flex:1 0 auto; padding:11px 10px; font-size:14px; white-space:nowrap; }
     section.view { padding:12px 10px calc(40px + env(safe-area-inset-bottom)); }
     .card { padding:10px 11px; margin-bottom:10px; border-radius:10px; }
@@ -155,7 +180,7 @@
     #dChart { height:170px; } #dRate { height:90px; }
   }
   @media (max-height:520px) and (orientation:landscape) {
-    #stage { height:calc(100dvh - 130px); min-height:220px; }
+    #stage { height:calc(100dvh - 231px); min-height:220px; }
   }
   button, nav button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
   footer { color:var(--mute); font-size:11px; padding:0 18px 24px; line-height:1.6; }
@@ -262,17 +287,72 @@
     .rpPage:last-child { page-break-after:auto; break-after:auto; }
     * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   }
+  /* 훈련 중: 페이지 스크롤 없이 화면에 맞춤 */
+  body.training { height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column; overscroll-behavior:none; }
+  body.training > header, body.training #topBar { flex:none; }
+  body.training footer, body.training #calCard { display:none; }
+  body.training #v-train { flex:1 1 0; min-height:0; display:flex; flex-direction:column; padding-top:6px; padding-bottom:calc(8px + env(safe-area-inset-bottom)); }
+  body.training #stageWrap { flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow-y:auto; }
+  body.training .hud, body.training .gates { flex:none; }
+  body.training .gates.fold { display:none; }
+  body.training #stage { flex:1 0 160px; height:auto; min-height:160px; }
+  body.training #overlay { inset:0; }
+  @media (max-width:640px) {
+    body.training > header { display:none; }   /* 상태는 고정 바(접촉·배터리)로 표시 */
+    body.training .hud { gap:4px 6px; padding:2px 0 6px; font-size:14px; }
+    body.training .hud button.sec { padding:6px 8px !important; font-size:13px; }
+    body.training #tmCtl { gap:3px !important; }
+    body.training #tmCtl > span { display:none; }
+    .gate { grid-template-columns:56px minmax(0,1fr) 122px; gap:6px; font-size:11.5px; }
+  }
+  .tmdd summary { cursor:pointer; list-style:none; display:flex; flex-direction:column; gap:3px; background:#0e1218; border:1px solid var(--line); border-radius:10px; padding:9px 34px 9px 12px; font-size:14px; position:relative; }
+  .tmdd summary::-webkit-details-marker { display:none; }
+  .tmdd summary::after { content:'▾'; position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--mute); }
+  .tmdd[open] summary::after { content:'▴'; }
+  .tmdd small { color:var(--mute); font-size:11.5px; line-height:1.55; }
+  .tmdd em { font-style:normal; color:#ff9ab3; }
+  .tmdd button { display:flex; flex-direction:column; gap:4px; width:100%; text-align:left; margin-top:6px; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#171b22; color:var(--text); font:inherit; font-size:14px; cursor:pointer; }
+  .tmdd button.on { border-color:#6c7cff; background:#1d2140; }
+  /* 유튜브 영상 레이어 */
+  #ytLayer { position:absolute; left:0; right:0; z-index:30; background:#000; display:none; overflow:hidden; border-radius:12px; touch-action:none; }
+  #ytLayer.show { display:block; }
+  #ytBox, #ytBox iframe { position:absolute; inset:0; width:100%; height:100%; border:0; pointer-events:none; }
+  #ytTap { position:absolute; inset:0; }
+  #ytBar { position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; gap:8px; padding:18px 10px 8px; background:linear-gradient(transparent,rgba(0,0,0,.85)); color:#fff; font-size:11.5px; }
+  #ytBar button, #ytClose { background:rgba(0,0,0,.5); color:#fff; border:0; border-radius:8px; min-width:36px; height:34px; font-size:16px; cursor:pointer; }
+  #ytSeek { flex:1; height:30px; position:relative; cursor:pointer; touch-action:none; }
+  #ytSeek::before, #ytSeek i { content:''; position:absolute; left:0; top:12px; height:6px; border-radius:3px; }
+  #ytSeek::before { right:0; background:rgba(255,255,255,.28); }
+  #ytSeek i { background:#ff4e45; width:0; }
+  #ytSeek u { position:absolute; top:8px; left:0; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:#ff4e45; }
+  #ytClose { position:absolute; top:8px; right:8px; }
+  #ytLayer.full { position:fixed; left:0; top:0 !important; width:100vw; height:100vh !important; height:100dvh !important; z-index:1000; border-radius:0; }
+  @media (orientation:portrait) { body.ytTouch #ytLayer.full { width:100vh; width:100dvh; height:100vw !important; transform-origin:0 0; transform:translateX(100vw) rotate(90deg); } }
+  header #btnConnect, header #btnDbg { flex:0 0 auto; width:44px; height:40px; min-height:0; padding:0; display:inline-flex; align-items:center; justify-content:center; font-size:17px; }
+  header #btnConnect { margin-left:auto; }
+  #btnConnect svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  header { position:relative; z-index:40; }
+  #btMenu { position:absolute; z-index:50; display:none; background:#1d222b; border:1px solid var(--line); border-radius:10px; padding:4px; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  #btMenu.show { display:block; }
+  #btMenu button { background:none; color:var(--text); white-space:nowrap; padding:10px 16px; font-size:14px; }
+  /* 로그인 화면 */
+  #gate { position:fixed; inset:0; z-index:2000; background:var(--bg, #0e1116); display:none; align-items:center; justify-content:center; padding:20px; overflow:auto; }
+  body.locked #gate { display:flex; }
+  body.locked { overflow:hidden; }
+  #gate .card { width:100%; max-width:360px; margin:auto; }
+  #gate h2 { text-align:center; }
 </style>
 </head>
-<body>
+<body class="locked">
 <header>
   <h1>🧠 Muse 뉴로피드백 트레이닝</h1>
-  <div id="stWrap"><div id="battBox" title="Muse 배터리"><span class="bIc"><i id="battFill"></i></span><span class="bCap"></span><b id="battPct">-</b></div><span id="status"><span class="dot" id="dot"></span><span id="statusTxt">신호 없음</span></span></div>
-  <button id="btnConnect">Muse 연결</button>
-  <button id="btnDemo" class="sec">데모 시작</button>
-  <button id="btnDisc" class="sec" disabled>연결 해제</button>
-  <button id="btnDbg" class="sec">🐞 디버그</button>
+  <div id="stWrap"><div id="stRow"><div id="chQ" aria-label="채널 접촉 상태"><i>TP9</i><i>AF7</i><i>AF8</i><i>TP10</i></div><div id="battBox" title="Muse 배터리"><span class="bIc"><i id="battFill"></i></span><span class="bCap"></span><b id="battPct">-</b></div></div><span id="status"><span class="dot" id="dot"></span><span id="statusTxt">신호 없음</span></span></div>
+  <button id="btnConnect" class="sec" title="Muse 연결" aria-label="Muse 연결"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></button>
+  <div id="btMenu"><button id="btDisc">연결 해제</button></div>
+  <button id="btnDbg" class="sec" title="디버그" aria-label="디버그">🐞</button>
 </header>
+<div id="topBar">
+<div id="mini"><span class="dot" id="miniDot"></span><span id="miniTxt"></span><span id="miniCh"></span><span id="miniBatt"></span></div>
 <nav>
   <button data-v="dash" class="act">실시간 뇌파</button>
   <button data-v="train">훈련</button>
@@ -280,6 +360,7 @@
   <button data-v="set">설정</button>
   <button data-v="hist">기록</button>
 </nav>
+</div>
 
 <!-- ============ 실시간 ============ -->
 <section class="view act" id="v-dash">
@@ -322,16 +403,16 @@
 
 <!-- ============ 훈련 ============ -->
 <section class="view" id="v-train">
-  <div class="card" id="calCard">
-    <h2>① 기준선 측정 (권장)</h2>
-    <div class="chips" style="margin:0">
-      <button id="btnCal">기준선 측정 시작</button>
-      <button class="sec" id="btnCalClear">기준선 지우기</button>
-      <span class="chip" id="calState">기준선 없음 — 적응형 기준선 사용 중</span>
+  <details class="card drop" id="calCard">
+    <summary><b>기준선</b><span id="calState">자동</span></summary>
+    <div class="chips">
+      <button id="btnCal">측정하기</button>
+      <button class="sec" id="btnCalClear">자동으로 되돌리기</button>
     </div>
-    <div class="note">눈을 뜨고 편안히 앉아 가만히 있으세요(설정의 시간만큼). 이 값이 본인의 "평소 상태"가 되어, 훈련 지표가 그 대비 얼마나 좋아졌는지로 계산됩니다.</div>
+    <div class="note">매번 잴 필요는 없습니다. 한 번 재면 저장되어 계속 쓰고(설정 탭에서 로그인하면 DB에 저장), 착용 상태나 컨디션이 많이 다르면 다시 재세요. 재지 않으면 최근 뇌파를 자동으로 기준 삼습니다. 측정할 때는 눈을 뜨고 가만히 앉으세요.</div>
+    <div id="calVals"></div>
     <div class="bar" style="margin-top:8px;display:none" id="calBarWrap"><i id="calBar" style="background:var(--pri)"></i></div>
-  </div>
+  </details>
 
   <div id="menu">
     <div class="tmBar" id="tmBar"></div>
@@ -340,16 +421,26 @@
 
   <div id="stageWrap">
     <div class="hud">
-      <b id="hudName"></b><span id="hudTime">0:00</span><span>점수 <b id="hudScore">0</b></span>
+      <b id="hudName"></b><span id="hudMode"></span><span id="hudTime">0:00</span><span>점수 <b id="hudScore">0</b></span>
       <span id="hudLbl" style="font-size:12px;color:var(--mute)"></span>
-      <div class="hudbar"><i id="hudBar"></i><u id="hudThr"></u></div>
       <span class="badge" id="hudArt">움직임 감지</span>
       <span id="tmCtl" style="display:inline-flex;align-items:center;gap:6px;font-size:13px"><span style="color:var(--mute)">시간</span><button class="sec" id="tmDn" style="padding:4px 12px">−</button><b id="tmMin">10</b>분<button class="sec" id="tmUp" style="padding:4px 12px">+</button></span>
       <span id="brCtl" style="display:none;align-items:center;gap:6px;font-size:13px"><span style="color:var(--mute)">호흡</span><button class="sec" id="brDn" style="padding:4px 12px">−</button><b id="brSec">3</b>초<button class="sec" id="brUp" style="padding:4px 12px">+</button></span>
+      <button class="sec" id="btnYt" style="display:none">📺 영상</button>
+      <button class="sec" id="btnGates"></button>
       <button class="sec" id="btnSnd" title="소리 켜기/끄기">🔊</button>
       <button class="sec" id="btnQuit">종료</button>
     </div>
+    <div class="gates" id="gates">
+      <div class="gate" id="gateSmr"><span>SMR(우)</span><div class="hudbar"><i id="smrBar"></i><u id="smrThr"></u></div><span id="smrVal">-</span></div>
+      <div class="gate" id="gateLb"><span>저베타(좌)</span><div class="hudbar"><i id="lbBar"></i><u id="lbThr"></u></div><span id="lbVal">-</span></div>
+      <div class="gate"><span>판정</span><div class="hudbar"><i id="hudBar"></i><u id="hudThr"></u></div><span id="hudVal">-</span></div>
+      <div class="gate" id="gateTh"><span>세타</span><div class="hudbar"><i id="thBar"></i><u id="thLim"></u></div><span id="thVal">-</span></div>
+      <div class="gate" id="gateHb"><span>고베타</span><div class="hudbar"><i id="hbBar"></i><u id="hbLim"></u></div><span id="hbVal">-</span></div>
+    </div>
     <canvas id="stage"></canvas>
+    <div id="ytLayer"><div id="ytBox"></div><div id="ytTap"></div><button id="ytClose" title="영상 닫기">✕</button>
+      <div id="ytBar"><button id="ytPlay" title="시작/정지">▶</button><div id="ytSeek"><i></i><u></u></div><span id="ytTime">0:00</span><button id="ytFull" title="전체화면">⛶</button></div></div>
     <div id="overlay"><div class="box" id="ovBox"></div></div>
   </div>
 </section>
@@ -358,11 +449,7 @@
 <section class="view" id="v-exam">
   <div id="exHome">
     <div class="card">
-      <h2>① 피검자 정보 (리포트 상단에 표시)</h2>
-      <div class="exForm" id="exForm"></div>
-    </div>
-    <div class="card">
-      <h2>② 뇌기능 검사</h2>
+      <h2>뇌기능 검사</h2>
       <div class="note" style="margin:0 0 10px">폐안(눈 감기) → 개안(눈 뜨기) 순서로 각 <b id="exSecLbl">60</b>초씩 측정합니다. 센서를 닦고 머리카락을 치운 뒤, 의자에 편하게 앉아 얼굴·턱 힘을 빼고 진행하세요. 측정 시간은 설정 탭의 "뇌기능 검사"에서 바꿀 수 있습니다.</div>
       <div class="chips" style="margin:0 0 6px"><button id="exStart">검사 시작</button><button class="sec" id="exSample">샘플 리포트 보기</button></div>
       <div id="exRun">
@@ -388,7 +475,8 @@
 
 <!-- ============ 설정 ============ -->
 <section class="view" id="v-set">
-  <div id="settings"></div>
+  <div class="card" id="acct"><h2>계정 · 클라우드 저장</h2><div id="acctBody" class="note">확인 중…</div></div>
+    <div id="settings"></div>
   <button class="sec" id="btnReset">모든 설정 초기화</button>
 </section>
 
@@ -413,6 +501,7 @@
   <h4>전체 지표 (0–100)</h4><div class="kv" id="dAll"></div>
 </aside>
 <div id="toast"></div>
+<div id="gate"><div class="card"><h2>🧠 Muse 뉴로피드백 트레이닝</h2><div id="gateBody" class="note">로그인 상태를 확인하는 중…</div></div></div>
 
 <script>
 (() => {
@@ -430,9 +519,17 @@ const rand = (a, b) => a + Math.random() * (b - a);
 
 /* ================= 저장소 / 설정 ================= */
 const mem = {};
+/* ---------- 계정 · 클라우드 저장 (설정값) ---------- */
+const CLOUD_KEYS = ['mt_cfg', 'tmode', 'mt_fold'];
+var cloudTimer = 0, cloudApplying = false;
+function cloudChanged(k) {
+  if (cloudApplying || !CLOUD_KEYS.includes(k)) return;
+  try { if (localStorage.getItem('mt_sync') !== '1') return; localStorage.setItem('mt_sync_dirty', '1'); } catch (e) { return; }
+  clearTimeout(cloudTimer); cloudTimer = setTimeout(() => cloudPush(), 1500);
+}
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] ?? null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } },
+  set(k, v) { const was = this.get(k); try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } if (was !== v) cloudChanged(k); },
   del(k) { try { localStorage.removeItem(k); } catch (e) { delete mem[k]; } },
 };
 const SCHEMA = [
@@ -452,12 +549,14 @@ const SCHEMA = [
   { g:'주파수 대역 (Hz)', k:'gLo', l:'감마 시작 (베타 상한)', u:'Hz', min:20, max:35, step:1, d:30 },
   { g:'주파수 대역 (Hz)', k:'gHi', l:'감마 상한', u:'Hz', min:36, max:60, step:1, d:45 },
   // 공통
+  { g:'브레인헬스 훈련', k:'ytUrl', l:'기본 훈련 영상 (유튜브 링크)', t:'url', d:'', h:'기본 훈련 화면의 "영상" 버튼으로 재생합니다' },
   { g:'브레인헬스 훈련', k:'bhMin', l:'훈련 시간 (기본·유리잔·대포·사고력·뇌건강·경주)', u:'분', min:1, max:60, step:1, d:10 },
   { g:'브레인헬스 훈련', k:'bhBreathMin', l:'호흡 훈련 시간', u:'분', min:1, max:60, step:1, d:5 },
   { g:'브레인헬스 훈련', k:'bhBreathSec', l:'호흡 시간 (들숨·날숨 각, 훈련 화면에서도 변경 가능)', u:'초', min:2, max:10, step:1, d:3 },
   { g:'브레인헬스 훈련', k:'bhCannonWin', l:'집중력(대포): 띵 이후 표적을 클릭할 수 있는 시간', u:'초', min:1.5, max:6, step:0.5, d:3 },
   { g:'공통 훈련', k:'sessionMin', l:'세션 시간', u:'분', min:1, max:30, step:1, d:5 },
   { g:'공통 훈련', k:'rewardPct', l:'보상 임계 점수 (적응형이면 시작값)', u:'점', min:30, max:85, step:1, d:55, h:'지표가 이 점수 이상이면 보상 (높을수록 어려움)' },
+  { g:'공통 훈련', k:'autoThr', l:'자동 임계 조절 (브레인헬스)', t:'chk', d:true, h:'보상 임계와 세타·고베타 한도를 최근 60초에 맞춰 조절하고, 6초 넘게 피드백이 없으면 문턱을 서서히 낮춥니다. 켜면 아래 "보상 임계 방식" 대신 백분위 방식을 씁니다' },
   { g:'공통 훈련', k:'thrMode', l:'보상 임계 방식', t:'sel', o:[[0,'고정 — 아래 "보상 임계 점수" 그대로'],[1,'백분위 — 최근 분포로 목표 보상 비율 유지'],[2,'래칫 — 넘으면 띵 + 임계를 한 칸 올림, 못 따라오면 내림']], d:2, h:'호흡·뇌이완·명상·집중·SMR/저베타에 적용' },
   { g:'공통 훈련', k:'adaptWin', l:'관찰 구간 (백분위 방식)', u:'초', min:20, max:180, step:10, d:60, h:'길수록 임계가 천천히·안정적으로 움직입니다' },
   { g:'공통 훈련', k:'targetRate', l:'목표 보상 비율 (백분위 방식)', u:'%', min:40, max:90, step:5, d:65, h:'적응형 임계가 맞추려는 "보상받는 시간 비율" (일반적으로 60–70%)' },
@@ -472,10 +571,11 @@ const SCHEMA = [
   { g:'소리 피드백', k:'dingInterval', l:'띵 반복 간격 (보상 중)', u:'초', min:0, max:8, step:0.5, d:2, h:'0 = 보상 구간에 들어갈 때 한 번만 울림 · 어떤 경우에도 피드백 소리는 최소 2초 간격' },
   { g:'소리 피드백', k:'dingFollow', l:'지표 점수에 따라 음높이 변화', t:'chk', d:false, h:'점수가 높을수록 음이 올라갑니다' },
   { g:'소리 피드백', k:'exitTone', l:'보상 구간 이탈 시 낮은 알림음', t:'chk', d:false },
-  { g:'음성 (TTS · 뇌건강 2단계)', k:'ttsKey', l:'Google Cloud TTS API 키', t:'txt', d:'', h:'비워 두면 브라우저 기본 음성(부자연스러울 수 있음). Google Cloud에서 Text-to-Speech API를 켜고 만든 API 키를 붙여 넣으세요. 키는 이 기기 브라우저에만 저장됩니다.' },
-  { g:'음성 (TTS · 뇌건강 2단계)', k:'ttsVoice', l:'음성 종류', t:'sel', o:[['ko-KR-Neural2-A','Neural2-A (여성 · 자연스러움)'],['ko-KR-Neural2-B','Neural2-B (여성)'],['ko-KR-Neural2-C','Neural2-C (남성)'],['ko-KR-Wavenet-D','Wavenet-D (남성)'],['ko-KR-Wavenet-A','Wavenet-A (여성)']], d:'ko-KR-Neural2-A' },
-  { g:'음성 (TTS · 뇌건강 2단계)', k:'ttsRate', l:'말하기 속도', u:'×', min:.6, max:1.3, step:.05, d:.9 },
-  { g:'음성 (TTS · 뇌건강 2단계)', k:'ttsTest', l:'음성 미리듣기', t:'btn', bl:'▶ 들어보기' },
+  { g:'음성 (TTS · 뇌건강)', k:'verses', l:'뇌건강 훈련 문장', t:'area', d:'', h:'한 줄에 한 문장씩. 위에서부터 차례대로 읽고, 끝까지 가면 처음으로 돌아갑니다. 모두 지우면 기본 문장으로 돌아갑니다.' },
+  { g:'음성 (TTS · 뇌건강)', k:'ttsKey', l:'Google Cloud TTS API 키', t:'txt', d:'', h:'비워 두면 브라우저 기본 음성(부자연스러울 수 있음). Google Cloud에서 Text-to-Speech API를 켜고 만든 API 키를 붙여 넣으세요. 키는 이 기기 브라우저에만 저장됩니다.' },
+  { g:'음성 (TTS · 뇌건강)', k:'ttsVoice', l:'음성 선택', t:'voices', o:[['ko-KR-Neural2-A','Neural2-A (여성 · 자연스러움)'],['ko-KR-Neural2-B','Neural2-B (여성)'],['ko-KR-Neural2-C','Neural2-C (남성)'],['ko-KR-Wavenet-D','Wavenet-D (남성)'],['ko-KR-Wavenet-A','Wavenet-A (여성)']], d:'ko-KR-Neural2-A' },
+  { g:'음성 (TTS · 뇌건강)', k:'ttsRate', l:'말하기 속도', u:'×', min:.6, max:1.3, step:.05, d:.9 },
+  { g:'음성 (TTS · 뇌건강)', k:'ttsTest', l:'음성 미리듣기', t:'btn', bl:'▶ 들어보기' },
   { g:'소리 피드백', k:'preview', l:'선택한 띵 소리 미리듣기', t:'btn' },
   // 래칫
   { g:'래칫 임계 (방식 3)', k:'ratchetStep', l:'레벨업 폭', u:'점', min:0.5, max:10, step:0.5, d:2, h:'임계를 넘으면 "현재 지표 + 이 값"으로 임계를 올립니다 (클수록 어려움)' },
@@ -519,7 +619,8 @@ const SCHEMA = [
 const DEF = Object.fromEntries(SCHEMA.filter(s => s.t !== 'btn').map(s => [s.k, s.d]));
 let CFG = { ...DEF };
 try { Object.assign(CFG, JSON.parse(store.get('mt_cfg') || '{}')); } catch (e) {}
-const saveCfg = () => store.set('mt_cfg', JSON.stringify(CFG));
+let cfgHeld = null;   // 훈련 중 모드 값으로 덮어쓰기 전의 원래 설정
+const saveCfg = () => store.set('mt_cfg', JSON.stringify({ ...CFG, ...cfgHeld }));
 
 /* ================= 오디오 ================= */
 let AC = null;
@@ -595,11 +696,11 @@ function fbUpdate(rewarding, score) {
 }
 // 음성(TTS): 설정에 Google Cloud Text-to-Speech API 키를 넣으면 자연스러운 음성, 없거나 실패하면 브라우저 기본 음성
 const ttsCache = {}; let ttsAudio = null, ttsTok = 0;
-async function gTTS(text) {
+async function gTTS(text, voice = CFG.ttsVoice) {
   const key = String(CFG.ttsKey || '').trim(); if (!key) return null;
-  const ck = CFG.ttsVoice + '|' + CFG.ttsRate + '|' + text; if (ttsCache[ck]) return ttsCache[ck];
+  const ck = voice + '|' + CFG.ttsRate + '|' + text; if (ttsCache[ck]) return ttsCache[ck];
   const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ input: { text }, voice: { languageCode: 'ko-KR', name: CFG.ttsVoice }, audioConfig: { audioEncoding: 'MP3', speakingRate: +CFG.ttsRate, pitch: -1 } }) });
+    body: JSON.stringify({ input: { text }, voice: { languageCode: 'ko-KR', name: voice }, audioConfig: { audioEncoding: 'MP3', speakingRate: +CFG.ttsRate, ...(/Chirp/i.test(voice) ? {} : { pitch: -1 }) } }) });
   const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || r.status);
   return (ttsCache[ck] = 'data:audio/mp3;base64,' + j.audioContent);
 }
@@ -670,10 +771,7 @@ function setSource(s, label) {
   src = s;
   $('dot').className = 'dot' + (s === 'muse' ? ' live' : s === 'demo' ? ' demo' : '');
   $('statusTxt').textContent = label || (s === 'none' ? '신호 없음' : s === 'muse' ? 'Muse 연결됨' : '데모 모드');
-  $('btnDemo').textContent = s === 'demo' ? '데모 중지' : '데모 시작';
-  $('btnDemo').classList.toggle('on', s === 'demo');
-  $('btnDisc').disabled = s !== 'muse';
-  $('btnConnect').textContent = s === 'muse' ? 'Muse 다시 연결' : 'Muse 연결';
+  { const on = s === 'muse', b = $('btnConnect'), l = on ? '연결 해제' : 'Muse 연결'; b.classList.toggle('sec', !on); if (!on) $('btMenu').classList.remove('show'); b.title = l; b.setAttribute('aria-label', l); }
 }
 
 /* ---- 데모 ---- */
@@ -736,18 +834,44 @@ async function disconnectMuse(silent) {
   if (!silent && src === 'muse') { setSource('none'); clearBuffers(); }
 }
 
-async function connectMuse() {
+// 이전에 고른 Muse를 선택창 없이 찾기 (크롬 플래그 "new permissions backend for Web Bluetooth"가 켜진 경우만 가능)
+async function rememberedMuse(ms, anyway) {
+  if (!navigator.bluetooth || !navigator.bluetooth.getDevices) return null;
+  try {
+    const d = (await navigator.bluetooth.getDevices()).find(x => /^muse/i.test(x.name || ''));
+    if (!d || !d.watchAdvertisements) return d || null;
+    const ac = new AbortController();
+    const seen = await new Promise(res => {
+      const done = v => { clearTimeout(t); ac.abort(); res(v); };
+      const t = setTimeout(() => done(false), ms);
+      d.addEventListener('advertisementreceived', () => done(true), { once: true });
+      d.watchAdvertisements({ signal: ac.signal }).catch(() => done(false));
+    });
+    return seen || anyway ? d : null;   // anyway: 광고 신호를 못 받아도 직접 연결 시도
+  } catch (e) { return null; }
+}
+let connecting = false;
+async function connectMuse(auto) {
+  auto = auto === true;   // 버튼 클릭 이벤트와 구분
+  if (connecting || (auto && store.get('mt_auto') === '0')) return;   // 직접 연결 해제했으면 자동 연결 안 함
+  if (auto && store.get('mt_auto') === '1' && !(navigator.bluetooth && navigator.bluetooth.getDevices)) {
+    setSource('none', "연결 버튼을 눌러 다시 연결"); return;   // 크롬 설정이 꺼져 있으면 자동 재연결 불가
+  }
   if (!navigator.bluetooth) {
+    if (auto) return;
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-    alert(ios ? 'iPhone/iPad의 Safari·Chrome은 Web Bluetooth를 지원하지 않아 Muse에 직접 연결할 수 없습니다.\n\n· 앱스토어의 "Bluefy" 브라우저로 이 주소를 열면 연결됩니다.\n· 또는 Android Chrome / 데스크톱 Chrome을 사용하세요.\n(데모 모드는 어디서나 동작합니다.)'
+    alert(ios ? 'iPhone/iPad의 Safari·Chrome은 Web Bluetooth를 지원하지 않아 Muse에 직접 연결할 수 없습니다.\n\n· 앱스토어의 "Bluefy" 브라우저로 이 주소를 열면 연결됩니다.\n· 또는 Android Chrome / 데스크톱 Chrome을 사용하세요.'
       : '이 브라우저는 Web Bluetooth를 지원하지 않습니다. Android/데스크톱 Chrome에서 https 주소로 열어주세요.');
     return; }
-  $('btnConnect').disabled = true;
+  connecting = true; $('btnConnect').disabled = true;
   try {
     $('statusTxt').textContent = '기기 검색 중…';
     // 이전 Muse 연결이 남아 있으면 먼저 정리 (데모는 새 연결이 성공할 때까지 유지)
     if (gatt) { await disconnectMuse(true); await sleep(400); }
-    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [MSVC] }] });
+    if (auto && store.get('mt_auto') === '1') { $('statusTxt').textContent = '연결 중…'; $('dot').className = 'dot demo'; }
+    let dev = await rememberedMuse(auto ? 8000 : 2500, auto);   // 클릭 시엔 선택창을 띄울 수 있도록 짧게
+    if (!dev && auto) { setSource(src); return; }
+    if (!dev) dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [MSVC] }] });
     museDev = dev;
     dev.addEventListener('gattserverdisconnected', () => {
       if (src === 'muse' && museDev === dev) { setSource('none', '연결이 끊어졌습니다'); toast('Muse 연결이 끊어졌습니다'); }
@@ -773,6 +897,7 @@ async function connectMuse() {
       await t.startNotifications();
     } catch (e) {}
     await send('h'); await send('p21'); await send('s'); await send('d');
+    store.set('mt_auto', '1');
     toast('Muse 연결 완료');
   } catch (err) {
     console.error(err);
@@ -780,7 +905,7 @@ async function connectMuse() {
     toast(cancelled ? '기기 선택이 취소되었습니다' : '연결 실패: ' + err.message);
     if (src === 'muse') { await disconnectMuse(false); }
     else setSource(src);
-  } finally { $('btnConnect').disabled = false; }
+  } finally { connecting = false; $('btnConnect').disabled = false; }
 }
 
 /* ================= 신호 분석 ================= */
@@ -825,18 +950,18 @@ const NK = ['focus', 'relax', 'med', 'lat', 'smr', 'lb', 'th', 'hb'];
 const nz = { focus: new Norm(), relax: new Norm(), med: new Norm(), lat: new Norm(2), smr: new Norm(), lb: new Norm(), th: new Norm(), hb: new Norm() };
 const M = { focus: 50, relax: 50, med: 50, lat: 0, smr: 50, lb: 50, th: 50, hb: 50, art: false, live: false, rel: [0, 0, 0, 0, 0], ready: false, validN: 0 };
 let spectrum = new Float32Array(256), specN = 512;
-const quality = [0, 0, 0, 0], qsd = [0, 0, 0, 0];
+const quality = [0, 0, 0, 0], qsd = [0, 0, 0, 0], qhum = [false, false, false, false];
 
 function resetMetrics() {
   Object.assign(M, { focus: 50, relax: 50, med: 50, lat: 0, smr: 50, lb: 50, th: 50, hb: 50, art: false, live: false, rel: [0, 0, 0, 0, 0], ready: false, validN: 0 });
   for (const k of NK) { const f = nz[k].frozen; nz[k] = new Norm(k === 'lat' ? 2 : 1); nz[k].frozen = f; }
   spectrum = new Float32Array(256);
 }
-// 저장된 기준선 복원
-try {
-  const b = JSON.parse(store.get('mt_base') || 'null');
-  if (b) { for (const k of NK) if (b[k]) nz[k].frozen = b[k]; }
-} catch (e) {}
+// 기준선: 로그인하면 DB에만 저장. 로그인 전(또는 DB 저장 실패)에는 이 브라우저에 임시 보관
+let dbBase;   // undefined = 로그인 전
+function baseRead() { try { return JSON.parse(store.get('mt_base') || 'null') || dbBase || null; } catch (e) { return dbBase || null; } }
+function baseApply() { const b = baseRead(); for (const k of NK) nz[k].frozen = (b && b[k]) || null; }
+baseApply();
 
 let calState = null;   // {t0, n}
 const DT = 0.25;
@@ -854,7 +979,12 @@ function analyze() {
     for (let i = WIN - FS; i < WIN; i++) v += (buf[c][i] - m) ** 2;
     qsd[c] = Math.sqrt(v / FS);
     humRms[c] = Math.sqrt(hum2[c]);
-    quality[c] = now - lastTs[c] > 1500 ? 0 : Math.min(clamp(1 - (qsd[c] - 15) / 60, 0, 1), clamp(1 - (humRms[c] - 5) / 20, 0, 1));
+    const qs = clamp(1 - (qsd[c] - 15) / 60, 0, 1);
+    let qh = clamp(1 - (humRms[c] - 5) / 20, 0, 1);
+    // 노치 필터가 켜져 있으면 전원 잡음은 신호에서 제거되므로, 아주 크지(50µV) 않은 한 '보통'까지만 낮춘다
+    if (+CFG.mains && humRms[c] < 50) qh = Math.max(qh, 0.4);
+    qhum[c] = qh < qs;
+    quality[c] = now - lastTs[c] > 1500 ? 0 : Math.min(qs, qh);
   }
   // 아티팩트: 최근 0.5초
   const on = [!!CFG.useTP, true, true, !!CFG.useTP];
@@ -909,7 +1039,7 @@ function analyze() {
 setInterval(analyze, DT * 1000);
 
 function startCal() {
-  if (src === 'none') { toast('Muse 또는 데모 모드를 먼저 켜세요'); return; }
+  if (src === 'none') { toast('Muse를 먼저 연결하세요'); return; }
   for (const k of NK) nz[k].cal = [];
   calState = { t0: performance.now(), n: 0 };
   $('calBarWrap').style.display = 'block'; $('btnCal').disabled = true; $('calState').textContent = '측정 중… 눈을 뜨고 가만히';
@@ -924,18 +1054,38 @@ function finishCal() {
       const v = a.reduce((s, x) => s + (x - mu) ** 2, 0) / a.length;
       nz[k].frozen = { mu, v }; out[k] = nz[k].frozen;
     }
-    out.ts = Date.now(); store.set('mt_base', JSON.stringify(out));
-    toast('기준선이 저장되었습니다');
+    out.ts = Date.now(); baseSave(out);
   } else toast('움직임이 많아 측정에 실패했습니다. 다시 시도하세요');
   for (const k of NK) nz[k].cal = null;
   calState = null; $('calBarWrap').style.display = 'none'; $('btnCal').disabled = false; calLabel();
 }
+const BASE_NM = { smr: '우뇌 SMR', lb: '좌뇌 저베타', th: '세타', hb: '고베타', focus: '집중 β/(α+θ)', relax: '이완 α/β', med: '명상', lat: '좌우 알파 균형' };
+async function baseSave(out) {
+  store.set('mt_base', JSON.stringify(out));
+  if (dbBase === undefined) { toast('기준선을 이 브라우저에 임시 저장했습니다. 로그인하면 DB에 저장됩니다'); return; }
+  try { await apiCall('baseline', 'PUT', { value: out }); dbBase = out; store.del('mt_base'); toast('기준선을 DB에 저장했습니다'); }
+  catch (e) { toast('DB 저장 실패 — 브라우저에 임시 보관했고 다음 접속 때 다시 저장합니다'); }
+  calLabel();
+}
+// 로그인 상태에서 DB 기준선을 가져옵니다. 브라우저에 남은 더 새 측정값이 있으면 DB로 옮깁니다
+async function baseSync() {
+  try {
+    const db = (await apiCall('baseline')).value, local = JSON.parse(lsGet('mt_base') || 'null');
+    dbBase = db || null;
+    if (local && (!db || local.ts > db.ts)) { await apiCall('baseline', 'PUT', { value: local }); dbBase = local; }
+    store.del('mt_base'); baseApply(); calLabel();
+  } catch (e) { toast('DB 기준선을 처리하지 못했습니다: ' + e.message); }
+}
 function calLabel() {
-  let ts = null; try { ts = (JSON.parse(store.get('mt_base') || 'null') || {}).ts; } catch (e) {}
-  $('calState').textContent = nz.focus.frozen ? '기준선 저장됨' + (ts ? ' · ' + new Date(ts).toLocaleString('ko-KR') : '') : '기준선 없음 — 적응형 기준선 사용 중';
+  const b = baseRead(), mine = !!nz.focus.frozen, where = dbBase !== undefined && !store.get('mt_base') ? 'DB 저장' : '브라우저 임시 저장';
+  $('calState').textContent = mine ? '내 기준선 사용 중' + (b && b.ts ? ' · ' + new Date(b.ts).toLocaleDateString('ko-KR') + ' 측정' : '') + ' · ' + where : '자동 (저장한 기준선 없음)';
+  $('calVals').innerHTML = !mine ? '' : `<table style="width:100%;margin-top:10px;font-size:13px"><tr><th>지표</th><th>평균(50점)</th><th>75점</th><th>편차</th></tr>${Object.entries(BASE_NM).filter(([k]) => nz[k].frozen).map(([k, n]) => { const { mu, v } = nz[k].frozen, sd = Math.sqrt(v); return `<tr><td>${n}</td><td><b>${mu.toFixed(2)}</b></td><td>${(mu + sd).toFixed(2)}</td><td>±${sd.toFixed(2)}</td></tr>`; }).join('')}</table><div class="note">뇌파 세기를 로그 값으로 바꾼 수치라 음수도 정상입니다. 평균이면 50점, 평균보다 편차 1배 높으면 약 75점입니다(감도 1 기준).</div>`;
 }
 $('btnCal').onclick = startCal;
-$('btnCalClear').onclick = () => { store.del('mt_base'); for (const k of NK) nz[k].frozen = null; calLabel(); toast('기준선을 지웠습니다'); };
+$('btnCalClear').onclick = async () => {
+  if (dbBase !== undefined) { try { await apiCall('baseline', 'PUT', { value: null }); dbBase = null; } catch (e) { toast('DB에서 지우지 못했습니다: ' + e.message); return; } }
+  store.del('mt_base'); baseApply(); calLabel(); toast('자동 기준으로 되돌렸습니다');
+};
 
 /* ================= 캔버스 공통 ================= */
 function fit(cv) {
@@ -991,6 +1141,27 @@ function drawSpec() {
   ctx.stroke();
   [1, 10, 20, 30, 45].forEach(f => text(ctx, f + 'Hz', (f - 1) / 44 * w + (f === 45 ? -14 : 0), h - 4, 11, '#8a93a1'));
 }
+// 상단 접촉 표시: 녹색=좋음, 노랑=보통, 빨강=나쁨, 회색=신호 없음·제외 (모든 탭에서 갱신)
+function updateChQ() {
+  [...$('chQ').children].forEach((el, c) => {
+    const off = (c === 0 || c === 3) && !CFG.useTP, on = src !== 'none' && M.live && !off, q = quality[c];
+    el.className = !on ? '' : q > .66 ? 'g' : q > .33 ? 'y' : 'r';
+    el.title = CH[c] + ' 접촉: ' + (off ? '제외됨' : !on ? '신호 없음' : q > .66 ? '좋음' : q > .33 ? '보통' : '나쁨');
+  });
+}
+setInterval(updateChQ, 500);
+// 헤더가 스크롤로 사라지면 고정 바에 연결 상태·접촉·배터리를 간단히 표시
+function updateMini() {
+  const show = document.querySelector('header').getBoundingClientRect().bottom <= 4;
+  $('mini').classList.toggle('show', show);
+  if (!show) return;
+  $('miniDot').className = $('dot').className;
+  $('miniTxt').textContent = $('statusTxt').textContent;
+  $('miniCh').innerHTML = [...$('chQ').children].map((e, c) => `<i class="${e.className}" title="${CH[c]}"></i>`).join('');
+  $('miniBatt').textContent = $('battBox').classList.contains('show') ? '🔋 ' + $('battPct').textContent : '';
+}
+addEventListener('scroll', updateMini, { passive: true });
+setInterval(updateMini, 500);
 function updateDashNums() {
   const on = src !== 'none' && M.live;
   $('mFocus').textContent = on ? Math.round(M.focus) : '-';
@@ -1000,7 +1171,7 @@ function updateDashNums() {
   lb.style.left = Math.min(50, p) + '%'; lb.style.width = Math.abs(p - 50) + '%';
   $('latVal').textContent = (M.lat >= 0 ? '우 ' : '좌 ') + Math.abs(M.lat * 100).toFixed(0);
   const mf = +CFG.mains || 60, hmx = Math.max(...humRms.map((v, c) => (c === 0 || c === 3) && !CFG.useTP ? 0 : v));
-  $('qnote').innerHTML = '막대 = 접촉 품질(길수록 좋음). µV = 최근 1초 신호의 흔들림으로 <b>작을수록 좋습니다</b>(약 35µV 이하 좋음 · 55µV 이상 나쁨).'
+  $('qnote').innerHTML = '막대 = 접촉 품질(길수록 좋음). µV = 최근 1초 신호의 흔들림으로 <b>작을수록 좋습니다</b>(약 35µV 이하 좋음 · 55µV 이상 나쁨). 전원 잡음 때문에 등급이 낮아지면 <b>잡음</b> 수치를 대신 표시합니다.'
     + (on ? `<br>전원 잡음(${mf}Hz): ` + CH.map((n, c) => `${n} <b style="color:${humRms[c] > 15 ? '#ef476f' : humRms[c] > 5 ? '#ffd166' : '#80ed99'}">${humRms[c].toFixed(1)}</b>`).join(' · ') + 'µV (5 이하가 정상)' : '')
     + (on && hmx > 15 ? '<br><span style="color:#ffd166">전원 잡음이 큽니다 = 센서가 피부에 헐겁게 닿아 있다는 신호입니다(가만히 있을 때 나빠지고 힘을 주면 좋아지는 현상의 전형적 원인). 센서 닦기·머리카락 치우기·밴드 조이기, 노트북은 충전기를 뽑고 배터리로 써 보세요.</span>' : '')
     + (on && CFG.useTP && (quality[0] < .2 || quality[3] < .2) ? '<br><span style="color:#ffd166">TP9/TP10 접촉이 나쁩니다 — 귀 뒤 센서를 닦고 머리카락을 치운 뒤 다시 착용하거나, 설정에서 "측두 전극 사용"을 끄세요.</span>' : '');
@@ -1010,7 +1181,7 @@ function updateDashNums() {
     const q = quality[c], el = $('q' + c);
     el.style.width = (q * 100).toFixed(0) + '%'; el.style.background = q > .66 ? '#80ed99' : q > .33 ? '#ffd166' : '#ef476f';
     const off = (c === 0 || c === 3) && !CFG.useTP;
-    $('qv' + c).textContent = src === 'none' || !M.live ? '-' : off ? '제외됨' : (q > .66 ? '좋음 ' : q > .33 ? '보통 ' : '나쁨 ') + qsd[c].toFixed(0) + 'µV';
+    $('qv' + c).textContent = src === 'none' || !M.live ? '-' : off ? '제외됨' : (q > .66 ? '좋음 ' : q > .33 ? '보통 ' : '나쁨 ') + (q <= .66 && qhum[c] ? '잡음' + humRms[c].toFixed(0) : qsd[c].toFixed(0)) + 'µV';
     if (off) el.style.width = '0%';
   }
 }
@@ -1059,7 +1230,8 @@ class ThrCtl {
     return ev;
   }
 }
-const TH = () => (sess && sess.ctl && ADAPT_IDS.includes(sess.g.id)) ? sess.ctl.zoneLo() : CFG.rewardPct;
+const TH = () => (sess && sess.ctl && ADAPT_IDS.includes(sess.g.id)) ? sess.ctl.zoneLo() - (sess.relief || 0) : CFG.rewardPct;
+const LIM = k => (sess && sess.lim) ? Math.round(Math.min(95, sess.lim[k] + sess.relief)) : CFG.inhibitPct;   // 세타(th)·고베타(hb) 억제 한도
 const ADAPT_IDS = ['breath', 'relax', 'meditate', 'focus', 'smr'];
 const FB_IDS = ['breath', 'relax', 'meditate', 'focus', 'smr', 'balance'];
 const defReward = key => (s) => M.ready && M[key] >= TH() - (s && s.rewarding ? 3 : 0);
@@ -1435,7 +1607,7 @@ const bhBasic = bhStd({ id: 'bhBasic', name: '기본 훈련', ic: '🟢', grad: 
     const g = ctx.createRadialGradient(ox - rad * .3, oy - rad * .3, rad * .1, ox, oy, rad); g.addColorStop(0, '#ffffffcc'); g.addColorStop(.25, col); g.addColorStop(1, mix(col.slice(0, 7), '#0b1030', .55));
     glow(ctx, col, 18 + this.bump * 46); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ox, oy, rad, 0, 7); ctx.fill(); noGlow(ctx);
     // 대역 막대
-    const cx = narrow ? w * .72 : w * .68, rowH = Math.min(46, (h - 130) / 7), y0 = h * .56 - rowH * 3, maxL = narrow ? w * .12 : w * .14;
+    const cx = narrow ? w * .72 : w * .68, rowH = Math.min(46, (h - 130) / 7), y0 = Math.min(h * .56 - rowH * 3, h - rowH * 7 - 38), maxL = narrow ? w * .12 : w * .14;
     BHB.forEach(([nm], i) => {
       const y = y0 + i * rowH, tgt = i === 2 || i === 3, inh = i === 1 || i === 5, c0 = tgt ? '#3ddc84' : inh ? '#ff5d8f' : '#6c8cff';
       text(ctx, nm, cx, y + 6, tgt ? 17 : 15, tgt ? '#d9ffe7' : inh ? '#ffd1dc' : '#c9d3e6');
@@ -1467,7 +1639,7 @@ function gobletPath(ctx, cx, yB, gh, gw) {
   ctx.quadraticCurveTo(cx + fw * .6, yB - gh * .03, cx + fw, yB);
   ctx.closePath();
 }
-const bhFountain = bhStd({ id: 'bhFountain', name: '뇌이완 3단계', ic: '🥂', grad: '#a78bfa,#7c3aed', metric: 'relax', hudLbl: '이완',
+const bhFountain = bhStd({ id: 'bhFountain', name: '뇌이완', ic: '🥂', grad: '#a78bfa,#7c3aed', metric: 'relax', hudLbl: '이완',
   desc: '이완해서 피드백 소리(띵)가 울릴 때마다 크리스탈 유리잔이 아래에서부터 15~20%씩 만들어집니다. 잔이 완성되면 보너스!',
   init() { this.t = 0; this.tgt = 0; this.shown = 0; this.cups = 0; this.pts = 0; this.hold = 0; this.flash = 0; this.sp = []; },
   onFeedback() {
@@ -1561,7 +1733,7 @@ const bhFountain = bhStd({ id: 'bhFountain', name: '뇌이완 3단계', ic: '�
 // 클릭 타이밍 + 그 순간의 뇌파(집중 수준·안정도)가 좋으면 빠르고 정확하게, 흔들리면 옆으로 빗나가거나 짧게 떨어집니다.
 const CN_COLS = 10, CN_ROWS = 5;
 const bhArcher = bhStd({ id: 'bhArcher', name: '집중력', ic: '💣', grad: '#ffd166,#ef476f', metric: 'focus', hudLbl: '집중',
-  desc: '앞에 늘어선 돌기둥(10×5)을 대포로 부수세요. 띵 소리가 나면 표적 기둥을 마우스로 클릭! 타이밍과 뇌파가 좋을수록 포탄이 빠르고 정확하게 날아가고, 흔들리면 빗나가거나 짧게 떨어집니다.',
+  desc: '앞에 늘어선 돌탑(10×5)을 대포로 부수세요. 띵 소리가 나면 표적 기둥을 마우스로 클릭! 타이밍과 뇌파가 좋을수록 포탄이 빠르고 정확하게 날아가고, 흔들리면 빗나가거나 짧게 떨어집니다.',
   init() { this.tt = 0; this.wall = 1; this.hits = 0; this.shots = 0; this.pts = 0; this.qsum = 0; this.arm = null; this.shot = null; this.msg = ''; this.msgT = 0; this.msgOk = true;
     this.fx = []; this.fh = []; this.recoil = 0; this.flash = 0; this.ax = null; this.ay = null; this.mx = null; this.my = null; this.clr = 0; this.winMiss = 0; this.cw = 800; this.ch = 500; this.build(); },
   build() { this.pl = []; for (let j = 0; j < CN_ROWS; j++) for (let i = 0; i < CN_COLS; i++) this.pl.push({ i, j, X: (i - 4.5) * 1.75 + (j % 2 ? .4375 : -.4375), Z: 15 + j * 4.2, H: 3.3 + Math.random() * .9, alive: true, brk: 0 }); },
@@ -1574,7 +1746,7 @@ const bhArcher = bhStd({ id: 'bhArcher', name: '집중력', ic: '💣', grad: '#
     for (const p of this.pl) { if (!p.alive || p.brk > 0) continue; const g = this.geo(p, c); if (x >= g.sx - g.hw * 1.35 && x <= g.sx + g.hw * 1.35 && y >= g.ty - 6 && y <= g.by + 4) return p; }
     return null;
   },
-  muzzle(w, h) { const c = this.cam(w, h), ax = this.ax == null ? c.cx : this.ax, ay = this.ay == null ? h * .5 : this.ay; return [c.cx + (ax - c.cx) * .3, h * .8 + (ay - h * .8) * .15 - this.recoil * 14]; },
+  muzzle(w, h) { const c = this.cam(w, h), ax = this.ax == null ? c.cx : this.ax, ay = this.ay == null ? h * .5 : this.ay; return [c.cx + (ax - c.cx) * .3, h * .72 + (ay - h * .72) * .15 - this.recoil * 14]; },
   say(t, ok) { this.msg = t; this.msgOk = ok; this.msgT = 2.4; },
   onFeedback() { this.arm = { t: 0 }; },
   onMove(x, y) { this.mx = x; this.my = y; },
@@ -1604,6 +1776,7 @@ const bhArcher = bhStd({ id: 'bhArcher', name: '집중력', ic: '💣', grad: '#
   },
   breakP(p, w, h) {
     const c = this.cam(w, h), g = this.geo(p, c); p.brk = .001;
+    this.fx.push({ x: g.sx, y: (g.ty + g.by) / 2, vx: 0, vy: 0, g: 0, l: 0, life: .5, sz: Math.max(28, g.hw * 4), t: 'boom' });
     for (let i = 0; i < 26; i++) this.fx.push({ x: g.sx + rand(-g.hw, g.hw), y: rand(g.ty, g.by), vx: rand(-90, 90), vy: rand(-170, 20), l: 0, life: rand(.7, 1.3), sz: rand(2, 5) * (g.hw / 14 + .6), col: Math.random() < .5 ? '#cfc7b4' : '#8a8478', g: 520, t: 'deb' });
     for (let i = 0; i < 10; i++) this.fx.push({ x: g.sx + rand(-g.hw, g.hw), y: g.by - rand(0, 8), vx: rand(-30, 30), vy: rand(-40, -10), l: 0, life: rand(.9, 1.6), sz: rand(10, 22) * (g.hw / 14 + .5), col: 'rgba(210,190,160,', g: -8, t: 'dust' });
     tone(150, .3, .3, 'triangle'); tone(95, .45, .3, 'sawtooth');
@@ -1632,54 +1805,125 @@ const bhArcher = bhStd({ id: 'bhArcher', name: '집중력', ic: '💣', grad: '#
     if (!this.pl.some(p => p.alive)) { if (!this.clr) { this.clr = 1.8; this.pts += 50; this.say('🎉 기둥을 모두 부쉈어요! +50', true); } this.clr -= dt; if (this.clr <= 0) { this.clr = 0; this.wall++; this.build(); } }
   },
   reward: defReward('focus'),
+  // 바뀌지 않는 배경(하늘·구름·산·성·들판)은 한 번만 그려 둡니다
+  bg(w, h, c) {
+    const d = Math.min(2, devicePixelRatio || 1), key = `${w | 0}x${h | 0}`; if (this._bk === key) return this._bg;
+    const cv = document.createElement('canvas'); cv.width = Math.round(w * d); cv.height = Math.round(h * d); const x = cv.getContext('2d'); x.scale(d, d);
+    let seed = 7; const R = (a = 0, b = 1) => a + (seed = (seed * 16807) % 2147483647) / 2147483647 * (b - a), hy = c.hy;
+    const grad = (y0, y1, st) => { const g = x.createLinearGradient(0, y0, 0, y1); st.forEach(([o, col]) => g.addColorStop(o, col)); return g; };
+    x.fillStyle = grad(0, hy, [[0, '#0d1b3d'], [.45, '#3b4a86'], [.78, '#d9787a'], [1, '#ffd08a']]); x.fillRect(0, 0, w, hy + 1);
+    const sx = w * .74, sy = hy - h * .05, sg = x.createRadialGradient(sx, sy, 2, sx, sy, h * .42); sg.addColorStop(0, 'rgba(255,248,214,1)'); sg.addColorStop(.07, 'rgba(255,226,150,.95)'); sg.addColorStop(.3, 'rgba(255,170,100,.35)'); sg.addColorStop(1, 'rgba(255,140,90,0)'); x.fillStyle = sg; x.fillRect(0, 0, w, hy);
+    for (let n = 0; n < 9; n++) { const cx = R(0, w), cy = R(hy * .08, hy * .75), sc = R(.6, 1.5);
+      for (let k = 0; k < 16; k++) { const px = cx + R(-60, 60) * sc, py = cy + R(-8, 8) * sc, r = R(10, 30) * sc, g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, cy > hy * .45 ? 'rgba(255,190,160,.22)' : 'rgba(190,200,240,.16)'); g.addColorStop(1, 'rgba(255,200,180,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(px, py, r * 1.7, r * .7, 0, 0, 7); x.fill(); } }
+    const ridge = (base, amp, col, rough) => { x.fillStyle = col; x.beginPath(); x.moveTo(0, hy + 2); let y = base - R(0, amp); for (let px = 0; px <= w + 12; px += 12) { y += R(-rough, rough); y = clamp(y, base - amp, base); x.lineTo(px, y); } x.lineTo(w, hy + 2); x.fill(); };
+    ridge(hy - 6, h * .13, '#5b4a78', 9); ridge(hy - 2, h * .075, '#432f55', 7);
+    // 먼 성
+    const kx = w * .2, ky = hy - h * .02, u = Math.max(4, h * .012); x.fillStyle = '#2a1c3a';
+    const keep = (ox, wd, ht) => { x.fillRect(kx + ox * u, ky - ht * u, wd * u, ht * u + 4); for (let m = 0; m < wd; m += 1) x.fillRect(kx + (ox + m) * u, ky - ht * u - u * .7, u * .55, u * .7); };
+    keep(-7, 3, 7); keep(-4, 8, 4.5); keep(-1.5, 3, 9); keep(4, 3, 6);
+    x.fillStyle = '#ffd27a'; for (const [ox, oy] of [[-5.8, 4.5], [-.2, 6.5], [5.2, 4], [1.6, 2.4]]) x.fillRect(kx + ox * u, ky - oy * u, u * .4, u * .8);
+    ridge(hy + 1, h * .025, '#2f3a2c', 4);
+    // 들판
+    x.fillStyle = grad(hy, h, [[0, '#8f8a4e'], [.18, '#5f7a35'], [.6, '#3a5424'], [1, '#1c2a12']]); x.fillRect(0, hy, w, h - hy);
+    x.fillStyle = grad(hy, h, [[0, 'rgba(150,120,80,.75)'], [1, 'rgba(80,58,36,.9)']]); x.beginPath(); x.moveTo(c.cx - w * .05, hy); x.quadraticCurveTo(c.cx - w * .1, (hy + h) / 2, c.cx - w * .42, h); x.lineTo(c.cx + w * .42, h); x.quadraticCurveTo(c.cx + w * .1, (hy + h) / 2, c.cx + w * .05, hy); x.fill();
+    for (let n = 0; n < 1400; n++) { const k = Math.pow(R(), 1.3), py = hy + k * (h - hy), px = R(0, w), len = 2 + k * 9; x.strokeStyle = R() < .5 ? `rgba(190,205,90,${.12 + k * .25})` : `rgba(12,24,6,${.18 + k * .25})`; x.lineWidth = .6 + k * 1.2; x.beginPath(); x.moveTo(px, py); x.lineTo(px + R(-2, 2), py - len); x.stroke(); }
+    for (let n = 0; n < 70; n++) { const k = R(), py = hy + k * (h - hy), px = c.cx + R(-1, 1) * (w * .05 + k * w * .34), r = 1 + k * 5; x.fillStyle = 'rgba(40,28,18,.55)'; x.beginPath(); x.ellipse(px, py + r * .4, r * 1.5, r * .6, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(180,160,130,.6)'; x.beginPath(); x.ellipse(px, py, r, r * .6, 0, 0, 7); x.fill(); }
+    const vg = x.createRadialGradient(w / 2, h * .55, h * .35, w / 2, h * .55, Math.max(w, h) * .8); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); x.fillStyle = vg; x.fillRect(0, 0, w, h);
+    this._bk = key; this._bg = cv; return cv;
+  },
+  // 돌탑 그림 (벽돌·그늘·총안) — 거리(안개)별로 5종을 미리 만듭니다
+  towers() {
+    if (this._tw) return this._tw;
+    this._tw = [0, 1, 2, 3, 4].map(f => {
+      const cv = document.createElement('canvas'); cv.width = 140; cv.height = 340; const x = cv.getContext('2d');
+      let seed = 11 + f; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const shade = (x0, wd) => { const g = x.createLinearGradient(x0, 0, x0 + wd, 0); g.addColorStop(0, 'rgba(10,8,20,.55)'); g.addColorStop(.3, 'rgba(255,240,210,.08)'); g.addColorStop(.62, 'rgba(255,225,170,.2)'); g.addColorStop(1, 'rgba(10,8,20,.6)'); x.fillStyle = g; };
+      const stones = (x0, y0, wd, ht, rh) => { x.save(); x.beginPath(); x.rect(x0, y0, wd, ht); x.clip(); x.fillStyle = '#4c453c'; x.fillRect(x0, y0, wd, ht);
+        for (let r = 0, y = y0; y < y0 + ht; y += rh, r++) for (let px = x0 - (r % 2) * 14; px < x0 + wd;) { const bw = 20 + R() * 18, l = 52 + R() * 20; x.fillStyle = `hsl(${32 + R() * 12},${10 + R() * 10}%,${l}%)`; x.beginPath(); x.roundRect(px + 1.5, y + 1.5, bw - 3, rh - 3, 4); x.fill(); x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(px + 4, y + 3, bw - 8, 2); for (let q = 0; q < 5; q++) { x.fillStyle = 'rgba(40,30,20,.22)'; x.fillRect(px + R() * bw, y + R() * rh, 2, 2); } px += bw; }
+        shade(x0, wd); x.fillRect(x0, y0, wd, ht); x.restore(); };
+      stones(20, 58, 100, 262, 22);                       // 몸통
+      stones(10, 304, 120, 34, 17);                       // 받침
+      stones(10, 36, 120, 30, 15);                        // 윗단
+      for (const mx of [10, 59, 108]) stones(mx, 8, 22, 30, 15);   // 총안
+      x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(20, 66, 100, 7); x.fillRect(20, 298, 100, 6);
+      x.fillStyle = '#171218'; x.beginPath(); x.moveTo(61, 150); x.lineTo(61, 116); x.arc(70, 116, 9, Math.PI, 0); x.lineTo(79, 150); x.fill(); x.fillStyle = 'rgba(255,190,90,.75)'; x.fillRect(66, 122, 8, 22);
+      for (let q = 0; q < 90; q++) { x.fillStyle = `rgba(70,110,50,${.25 + R() * .3})`; x.beginPath(); x.arc(20 + R() * 100, 322 - Math.pow(R(), 3) * 90, 1 + R() * 3.5, 0, 7); x.fill(); }
+      if (f) { x.globalCompositeOperation = 'source-atop'; x.fillStyle = `rgba(190,130,130,${f * .11})`; x.fillRect(0, 0, 140, 340); }
+      return cv;
+    });
+    return this._tw;
+  },
+  cannon(ctx, w, h, c) {
+    const [mx, my] = this.muzzle(w, h), U = clamp(Math.min(w, h * 1.3), 280, 900), bx = c.cx, by = h - U * .06 + this.recoil * 14;
+    const ang = Math.atan2(my - by, mx - bx), len = Math.hypot(mx - bx, my - by), r0 = U * .085, r1 = U * .047, wr = U * .15;
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(bx, h - U * .012, U * .3, U * .045, 0, 0, 7); ctx.fill();
+    const wheel = side => { const wx = bx + side * U * .175, wy = h - wr * .92; ctx.save(); ctx.translate(wx, wy); ctx.rotate(side * .06); ctx.scale(.42, 1);
+      ctx.lineWidth = wr * .2; ctx.strokeStyle = '#1d1a18'; ctx.beginPath(); ctx.arc(0, 0, wr, 0, 7); ctx.stroke();
+      ctx.lineWidth = wr * .14; ctx.strokeStyle = '#7a4a26'; ctx.beginPath(); ctx.arc(0, 0, wr * .85, 0, 7); ctx.stroke();
+      ctx.lineCap = 'round'; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; ctx.strokeStyle = i % 2 ? '#8d5a30' : '#6b401f'; ctx.lineWidth = wr * .11; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * wr * .82, Math.sin(a) * wr * .82); ctx.stroke(); }
+      ctx.fillStyle = '#3a3533'; ctx.beginPath(); ctx.arc(0, 0, wr * .24, 0, 7); ctx.fill(); ctx.fillStyle = '#c9a24a'; ctx.beginPath(); ctx.arc(0, 0, wr * .1, 0, 7); ctx.fill(); ctx.restore(); };
+    // 나무 포가
+    const wood = ctx.createLinearGradient(bx - U * .16, 0, bx + U * .16, 0); wood.addColorStop(0, '#3b200e'); wood.addColorStop(.4, '#9a6134'); wood.addColorStop(.6, '#a96d3c'); wood.addColorStop(1, '#33190a');
+    ctx.fillStyle = wood; ctx.beginPath(); ctx.moveTo(bx - U * .1, by - U * .09); ctx.lineTo(bx + U * .1, by - U * .09); ctx.lineTo(bx + U * .155, h + 6); ctx.lineTo(bx - U * .155, h + 6); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(30,14,4,.55)'; ctx.lineWidth = 1.5; for (const f of [-.6, -.2, .2, .6]) { ctx.beginPath(); ctx.moveTo(bx + f * U * .1, by - U * .09); ctx.lineTo(bx + f * U * .155, h); ctx.stroke(); }
+    wheel(-1); wheel(1);
+    // 청동 포신
+    ctx.save(); ctx.translate(bx, by); ctx.rotate(ang);
+    const br = ctx.createLinearGradient(0, -r0, 0, r0); br.addColorStop(0, '#3a2608'); br.addColorStop(.22, '#a9761f'); br.addColorStop(.38, '#ffe6a0'); br.addColorStop(.55, '#c08a2a'); br.addColorStop(.82, '#6b470f'); br.addColorStop(1, '#241703');
+    ctx.fillStyle = br; ctx.beginPath(); ctx.arc(0, 0, r0, Math.PI / 2, Math.PI * 1.5); ctx.lineTo(len, -r1); ctx.lineTo(len, r1); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(-r0 * 1.12, 0, r0 * .32, 0, 7); ctx.fill();
+    const band = (f, th, gr) => { const x = len * f, r = lerp(r0, r1, f) * gr; ctx.fillStyle = br; ctx.beginPath(); ctx.roundRect(x - th / 2, -r, th, r * 2, th * .4); ctx.fill(); ctx.strokeStyle = 'rgba(30,18,0,.55)'; ctx.lineWidth = 1; ctx.stroke(); };
+    band(.03, U * .03, 1.13); band(.3, U * .018, 1.09); band(.36, U * .01, 1.07); band(.68, U * .016, 1.1); band(.97, U * .045, 1.24);
+    ctx.fillStyle = '#e8c168'; ctx.beginPath(); ctx.ellipse(len + U * .022, 0, r1 * .36, r1 * 1.22, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#0a0705'; ctx.beginPath(); ctx.ellipse(len + U * .024, 0, r1 * .24, r1 * .8, 0, 0, 7); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#2a2624'; ctx.beginPath(); ctx.arc(bx, by, r0 * .34, 0, 7); ctx.fill(); ctx.fillStyle = '#d5ae55'; ctx.beginPath(); ctx.arc(bx, by, r0 * .16, 0, 7); ctx.fill();
+    // 쌓아 둔 포탄
+    const br2 = U * .03, px = bx + U * .34, py = h - br2 * 1.1;
+    for (const [ox, oy] of [[-2, 0], [0, 0], [2, 0], [-1, -1.6], [1, -1.6], [0, -3.2]]) { const x = px + ox * br2, y = py + oy * br2, g = ctx.createRadialGradient(x - br2 * .35, y - br2 * .4, 1, x, y, br2); g.addColorStop(0, '#9aa2ae'); g.addColorStop(.35, '#3b414a'); g.addColorStop(1, '#0c0e11'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, br2, 0, 7); ctx.fill(); }
+    // 발사 화염 · 연기
+    if (this.flash > 0) { const f = this.flash, ex = mx + Math.cos(ang) * U * .05, ey = my + Math.sin(ang) * U * .05; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const fg = ctx.createRadialGradient(ex, ey, 2, ex, ey, U * .2 * f + 12); fg.addColorStop(0, `rgba(255,250,215,${f})`); fg.addColorStop(.35, `rgba(255,170,50,${f * .85})`); fg.addColorStop(1, 'rgba(255,70,0,0)'); ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(ex, ey, U * .2 * f + 12, 0, 7); ctx.fill();
+      ctx.fillStyle = `rgba(255,190,80,${f * .8})`; for (let i = 0; i < 7; i++) { const a = ang + (i - 3) * .23, l = U * (.12 + (i % 2 ? .05 : .11)) * f; ctx.beginPath(); ctx.moveTo(mx + Math.cos(a + 1.5) * r1 * .5, my + Math.sin(a + 1.5) * r1 * .5); ctx.lineTo(mx + Math.cos(a) * l, my + Math.sin(a) * l); ctx.lineTo(mx + Math.cos(a - 1.5) * r1 * .5, my + Math.sin(a - 1.5) * r1 * .5); ctx.fill(); }
+      ctx.restore(); }
+  },
   draw(ctx, w, h, s) {
-    this.cw = w; this.ch = h; const c = this.cam(w, h), hy = c.hy, FOG = '#b98c6b';
-    ctx.save(); if (this.recoil > .5) ctx.translate(rand(-1, 1) * this.recoil * 4, rand(-1, 1) * this.recoil * 4);
-    // 하늘 · 먼 언덕 · 땅
-    vgrad(ctx, w, hy + 1, [[0, '#241c4a'], [.55, '#7a3f62'], [1, '#e29a62']]);
-    const sg = ctx.createRadialGradient(w * .72, hy - 10, 4, w * .72, hy - 10, h * .3); sg.addColorStop(0, 'rgba(255,225,170,.85)'); sg.addColorStop(1, 'rgba(255,170,100,0)'); ctx.fillStyle = sg; ctx.fillRect(0, 0, w, hy);
-    ctx.fillStyle = '#6a3b4d'; ctx.beginPath(); ctx.moveTo(0, hy); for (let x = 0; x <= w; x += 16) ctx.lineTo(x, hy - 14 - 12 * Math.sin(x * .011 + 1) - 8 * Math.sin(x * .029)); ctx.lineTo(w, hy); ctx.fill();
-    const gg = ctx.createLinearGradient(0, hy, 0, h); gg.addColorStop(0, '#a77a59'); gg.addColorStop(.35, '#6b533e'); gg.addColorStop(1, '#2a2018'); ctx.fillStyle = gg; ctx.fillRect(0, hy, w, h - hy);
-    ctx.strokeStyle = 'rgba(0,0,0,.14)'; ctx.lineWidth = 1; for (let i = -12; i <= 12; i++) { ctx.beginPath(); ctx.moveTo(c.cx + i * 8, hy); ctx.lineTo(c.cx + i * w * .13, h); ctx.stroke(); }
-    for (let z = 8; z < 40; z += 4) { const y = this.P(0, 0, z, c)[1]; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-    // 기둥 (먼 줄부터)
-    const hov = this.mx != null && !this.shot ? this.pick(this.mx, this.my, w, h) : null;
+    this.cw = w; this.ch = h; const c = this.cam(w, h);
+    ctx.save(); if (this.recoil > .5) ctx.translate(rand(-1, 1) * this.recoil * 5, rand(-1, 1) * this.recoil * 5);
+    ctx.drawImage(this.bg(w, h, c), 0, 0, w, h);
+    // 돌탑 (먼 줄부터)
+    const hov = this.mx != null && !this.shot ? this.pick(this.mx, this.my, w, h) : null, tw = this.towers();
     for (let j = CN_ROWS - 1; j >= 0; j--) for (const p of this.pl) {
       if (p.j !== j || !p.alive) continue;
-      const g = this.geo(p, c), t = clamp((p.Z - 15) / 20, 0, 1) * .55, cl = a => mix(a, FOG, t), hg = g.by - g.ty, k = p.brk > 0 ? 1 - p.brk * .92 : 1, ty = g.by - hg * k, hw = g.hw;
+      const g = this.geo(p, c), hg = g.by - g.ty, k = p.brk > 0 ? 1 - p.brk * .92 : 1, ty = g.by - hg * k, hw = g.hw;
       ctx.save(); ctx.globalAlpha = p.brk > 0 ? 1 - p.brk * .85 : 1;
-      ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(g.sx + hw * .5, g.by + 1, hw * 1.6, hw * .32, 0, 0, 7); ctx.fill();
-      const bg = ctx.createLinearGradient(g.sx - hw, 0, g.sx + hw, 0); bg.addColorStop(0, cl('#6d675a')); bg.addColorStop(.3, cl('#d9d2bf')); bg.addColorStop(.65, cl('#b3ab96')); bg.addColorStop(1, cl('#59534a'));
-      ctx.fillStyle = bg; ctx.fillRect(g.sx - hw, ty, hw * 2, g.by - ty);
-      ctx.strokeStyle = 'rgba(40,34,24,.32)'; ctx.lineWidth = Math.max(1, hw * .06); for (const f of [.25, .5, .75]) { const y = g.by - hg * k * f; ctx.beginPath(); ctx.moveTo(g.sx - hw, y); ctx.lineTo(g.sx + hw, y); ctx.stroke(); }
-      ctx.fillStyle = cl('#a7a08b'); ctx.fillRect(g.sx - hw * 1.3, g.by - hg * k * .07, hw * 2.6, hg * k * .07);
-      ctx.fillStyle = cl('#cdc5af'); ctx.fillRect(g.sx - hw * 1.3, ty - hg * k * .04, hw * 2.6, hg * k * .08);
+      ctx.fillStyle = 'rgba(0,0,0,.34)'; ctx.beginPath(); ctx.ellipse(g.sx - hw * 1.1, g.by + 1, hw * 2.2, hw * .34, 0, 0, 7); ctx.fill();
+      ctx.drawImage(tw[j], g.sx - hw * 1.4, ty - hw * .45, hw * 2.8, g.by - ty + hw * .5);
+      if ((p.i + p.j * 3) % 4 === 0 && !p.brk) { const fy = ty - hw * .4, ph = hw * 2.3, wv = Math.sin(this.tt * 5 + p.i + p.j) * hw * .18; ctx.strokeStyle = '#3a2c22'; ctx.lineWidth = Math.max(1, hw * .11); ctx.beginPath(); ctx.moveTo(g.sx, fy); ctx.lineTo(g.sx, fy - ph); ctx.stroke(); ctx.fillStyle = p.j % 2 ? '#d7263d' : '#2f6fdd'; ctx.beginPath(); ctx.moveTo(g.sx, fy - ph); ctx.quadraticCurveTo(g.sx + hw * .7, fy - ph - wv, g.sx + hw * 1.7, fy - ph + hw * .4 + wv); ctx.quadraticCurveTo(g.sx + hw * .7, fy - ph + hw * .5 - wv, g.sx, fy - ph + hw * .9); ctx.fill(); }
       ctx.restore();
     }
     // 표적 하이라이트
-    if (hov) { const g = this.geo(hov, c), on = !!this.arm; ctx.strokeStyle = on ? '#ffe66d' : 'rgba(255,255,255,.35)'; ctx.lineWidth = on ? 2.5 : 1.5; if (on) glow(ctx, '#ffe66d', 12); ctx.beginPath(); ctx.roundRect(g.sx - g.hw * 1.5, g.ty - 8, g.hw * 3, g.by - g.ty + 12, 6); ctx.stroke(); noGlow(ctx); }
-    // 파편 · 먼지
-    for (const f of this.fx) { const a = 1 - f.l / f.life; if (f.t === 'deb') { ctx.fillStyle = f.col; ctx.globalAlpha = a; ctx.fillRect(f.x, f.y, f.sz, f.sz); ctx.globalAlpha = 1; } else { ctx.fillStyle = f.col + (a * .45) + ')'; ctx.beginPath(); ctx.arc(f.x, f.y, f.sz * (1 + f.l * .8), 0, 7); ctx.fill(); } }
-    // 포탄
+    if (hov) { const g = this.geo(hov, c), on = !!this.arm; ctx.strokeStyle = on ? '#ffe66d' : 'rgba(255,255,255,.35)'; ctx.lineWidth = on ? 2.5 : 1.5; if (on) glow(ctx, '#ffe66d', 12); ctx.beginPath(); ctx.roundRect(g.sx - g.hw * 1.6, g.ty - g.hw * .6 - 4, g.hw * 3.2, g.by - g.ty + g.hw * .6 + 9, 6); ctx.stroke(); noGlow(ctx); }
+    // 폭발 · 돌조각 · 연기
+    for (const f of this.fx) {
+      const a = 1 - f.l / f.life;
+      if (f.t === 'deb') { ctx.save(); ctx.globalAlpha = a; ctx.translate(f.x, f.y); ctx.rotate(f.l * f.vx * .12); ctx.fillStyle = f.col; ctx.beginPath(); ctx.moveTo(-f.sz, -f.sz * .5); ctx.lineTo(f.sz * .3, -f.sz); ctx.lineTo(f.sz, f.sz * .3); ctx.lineTo(-f.sz * .2, f.sz); ctx.fill(); ctx.restore(); }
+      else if (f.t === 'boom') { const q = f.l / f.life, r = f.sz * (.35 + q * .9); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r); g.addColorStop(0, `rgba(255,250,210,${a})`); g.addColorStop(.45, `rgba(255,140,30,${a * .9})`); g.addColorStop(1, 'rgba(180,30,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(255,230,170,${a * .6})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(f.x, f.y, r * 1.5, r * .55, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+      else { const r = f.sz * (1 + f.l * .9), g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r); g.addColorStop(0, f.col + (a * .6) + ')'); g.addColorStop(1, f.col + '0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 7); ctx.fill(); }
+    }
+    this.cannon(ctx, w, h, c);
+    // 포탄 (불꽃 꼬리)
     const sh = this.shot;
     if (sh) {
-      const kk = Math.min(1, sh.k), sx = lerp(sh.fx, sh.lx, kk), sy = lerp(sh.fy, sh.ly, kk) - Math.sin(kk * Math.PI) * sh.arc, r = lerp(Math.min(w, h) * .03, Math.max(3, sh.lr), Math.pow(kk, .6));
-      sh.tr.forEach(([tx, ty], i) => { ctx.fillStyle = `rgba(255,200,120,${i / sh.tr.length * .35})`; ctx.beginPath(); ctx.arc(tx, ty, r * (.4 + i / sh.tr.length * .5), 0, 7); ctx.fill(); });
-      glow(ctx, '#ffb347', 14); const bgd = ctx.createRadialGradient(sx - r * .3, sy - r * .3, r * .1, sx, sy, r); bgd.addColorStop(0, '#8a919c'); bgd.addColorStop(1, '#14171c'); ctx.fillStyle = bgd; ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); ctx.fill(); noGlow(ctx);
+      const kk = Math.min(1, sh.k), sx = lerp(sh.fx, sh.lx, kk), sy = lerp(sh.fy, sh.ly, kk) - Math.sin(kk * Math.PI) * sh.arc, r = lerp(Math.min(w, h) * .032, Math.max(4, sh.lr), Math.pow(kk, .6));
+      sh.tr.forEach(([tx, ty], i) => { const q = i / sh.tr.length; ctx.fillStyle = `rgba(90,80,80,${q * .35})`; ctx.beginPath(); ctx.arc(tx, ty - (1 - q) * 6, r * (.7 + (1 - q) * .9), 0, 7); ctx.fill(); ctx.fillStyle = `rgba(255,${130 + q * 100 | 0},40,${q * q * .7})`; ctx.beginPath(); ctx.arc(tx, ty, r * q * .75, 0, 7); ctx.fill(); });
+      glow(ctx, '#ff9b3d', 18); const bgd = ctx.createRadialGradient(sx - r * .35, sy - r * .4, r * .1, sx, sy, r); bgd.addColorStop(0, '#b9c0cb'); bgd.addColorStop(.35, '#444a54'); bgd.addColorStop(1, '#0d0f13'); ctx.fillStyle = bgd; ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); ctx.fill(); noGlow(ctx);
     }
-    // 대포 (1인칭 포신)
-    const [mx, my] = this.muzzle(w, h), bwB = Math.max(60, w * .11), bwM = Math.max(26, w * .045), by0 = h + 24 + this.recoil * 10;
-    const steel = ctx.createLinearGradient(c.cx - bwB, 0, c.cx + bwB, 0); steel.addColorStop(0, '#15181d'); steel.addColorStop(.35, '#59616d'); steel.addColorStop(.55, '#7d8693'); steel.addColorStop(1, '#14171b');
-    ctx.fillStyle = steel; ctx.beginPath(); ctx.moveTo(c.cx - bwB, by0); ctx.lineTo(mx - bwM, my); ctx.lineTo(mx + bwM, my); ctx.lineTo(c.cx + bwB, by0); ctx.closePath(); ctx.fill();
-    for (const f of [.3, .62]) { const x1 = lerp(c.cx - bwB, mx - bwM, f), x2 = lerp(c.cx + bwB, mx + bwM, f), y = lerp(by0, my, f), th = lerp(14, 8, f); ctx.fillStyle = '#b08d3c'; ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.lineTo(x2 - 1, y - th); ctx.lineTo(x1 + 1, y - th); ctx.closePath(); ctx.fill(); }
-    ctx.fillStyle = '#23272e'; ctx.beginPath(); ctx.ellipse(mx, my, bwM * 1.12, bwM * .38, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#050607'; ctx.beginPath(); ctx.ellipse(mx, my, bwM * .8, bwM * .26, 0, 0, 7); ctx.fill();
-    if (this.flash > 0) { const fg = ctx.createRadialGradient(mx, my, 2, mx, my, 90 * this.flash + 20); fg.addColorStop(0, `rgba(255,240,180,${this.flash})`); fg.addColorStop(1, 'rgba(255,140,40,0)'); ctx.fillStyle = fg; ctx.fillRect(mx - 130, my - 130, 260, 260); }
     ctx.restore();
     // 조준선
     if (this.mx != null) { ctx.strokeStyle = this.arm ? '#ffe66d' : 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5; const x = this.mx, y = this.my; ctx.beginPath(); ctx.arc(x, y, 11, 0, 7); ctx.moveTo(x - 18, y); ctx.lineTo(x - 5, y); ctx.moveTo(x + 5, y); ctx.lineTo(x + 18, y); ctx.moveTo(x, y - 18); ctx.lineTo(x, y - 5); ctx.moveTo(x, y + 5); ctx.lineTo(x, y + 18); ctx.stroke(); }
     // 안내 · 타이머
     const win = Math.max(1.5, CFG.bhCannonWin);
-    if (this.arm) { glass(ctx, w / 2 - 150, 66, 300, 46, 12, .14); text(ctx, '🔔 띵! 표적 기둥을 클릭하세요', w / 2, 86, 15, '#ffe66d'); ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(w / 2 - 130, 98, 260, 6); ctx.fillStyle = '#ffe66d'; ctx.fillRect(w / 2 - 130, 98, 260 * clamp(1 - this.arm.t / win, 0, 1), 6); }
+    if (this.arm) { glass(ctx, w / 2 - 150, 66, 300, 46, 12, .14); text(ctx, '🔔 띵! 표적 돌탑을 클릭하세요', w / 2, 86, 15, '#ffe66d'); ctx.fillStyle = 'rgba(255,255,255,.15)'; ctx.fillRect(w / 2 - 130, 98, 260, 6); ctx.fillStyle = '#ffe66d'; ctx.fillRect(w / 2 - 130, 98, 260 * clamp(1 - this.arm.t / win, 0, 1), 6); }
     else if (!this.shot && !this.msgT) text(ctx, '집중해서 띵 소리를 기다리세요', w / 2, 90, 14, 'rgba(255,255,255,.7)');
     if (this.msgT > 0) text(ctx, this.msg, w / 2, h * .3, 22, this.msgOk ? '#ffe66d' : '#ff9aa9');
     // 발사 파워 (타이밍 + 뇌파)
@@ -1700,7 +1944,7 @@ const TG_FIGS = [{"n":"물고기","p":[["L",[[3,2],[5,2],[3,4]]],["L",[[3,2],[3,
 const TGC = { L: '#ff6b81', M: '#2ed8a3', S: '#4da3ff', Q: '#ffd166', P: '#b388ff' };
 const bhTangram = bhStd({ id: 'bhTangram', name: '사고력', ic: '🧩', grad: '#ffd166,#ff6b81', metric: 'focus', hudLbl: '집중',
   desc: '집중하면 전체 그림의 테두리가 나타나요. 테두리가 보일 때 칠교 조각을 끌어다 맞추세요. 우클릭(더블탭)으로 왼쪽 회전, 가까워지면 자석처럼 붙습니다.',
-  init() { this.fi = 0; this.pts = 0; this.done = 0; this.t = 0; this.vis = 0; this.hold = 0; this.flash = 0; this.msgT = 0; this.load(); },
+  init() { this.fi = 0; this.pts = 0; this.done = 0; this.t = 0; this.vis = 0; this.cyc = 99; this.flash = 0; this.msgT = 0; this.load(); },
   load() {
     const f = TG_FIGS[this.fi % TG_FIGS.length]; this.fig = f; this.slots = f.p.map(([t, poly], i) => ({ t, poly, filled: false, i }));
     const xs = f.p.flatMap(x => x[1].map(p => p[0])), ys = f.p.flatMap(x => x[1].map(p => p[1])); this.bb = [Math.max(...xs), Math.max(...ys)];
@@ -1745,29 +1989,30 @@ const bhTangram = bhStd({ id: 'bhTangram', name: '사고력', ic: '🧩', grad: 
   onRight(x, y, w, h) { const p = this.drag ? this.drag.p : this.pickPiece(x, y, w, h); if (p) this.rotate(p); },
   onPointer(x, y, w, h) {
     const p = this.pickPiece(x, y, w, h); if (!p) return;
-    this.z.splice(this.z.indexOf(p), 1); this.z.push(p); this.drag = { p, ox: x - p.x, oy: y - p.y, sx: x, sy: y, moved: false };
+    this.z.splice(this.z.indexOf(p), 1); this.z.push(p); this.drag = { p, ox: x - p.x, oy: y - p.y, sx: x, sy: y, moved: false, seen: this.vis > .4 };   // 보일 때 집은 조각은 사라진 뒤에도 놓을 수 있음
   },
   onMove(x, y) {
     if (!this.drag) return; const p = this.drag.p, g = this.tf(this.cw || 800, this.ch || 500), rx = x - this.drag.ox, ry = y - this.drag.oy;
     if (!this.drag.moved && Math.hypot(x - this.drag.sx, y - this.drag.sy) < 6) return; this.drag.moved = true;
     p.x = rx; p.y = ry; this.hl = null;
-    if (this.vis > .4) { const b = this.match(p, g, rx, ry); if (b && b.d < g.u * 1.1) { const f = Math.pow(clamp(1 - b.d / (g.u * 1.1), 0, 1), .8) * .85; p.x = rx + (b.sc[0] - rx) * f; p.y = ry + (b.sc[1] - ry) * f; this.hl = b.s; } }
+    if (this.vis > .4 || this.drag.seen) { const b = this.match(p, g, rx, ry); if (b && b.d < g.u * 1.1) { const f = Math.pow(clamp(1 - b.d / (g.u * 1.1), 0, 1), .8) * .85; p.x = rx + (b.sc[0] - rx) * f; p.y = ry + (b.sc[1] - ry) * f; this.hl = b.s; } }
   },
   onUp() {
-    if (!this.drag) return; const p = this.drag.p, moved = this.drag.moved; this.drag = null; const g = this.tf(this.cw || 800, this.ch || 500); this.hl = null;
+    if (!this.drag) return; const p = this.drag.p, moved = this.drag.moved, seen = this.drag.seen; this.drag = null; const g = this.tf(this.cw || 800, this.ch || 500); this.hl = null;
     if (!moved) { this.rotate(p); return; }   // 클릭(끌지 않음) = 왼쪽 45° 회전
     const b = this.match(p, g);
     if (b && b.d < g.u * .5) {
-      if (this.vis < .4) { this.msg = '집중하면 테두리가 보여요'; this.msgT = 1.8; return; }
+      if (this.vis < .4 && !seen) { this.msg = '집중하면 테두리가 보여요'; this.msgT = 1.8; return; }
       p.placed = true; p.slot = b.s; b.s.filled = true; p.x = b.sc[0]; p.y = b.sc[1]; this.pts += 10; tone(660, .15, .2); setTimeout(() => tone(880, .18, .2), 90);
       if (this.slots.every(s => s.filled)) { this.done++; this.pts += 30; this.celeb = 2; bell(); }
     }
   },
-  onFeedback() { this.hold = 5; this.flash = 1; },
+  onFeedback() { if (this.cyc >= 3.3) this.cyc = 0; this.flash = 1; },
   update(dt, s) {
     if (this.pcs) for (const q of this.pcs) { const df = ((q.ang - q.ad + 540) % 360) - 180; q.ad += df * Math.min(1, dt * 16); }
-    this.t += dt; this.flash = Math.max(0, this.flash - dt * 1.5); this.hold = Math.max(0, this.hold - dt); this.msgT = Math.max(0, this.msgT - dt);
-    const on = src === 'none' || !M.ready || s.rewarding || this.hold > 0; this.vis = clamp(this.vis + (on ? dt / .7 : -dt / 3), 0, 1);
+    this.t += dt; this.flash = Math.max(0, this.flash - dt * 1.5); this.cyc += dt; this.msgT = Math.max(0, this.msgT - dt);
+    // 0.3초 나타남 → 2초 유지 → 1초 동안 서서히 사라짐
+    const c = this.cyc; this.vis = c < .3 ? c / .3 : c < 2.3 ? 1 : clamp(1 - (c - 2.3), 0, 1);
     if (this.celeb > 0) { this.celeb -= dt; if (this.celeb <= 0) { this.fi++; this.load(); } }
   },
   reward: defReward('focus'),
@@ -1776,7 +2021,7 @@ const bhTangram = bhStd({ id: 'bhTangram', name: '사고력', ic: '🧩', grad: 
     vgrad(ctx, w, h, [[0, '#101636'], [1, '#2a1650']]);
     const g = this.tf(w, h), v = this.vis, path = q => { ctx.beginPath(); q.forEach((a, i) => i ? ctx.lineTo(...a) : ctx.moveTo(...a)); ctx.closePath(); };
     // 전체 그림 테두리 (집중할 때만 보임)
-    const sil = this.sil(w, h, g); ctx.globalAlpha = .03 + .12 * v; ctx.drawImage(sil.fill, 0, 0, w, h); ctx.globalAlpha = .06 + .9 * v; ctx.drawImage(sil.line, 0, 0, w, h); ctx.globalAlpha = 1;
+    const sil = this.sil(w, h, g); ctx.globalAlpha = .15 * v; ctx.drawImage(sil.fill, 0, 0, w, h); ctx.globalAlpha = .96 * v; ctx.drawImage(sil.line, 0, 0, w, h); ctx.globalAlpha = 1;
     if (v < .12) text(ctx, '집중하면 그림의 테두리가 나타나요', w * .27, h * .45, 14, 'rgba(200,215,255,.8)');
     // 트레이 안내
     text(ctx, '조각 · 끌어서 이동 / 클릭·우클릭·휠 = 왼쪽 회전', w * .765, h * .15, 12, '#8a93a1');
@@ -1807,13 +2052,18 @@ const BH_VERSES = [
   '오늘 하루도 주님의 은혜 안에서 평안하게 보내세요.',
 ];
 function wrapText(ctx, str, maxW) { const out = []; let line = ''; for (const ch of str) { if (ctx.measureText(line + ch).width > maxW && line) { out.push(line); line = ch.trim() ? ch : ''; } else line += ch; } if (line) out.push(line); return out; }
-const bhSunrise = bhStd({ id: 'bhSunrise', name: '뇌건강 2단계', ic: '✝️', grad: '#ffd27a,#c0392b', metric: 'relax', hudLbl: '이완',
+// 설정에 입력한 문장(한 줄에 하나), 없으면 기본 문장
+function bhVerses() {
+  const a = String(CFG.verses || '').split('\n').map(x => x.trim()).filter(Boolean);
+  return a.length ? a : BH_VERSES;
+}
+const bhSunrise = bhStd({ id: 'bhSunrise', name: '뇌건강', ic: '✝️', grad: '#ffd27a,#c0392b', metric: 'relax', hudLbl: '이완',
   desc: '십자가 앞에서 이완하세요. 시작할 때 첫 말씀이 나오고, 피드백 소리가 10번 울릴 때마다 예수 그리스도의 치료와 평안, 보혈, 성령에 관한 말씀이 음성(TTS)으로 들립니다. 문장은 10가지입니다.',
   init() { this.t = 0; this.lv = .2; this.n = 0; this.verses = 0; this.line = ''; this.lineT = 0; this.pulse = 0;
-    this.line = BH_VERSES[0]; this.lineT = 16; this.verses = 1; speak(this.line); prefetchTTS(BH_VERSES[1]); },   // 시작하자마자 첫 말씀
+    this.list = bhVerses(); this.line = this.list[0]; this.lineT = 16; this.verses = 1; speak(this.line); prefetchTTS(this.list[1 % this.list.length]); },   // 시작하자마자 첫 말씀
   onFeedback() {
     this.n++; this.pulse = 1;
-    if (this.n % 10 === 0) { const i = (this.n / 10) % BH_VERSES.length; this.line = BH_VERSES[i]; this.lineT = 16; this.verses++; speak(this.line); prefetchTTS(BH_VERSES[(i + 1) % BH_VERSES.length]); }
+    if (this.n % 10 === 0) { const L = this.list, i = (this.n / 10) % L.length; this.line = L[i]; this.lineT = 16; this.verses++; speak(this.line); prefetchTTS(L[(i + 1) % L.length]); }
   },
   update(dt, s) {
     this.t += dt; this.pulse = Math.max(0, this.pulse - dt * .9); this.lineT = Math.max(0, this.lineT - dt);
@@ -1842,7 +2092,7 @@ const bhSunrise = bhStd({ id: 'bhSunrise', name: '뇌건강 2단계', ic: '✝�
       ctx.globalAlpha = a; glass(ctx, cx - Math.min(w * .44, 340), h - 64 - ph, Math.min(w * .88, 680), ph, 14, .12);
       lines.forEach((ln, i) => text(ctx, ln, cx, h - 64 - ph + 28 + i * lh, w < 560 ? 15 : 19, '#fff4d6')); ctx.globalAlpha = 1;
     } else text(ctx, '이완하며 말씀을 기다리세요', cx, h - 78, 13, 'rgba(255,255,255,.6)');
-    text(ctx, `피드백 ${this.n % 10}/10 → 다음 말씀 (${this.verses}/10)`, cx, h - 22, 12, '#b9aebf');
+    text(ctx, `피드백 ${this.n % 10}/10 → 다음 말씀 (${(this.verses - 1) % this.list.length + 1}/${this.list.length})`, cx, h - 22, 12, '#b9aebf');
     bhHud(ctx, w, h, s);
   },
   end() { stopSpeech(); bhSave(this, sess); },
@@ -1912,16 +2162,18 @@ let TMODE = (() => { try { const v = localStorage.getItem('tmode'); return TMODE
 const tm = () => TMODES[TMODE];
 const modeV = () => TMODE === 'attn' ? (M.smr + M.lb) / 2 : TMODE === 'focus' ? M.focus : M.relax;
 const modeAdapt = () => { if (TMODE === 'attn') { const m = +CFG.smrMode; return m === 1 ? M.smr : m === 2 ? M.lb : Math.min(M.smr, M.lb); } return TMODE === 'focus' ? M.focus : M.relax; };
-const modeInhib = () => TMODE === 'attn' ? (M.th <= CFG.inhibitPct && M.hb <= CFG.inhibitPct) : TMODE === 'focus' ? M.hb <= CFG.inhibitPct : true;
+const modeInhib = () => TMODE === 'attn' ? (M.th <= LIM('th') && M.hb <= LIM('hb')) : TMODE === 'focus' ? M.hb <= LIM('hb') : true;
 const modeReward = s => {
   if (!M.ready) return false;
   const h = s && s.rewarding ? 3 : 0;
-  if (TMODE === 'attn') { const m = +CFG.smrMode, okR = M.smr >= TH() - h, okL = M.lb >= TH() - h, act = m === 1 ? okR : m === 2 ? okL : (okR && okL); return act && M.th <= CFG.inhibitPct + h && M.hb <= CFG.inhibitPct + h; }
-  if (TMODE === 'focus') return M.focus >= TH() - h && M.hb <= CFG.inhibitPct + h;
+  if (TMODE === 'attn') { const m = +CFG.smrMode, okR = M.smr >= TH() - h, okL = M.lb >= TH() - h, act = m === 1 ? okR : m === 2 ? okL : (okR && okL); return act && M.th <= LIM('th') + h && M.hb <= LIM('hb') + h; }
+  if (TMODE === 'focus') return M.focus >= TH() - h && M.hb <= LIM('hb') + h;
   return M.relax >= TH() - h;
 };
-const modeHud = () => ({ v: modeV(), thr: sess && sess.ctl ? sess.ctl.thr : CFG.rewardPct,
-  lbl: TMODE === 'attn' ? '좌 ' + Math.round(M.lb) + ' · 우 ' + Math.round(M.smr) : String(Math.round(modeV())) });
+// 막대는 임계 판정에 쓰는 값(modeAdapt)과 같아야 함. 억제 지표 때문에 보상이 막히면 이유를 표시
+const modeBlock = () => modeInhib() ? '' : ' · 소리 멈춤: ' + [TMODE === 'attn' && M.th > LIM('th') ? '세타' : '', M.hb > LIM('hb') ? '고베타(힘·긴장)' : ''].filter(Boolean).join('·') + ' 높음';
+const modeHud = () => ({ v: modeAdapt(), thr: sess && sess.ctl ? TH() : CFG.rewardPct,
+  lbl: (TMODE === 'attn' ? '좌 ' + Math.round(M.lb) + ' · 우 ' + Math.round(M.smr) : String(Math.round(modeV()))) + modeBlock() });
 [bhBreath, bhBasic, bhFountain, bhArcher, bhTangram, bhSunrise, bhRace].forEach(g => {
   g.reward = modeReward; g.adaptVal = modeAdapt; g.inhibOK = modeInhib; g.val = modeV; g.hud = modeHud;
   Object.defineProperty(g, 'metric', { get: () => tm().metric, configurable: true });
@@ -1934,37 +2186,54 @@ const MODES = [
   { id:'bh', cls:'bh', title:'✨ 브레인헬스 · 튼튼뇌훈련', sub:'위에서 훈련모드(휴식·주의력·집중)를 고른 뒤 훈련을 시작하세요 · 소리·임계 방식은 설정 탭에서 조절합니다' },
 ];
 const TMCFG_LBL = { rewardPct: '시작 임계', smoothSec: '지표 스무딩', gain: '감도', ratchetStep: '레벨업 폭', ratchetFollow: '내리기까지', ratchetZone: '보상 구간 폭', inhibitPct: '억제 한도' }, TMCFG_U = { rewardPct: '점', smoothSec: '초', gain: '×', ratchetStep: '점', ratchetFollow: '초', ratchetZone: '점', inhibitPct: '점' };
+const TM_SHORT = { rest: '긴장 풀기', attn: 'SMR·저베타↑', focus: '베타↑' };
+const TM_INH = { rest: '억제 없음', attn: '세타·고베타 억제', focus: '고베타 억제' };
+const TM_HELP = {
+  rest:  { up: '알파(8–13Hz)를 베타보다 높게 — 이완', down: '없음', when: '긴장·스트레스를 풀 때, 잠들기 전' },
+  attn:  { up: '우뇌 SMR(12–15Hz) + 좌뇌 저베타(15–18Hz)', down: '세타(4–8Hz, 멍함·졸림) · 고베타(20–30Hz, 힘·긴장)', when: '산만함을 줄이고 차분하게 주의를 유지하고 싶을 때' },
+  focus: { up: '전두엽 베타 ÷ (알파+세타) — 몰입', down: '고베타(20–30Hz, 근전도·긴장)', when: '짧게 바짝 몰입해야 할 때. 힘이 들어가면 피드백이 멈춥니다' },
+};
 function renderTmBar() {
-  const m = tm();
-  $('tmBar').innerHTML = `<div class="row"><b>훈련모드</b>${Object.entries(TMODES).map(([k, v]) => `<button class="tmB${k === TMODE ? ' on' : ''}" data-tm="${k}">${v.ic} ${v.n}</button>`).join('')}</div>
-   <p class="dsc"><b style="color:#cfd8ea">${m.n}</b> — ${m.desc}<br>설정: ${Object.entries(m.cfg).filter(([k]) => TMCFG_LBL[k]).map(([k, v]) => `${TMCFG_LBL[k]} ${v}${TMCFG_U[k]}`).join(' · ')}</p>`;
-  $('tmBar').querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { TMODE = b.dataset.tm; try { localStorage.setItem('tmode', TMODE); } catch (e) {} renderTmBar(); });
+  const head = k => `${TMODES[k].ic} <b>${TMODES[k].n}</b> · ${TM_SHORT[k]} · <em>${TM_INH[k]}</em>`;
+  $('tmBar').innerHTML = `<details class="tmdd" id="tmDd"><summary><small>훈련모드</small><span>${head(TMODE)}</span></summary>${Object.keys(TMODES).map(k => `<button type="button" data-tm="${k}" class="${k === TMODE ? 'on' : ''}"><span>${head(k)}</span><small>올림: ${TM_HELP[k].up}<br>억제: ${TM_HELP[k].down}<br>추천: ${TM_HELP[k].when}</small></button>`).join('')}</details>`;
+  $('tmDd').onclick = e => { const b = e.target.closest('[data-tm]'); if (!b) return; TMODE = b.dataset.tm; store.set('tmode', TMODE); renderTmBar(); };
 }
 renderTmBar();
-$('modes').innerHTML = MODES.map(m => `<div class="mode ${m.cls}"><h3>${m.title}</h3><p>${m.sub}</p>${GAMES.filter(g => g.mode === m.id).map(g => `<button class="tr${g.ic ? ' bhc' : ''}" data-g="${g.id}"${g.grad ? ` style="--g:${g.grad.split(',')[0]};--g2:${g.grad.split(',')[1]}"` : ''}>${g.ic ? `<i>${g.ic}</i>` : ''}<b>${g.name}</b><span>${g.desc}</span></button>`).join('')}</div>`).join('');
+const BH_SHORT = { bhBreath: '호흡 맞추기', bhBasic: '띵 소리에 집중', bhFountain: '유리잔 채우기', bhArcher: '대포로 돌탑 깨기', bhTangram: '칠교 맞추기', bhSunrise: '말씀 들으며 이완', bhRace: '뇌파로 달리기' };
+$('modes').innerHTML = MODES.map(m => `<div class="mode ${m.cls}"><h3>${m.title}</h3>${GAMES.filter(g => g.mode === m.id).map(g => `<button class="tr${g.ic ? ' bhc' : ''}" data-g="${g.id}"${g.grad ? ` style="--g:${g.grad.split(',')[0]};--g2:${g.grad.split(',')[1]}"` : ''}>${g.ic ? `<i>${g.ic}</i>` : ''}<b>${g.name}</b><span>${BH_SHORT[g.id] || g.desc}</span></button>`).join('')}</div>`).join('');
 $('modes').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) startSession(b.dataset.g); });
 
 /* ================= 세션 ================= */
 let sess = null;
 function startSession(id) {
   const g = GAMES.find(x => x.id === id);
-  if (g.needSignal && src === 'none') { toast('Muse 연결 또는 데모 모드를 먼저 켜세요'); return; }
+  if (g.needSignal && src === 'none') { toast('Muse를 먼저 연결하세요'); return; }
   if (CFG.sound) { try { ac(); } catch (e) {} }
-  let cfgBak = null; if (g.mode === 'bh') { cfgBak = {}; for (const [k, v] of Object.entries(tm().cfg)) { cfgBak[k] = CFG[k]; CFG[k] = v; } }
+  let cfgBak = null; if (g.mode === 'bh') { cfgBak = {}; for (const [k, v] of Object.entries(tm().cfg)) { cfgBak[k] = CFG[k]; CFG[k] = v; } if (CFG.autoThr) { cfgBak.thrMode = CFG.thrMode; CFG.thrMode = 1; } }
+  cfgHeld = cfgBak;
   const ctl = new ThrCtl(); ctl.reset(g.adaptVal ? g.adaptVal() : (g.metric ? M[g.metric] : 50));
-  sess = { cfgBak, tmode: TMODE, g, ctl, t: 0, dur: g.dur ? g.dur() : CFG.sessionMin * 60, rewardT: 0, sumV: 0, nV: 0, artT: 0, rewarding: false, done: false, dings: 0, fbN: 0, wasRew: false };
+  sess = { cfgBak, tmode: TMODE, g, ctl, t: 0, dur: g.dur ? g.dur() : CFG.sessionMin * 60, rewardT: 0, sumV: 0, nV: 0, artT: 0, rewarding: false, done: false, relief: 0, dings: 0, fbN: 0, wasRew: false };
   lastFbT = -1e9;
   dbgReset();
   g.init(sess);
   if (FB_IDS.includes(g.id)) fbStart();
-  $('menu').style.display = 'none'; $('calCard').style.display = 'none'; $('stageWrap').classList.add('show'); $('overlay').classList.remove('show');
+  $('menu').style.display = 'none'; $('calCard').style.display = 'none'; $('stageWrap').classList.add('show'); $('overlay').classList.remove('show'); fitTraining(); $('btnYt').style.display = id === 'bhBasic' ? '' : 'none';
   sndLabel(); $('hudName').textContent = g.name; $('hudLbl').textContent = g.hudLbl || '';
   $('brCtl').classList.toggle('show', g.id === 'bhBreath'); $('brSec').textContent = CFG.bhBreathSec; $('tmMin').textContent = Math.round(sess.dur / 60);
 }
+// 훈련 화면일 때만 한 화면 고정 레이아웃
+function fitTraining() {
+  const on = !!sess && view === 'train';
+  document.body.classList.toggle('training', on);
+  if (on) scrollTo(0, 0);
+  updateMini();
+}
 function endSession(abort) {
+  ytClose();
   const s = sess; if (!s || s.done) return; s.done = true;
   if (s.g.end) s.g.end();
-  if (s.cfgBak) { Object.assign(CFG, s.cfgBak); s.cfgBak = null; }
+  const thrMode = +CFG.thrMode;
+  if (s.cfgBak) { Object.assign(CFG, s.cfgBak); s.cfgBak = null; cfgHeld = null; }
   fbStop();
   if (abort) { closeStage(); return; }
   const score = s.g.score(s), lines = s.g.summary(s);
@@ -1973,21 +2242,75 @@ function endSession(abort) {
   if (s.g.reward !== undefined && s.g.metric && !['attention', 'memory'].includes(s.g.id)) extra.push(`보상 구간 비율 ${rp.toFixed(0)}%`);
   if (avg != null) extra.push(`평균 ${s.g.hudLbl} 지표 ${avg.toFixed(0)}`);
   if (ADAPT_IDS.includes(s.g.id)) {
-    const c = s.ctl, m = +CFG.thrMode;
+    const c = s.ctl, m = thrMode;
     extra.push(m === 2 ? `래칫 임계: 시작 ${Math.round(c.thr0)} → 최종 ${Math.round(c.thr)}점 (최고 ${Math.round(c.max)}) · 띵(레벨업) ${c.up}회 · 임계 하향 ${c.down}회`
       : m === 1 ? `백분위 임계: 시작 ${Math.round(c.thr0)} → 최종 ${Math.round(c.thr)}점 (목표 보상 ${CFG.targetRate}%, 실제 ${rp.toFixed(0)}%)` : `고정 임계 ${CFG.rewardPct}점`);
   }
   if (src !== 'none') extra.push(`움직임 노이즈 ${ap.toFixed(0)}% (낮을수록 좋음)`);
   const rec = { ts: Date.now(), id: s.g.id, name: s.g.name, score, dur: Math.round(s.t), rp: Math.round(rp), avg: avg == null ? null : Math.round(avg), src };
-  if (s.t >= 5) { const recs = loadRecs(); recs.unshift(rec); store.set('mt_recs', JSON.stringify(recs.slice(0, 200))); }
+  const full = s.t >= s.dur - .01;
+  if (!full) extra.push('중간에 종료해서 기록에는 남기지 않았습니다');
+  if (full) { const recs = loadRecs(); recs.unshift(rec); store.set('mt_recs', JSON.stringify(recs.slice(0, 200))); }
   $('ovBox').innerHTML = `<h3>${s.g.name} 훈련 완료</h3><div class="score">${score}<span style="font-size:14px;color:var(--mute)"> 점</span></div><ul style="margin:0 0 14px;padding-left:18px">${[...lines, ...extra].map(x => `<li>${x}</li>`).join('')}</ul><button id="ovBack">확인</button><div style="margin-top:8px;font-size:11px;color:var(--mute)">바깥 화면을 누르거나 ESC로도 닫을 수 있어요</div>`;
   $('overlay').classList.add('show'); s.endAt = performance.now();
   $('ovBack').onclick = closeStage;
 }
+/* ---------- 유튜브 영상 레이어 (기본 훈련) ---------- */
+function ytId(u) { const m = String(u || '').trim().match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/) || String(u || '').trim().match(/^([\w-]{11})$/); return m ? m[1] : null; }
+let yt = null, ytTimer = 0, ytApi = null, ytDrag = null;
+const ytLand = matchMedia('(orientation: landscape)'), ytTouch = matchMedia('(pointer: coarse)').matches;
+document.body.classList.toggle('ytTouch', ytTouch);
+function ytLoad() {
+  return ytApi || (ytApi = new Promise((ok, no) => {
+    if (window.YT && YT.Player) return ok();
+    window.onYouTubeIframeAPIReady = ok; const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api';
+    sc.onerror = () => { ytApi = null; sc.remove(); no(); }; document.head.appendChild(sc);
+  }));
+}
+function ytPlace() { const l = $('ytLayer'); l.style.top = stage.offsetTop + 'px'; l.style.height = stage.offsetHeight + 'px'; }
+const ytFmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+function ytPaint(frac) {
+  const d = yt && yt.ready ? yt.p.getDuration() : 0, t = frac != null ? frac * d : d ? yt.p.getCurrentTime() : 0, pct = d ? clamp(t / d, 0, 1) * 100 : 0;
+  $('ytSeek').querySelector('i').style.width = $('ytSeek').querySelector('u').style.left = pct + '%';
+  $('ytTime').textContent = ytFmt(t) + ' / ' + ytFmt(d);
+  $('ytPlay').textContent = yt && yt.ready && yt.p.getPlayerState() === 1 ? '⏸' : '▶';
+}
+async function ytOpen() {
+  const id = ytId(CFG.ytUrl); if (!id) { toast('설정 탭에서 유튜브 링크를 먼저 넣어 주세요'); return; }
+  $('ytBox').innerHTML = '<div id="ytTarget"></div>'; const me = yt = { ready: false, p: null };
+  $('ytLayer').classList.add('show'); ytPlace(); ytPaint();
+  try { await ytLoad(); } catch (e) { toast('유튜브를 불러오지 못했습니다'); ytClose(); return; }
+  if (yt !== me) return;
+  me.p = new YT.Player('ytTarget', { videoId: id, playerVars: { autoplay: 1, controls: 0, playsinline: 1, rel: 0, fs: 0, disablekb: 1 },
+    events: { onReady: () => { me.ready = true; me.p.playVideo(); }, onError: () => toast('이 영상은 여기서 재생할 수 없습니다') } });
+  clearInterval(ytTimer); ytTimer = setInterval(() => { if (!ytDrag) ytPaint(); }, 250);
+}
+function ytFull(on) {
+  const l = $('ytLayer'); l.classList.toggle('full', on); $('ytFull').textContent = on ? '🗗' : '⛶'; $('ytFull').title = on ? '축소' : '전체화면';
+  try { if (on && l.requestFullscreen && !document.fullscreenElement) l.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {}
+}
+function ytClose() {
+  if (!yt) return; ytFull(false); clearInterval(ytTimer); try { if (yt.p) yt.p.destroy(); } catch (e) {} yt = null; ytDrag = null; $('ytBox').innerHTML = ''; $('ytLayer').classList.remove('show');
+}
+function ytToggle() { if (!yt || !yt.ready) return; if (yt.p.getPlayerState() === 1) yt.p.pauseVideo(); else yt.p.playVideo(); setTimeout(ytPaint, 100); }
+function ytFrac(e) {
+  const el = $('ytSeek'), r = el.getBoundingClientRect(), turned = r.height > r.width;   // 세로에서 돌려 보여줄 때는 화면의 위→아래가 진행 방향
+  return clamp(turned ? (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width, 0, 1);
+}
+$('ytSeek').onpointerdown = e => { if (!yt || !yt.ready) return; e.preventDefault(); try { $('ytSeek').setPointerCapture(e.pointerId); } catch (err) {} ytDrag = ytFrac(e); ytPaint(ytDrag); };
+$('ytSeek').onpointermove = e => { if (ytDrag == null) return; ytDrag = ytFrac(e); ytPaint(ytDrag); };
+$('ytSeek').onpointerup = $('ytSeek').onpointercancel = () => { if (ytDrag == null) return; if (yt && yt.ready) yt.p.seekTo(ytDrag * yt.p.getDuration(), true); ytDrag = null; };
+$('btnYt').onclick = () => { if (yt) ytClose(); else ytOpen(); };
+$('ytClose').onclick = ytClose; $('ytPlay').onclick = ytToggle; $('ytTap').onclick = ytToggle;
+$('ytFull').onclick = () => ytFull(!$('ytLayer').classList.contains('full'));
+ytLand.addEventListener('change', () => { if (yt && ytTouch) ytFull(ytLand.matches); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('ytLayer').classList.contains('full') && yt) ytFull(false); });
+addEventListener('resize', () => { if (yt) ytPlace(); });
 function closeStage() {
-  fbStop();
+  ytClose(); fbStop();
+  if (sess && sess.cfgBak) { Object.assign(CFG, sess.cfgBak); sess.cfgBak = null; cfgHeld = null; }
   if (sess && !sess.done) { sess.done = true; if (sess.g.end) sess.g.end(); }
-  sess = null; monKey = ''; dbgReset(); $('brCtl').classList.remove('show'); $('stageWrap').classList.remove('show'); $('overlay').classList.remove('show'); $('menu').style.display = ''; $('calCard').style.display = '';
+  sess = null; fitTraining(); monKey = ''; dbgReset(); $('brCtl').classList.remove('show'); $('stageWrap').classList.remove('show'); $('overlay').classList.remove('show'); $('menu').style.display = ''; $('calCard').style.display = '';
 }
 document.addEventListener('pointerdown', e => { if (sess && sess.done && $('overlay').classList.contains('show') && performance.now() - (sess.endAt || 0) > 500 && !e.target.closest('#ovBox')) closeStage(); });
 function sndLabel() { $('btnSnd').textContent = CFG.sound ? '🔊' : '🔇'; }
@@ -1996,6 +2319,15 @@ $('btnSnd').onclick = () => {
   if (!CFG.sound) fbStop(); else if (sess && !sess.done && FB_IDS.includes(sess.g.id)) { ac(); fbStart(); }
   toast(CFG.sound ? '소리 켜짐' : '소리 꺼짐'); buildSettings();
 };
+// 게이지 접기/펼치기 (선택은 저장)
+function gatesLabel() {
+  const fold = store.get('mt_fold') === '1';
+  $('gates').classList.toggle('fold', fold);
+  $('btnGates').textContent = fold ? '게이지 ▸' : '게이지 ▾';
+  $('btnGates').setAttribute('aria-expanded', String(!fold));
+}
+$('btnGates').onclick = () => { store.set('mt_fold', store.get('mt_fold') === '1' ? '0' : '1'); gatesLabel(); };
+gatesLabel();
 $('btnQuit').onclick = () => { if (sess && !sess.done) endSession(false); };   // 팝업 없이 바로 결과 화면
 const setBreathSec = d => { CFG.bhBreathSec = clamp(Math.round(CFG.bhBreathSec + d), 2, 10); saveCfg(); $('brSec').textContent = CFG.bhBreathSec; buildSettings(); };
 const setSessMin = d => {   // 훈련 시간도 화면에서 바로 변경 (이미 지난 시간 아래로는 못 내림)
@@ -2004,9 +2336,59 @@ const setSessMin = d => {   // 훈련 시간도 화면에서 바로 변경 (이�
 };
 $('tmDn').onclick = () => setSessMin(-1); $('tmUp').onclick = () => setSessMin(1);
 $('brDn').onclick = () => setBreathSec(-1); $('brUp').onclick = () => setBreathSec(1);
+// 현재 모드, 판정값/임계, 세타·고베타/억제 한도를 막대와 숫자로 표시
+function drawGates(s, g, hd) {
+  const bh = g.mode === 'bh', on = src !== 'none' && M.live;
+  $('hudMode').textContent = bh ? `${tm().ic} ${tm().n} 모드` : '';
+  $('hudVal').textContent = (on ? Math.round(hd.v) : '-') + (hd.thr == null ? '' : ` / 임계 ${Math.round(hd.thr)} 이상`);
+  const gate = (id, v, used) => {
+    $('gate' + id[0].toUpperCase() + id[1]).style.display = bh ? '' : 'none';
+    const lim = LIM(id), over = on && used && v > lim;
+    $(id + 'Bar').style.width = (on ? clamp(v, 0, 100) : 0) + '%';
+    $(id + 'Bar').style.background = !used ? '#4a5365' : over ? 'var(--bad)' : 'var(--ok)';
+    $(id + 'Lim').style.display = used ? 'block' : 'none';
+    if (used) $(id + 'Lim').style.left = lim + '%';
+    $(id + 'Val').textContent = (on ? Math.round(v) : '-') + (used ? ` / 한도 ${lim}${s.lim ? '(자동)' : ''} ${over ? '초과!' : '이하'}` : ' · 억제 안 함');
+    $(id + 'Val').style.color = over ? 'var(--bad)' : '';
+  };
+  const side = (id, v, used) => {
+    $('gate' + id[0].toUpperCase() + id.slice(1)).style.display = bh ? '' : 'none';
+    $(id + 'Bar').style.width = (on ? clamp(v, 0, 100) : 0) + '%';
+    $(id + 'Bar').style.background = !used ? '#4a5365' : on && hd.thr != null && v >= hd.thr ? 'var(--ok)' : 'var(--pri)';
+    $(id + 'Thr').style.display = used && hd.thr != null ? 'block' : 'none';
+    $(id + 'Thr').style.left = (hd.thr || 0) + '%';
+    $(id + 'Val').textContent = (on ? Math.round(v) : '-') + (used ? '' : ' · 판정에 안 씀');
+  };
+  side('smr', M.smr, TMODE === 'attn' && +CFG.smrMode !== 2);
+  side('lb', M.lb, TMODE === 'attn' && +CFG.smrMode !== 1);
+  gate('th', M.th, TMODE === 'attn');
+  gate('hb', M.hb, TMODE !== 'rest');
+}
+// 억제 한도: 최근 60초의 80%가 통과하는 값(모드 기본값보다 엄격해지지 않음, 최대 90).
+// 6초 넘게 피드백이 없으면 초당 4점씩 문턱을 낮추고(relief), 피드백이 오면 절반으로 되돌림.
+function autoTune(s, dt, valid) {
+  if (s.g.mode !== 'bh' || !s.cfgBak || !CFG.autoThr) return;
+  if (!s.lim) { s.lim = { th: CFG.inhibitPct, hb: CFG.inhibitPct }; s.hist = { th: [], hb: [] }; s.hacc = 0; s.quiet = 0; s.seenFb = 0; }
+  if (s.fbN !== s.seenFb) { s.seenFb = s.fbN; s.quiet = 0; s.relief *= 0.5; }
+  if (!valid) return;
+  const top = Math.min(92, modeAdapt() - 2);   // 지금 상태는 계속 보상되도록 판정값보다 2점 아래
+  if (top > s.ctl.thr - s.relief) { const now = s.ctl.thr - s.relief; s.ctl.thr = now + (top - now) * Math.min(1, dt * 6); s.relief = 0; s.ctl.max = Math.max(s.ctl.max, s.ctl.thr); }
+  s.quiet += dt;
+  if (s.quiet > 6) s.relief = Math.min(40, s.relief + 4 * dt);
+  s.hacc += dt;
+  const sample = s.hacc >= .25; if (sample) s.hacc = 0;
+  for (const k of ['th', 'hb']) {
+    const h = s.hist[k];
+    if (sample) { h.push(M[k]); if (h.length > 240) h.shift(); }
+    if (h.length < 40) continue;
+    const want = clamp(h.slice().sort((a, b) => a - b)[Math.floor(.8 * (h.length - 1))], CFG.inhibitPct, 90);
+    s.lim[k] += (want - s.lim[k]) * (1 - Math.exp(-dt / 5));
+  }
+}
 function tickSession(dt) {
   const s = sess, g = s.g; s.t += dt;
   const sig = src !== 'none' && M.live && !M.art;
+  autoTune(s, dt, sig && M.ready);
   s.rewarding = sig && !!g.reward(s);
   if (s.rewarding) s.rewardT += dt;
   if (g.metric && src !== 'none' && M.live) { s.sumV += g.val ? g.val() : M[g.metric]; s.nV++; }
@@ -2031,7 +2413,8 @@ function tickSession(dt) {
   $('hudThr').style.display = hd.thr == null ? 'none' : 'block'; $('hudThr').style.left = (hd.thr || 0) + '%';
   $('hudBar').style.width = clamp(src === 'none' ? 0 : hd.v, 0, 100) + '%';
   $('hudBar').style.background = s.rewarding ? 'var(--ok)' : 'var(--pri)';
-  $('hudLbl').textContent = (g.hudLbl || '') + ' ' + (src === 'none' ? '(신호 없음)' : hd.lbl) + (ADAPT_IDS.includes(g.id) ? ' · 임계 ' + Math.round(s.ctl.thr) : '');
+  $('hudLbl').textContent = (g.hudLbl || '') + ' ' + (src === 'none' ? '(신호 없음)' : hd.lbl) + (ADAPT_IDS.includes(g.id) ? ' · 임계 ' + Math.round(g.mode === 'bh' ? hd.thr : s.ctl.thr) : '');
+  drawGates(s, g, hd);
   const rem = Math.max(0, s.dur - s.t); $('hudTime').textContent = Math.floor(rem / 60) + ':' + String(Math.floor(rem % 60)).padStart(2, '0');
   $('hudScore').textContent = g.score(s);
   $('hudArt').classList.toggle('show', src !== 'none' && M.art);
@@ -2047,7 +2430,7 @@ let lastWheel = 0;
 stage.addEventListener('wheel', e => { if (sess && !sess.done && sess.g.onRight) { e.preventDefault(); const n = performance.now(); if (n - lastWheel > 160) { lastWheel = n; rotAt(e); } } }, { passive: false });
 stage.addEventListener('pointerdown', e => { if (e.button === 2 || (e.button === 0 && e.ctrlKey)) { e.preventDefault(); rotAt(e); return; } if (e.button || !sess || sess.done || !sess.g.onPointer) return; const r = stage.getBoundingClientRect(); sess.g.onPointer(e.clientX - r.left, e.clientY - r.top, r.width, r.height); });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (sess && !sess.done) { e.preventDefault(); endSession(false); } else if (sess && $('overlay').classList.contains('show')) closeStage(); return; } if (sess && !sess.done && sess.g.onKey && e.code === 'Space') { e.preventDefault(); sess.g.onKey(e); } });
+  if (e.key === 'Escape') { if (yt) { e.preventDefault(); if ($('ytLayer').classList.contains('full')) ytFull(false); else ytClose(); } else if (sess && !sess.done) { e.preventDefault(); endSession(false); } else if (sess && $('overlay').classList.contains('show')) closeStage(); return; } if (sess && !sess.done && sess.g.onKey && e.code === 'Space') { e.preventDefault(); sess.g.onKey(e); } });
 
 /* ================= 설정 UI ================= */
 function buildSettings() {
@@ -2055,24 +2438,136 @@ function buildSettings() {
   $('settings').innerHTML = groups.map(g => `<div class="card sgroup"><h2>${g}</h2>${SCHEMA.filter(s => s.g === g).map(s => {
     let inp;
     if (s.t === 'btn') inp = `<button class="sec" data-act="${s.k}">${s.bl || '▶ 미리듣기'}</button>`;
+    else if (s.t === 'voices') return `<div style="padding:8px 0"><div>${s.l}<small style="display:block;color:var(--mute)">▶ 로 들어 보고 "선택"을 누르세요. API 키를 넣으면 Google의 한국어 음성 전체가 나옵니다.</small></div><div id="voiceList"></div></div>`;
+    else if (s.t === 'area') return `<div style="padding:8px 0;border-bottom:1px solid #1f2530;font-size:13px">${s.l}<small style="display:block;color:var(--mute);font-size:11px;margin:2px 0 6px">${s.h}</small><textarea data-k="${s.k}" rows="10" style="width:100%;background:#0e1218;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit;line-height:1.6;resize:vertical">${bhVerses().join('\n').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea></div>`;
     else if (s.t === 'txt') inp = `<input type="password" autocomplete="off" spellcheck="false" placeholder="API 키" data-k="${s.k}" value="${String(CFG[s.k] || '').replace(/"/g, '&quot;')}">`;
+    else if (s.t === 'url') inp = `<input type="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…" data-k="${s.k}" value="${String(CFG[s.k] || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" style="width:100%;min-width:0">`;
     else if (s.t === 'sel') inp = `<select data-k="${s.k}">${s.o.map(([v, l]) => `<option value="${v}" ${String(CFG[s.k]) === String(v) ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
     else if (s.t === 'chk') inp = `<input type="checkbox" data-k="${s.k}" ${CFG[s.k] ? 'checked' : ''}>`;
     else inp = `<input type="number" data-k="${s.k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${CFG[s.k]}">`;
     return `<div class="srow"><div>${s.l}${s.h ? `<small>${s.h}</small>` : ''}</div>${inp}<span style="color:var(--mute)">${s.u || ''}</span></div>`;
   }).join('')}</div>`).join('');
+  renderVoices();
 }
+// Google 한국어 음성 목록: 키가 있으면 API에서 받아오고, 없거나 실패하면 기본 후보
+let voiceCache = { key: '', list: null };
+async function renderVoices() {
+  const s = SCHEMA.find(x => x.k === 'ttsVoice'), key = String(CFG.ttsKey || '').trim();
+  const draw = list => {
+    const box = $('voiceList'); if (!box) return;
+    box.innerHTML = list.map(([v, l]) => `<div style="display:flex;gap:8px;align-items:center;padding:4px 0"><button class="sec" data-vplay="${v}" style="padding:4px 12px">▶</button><span style="flex:1">${l}</span><button class="${v === CFG.ttsVoice ? '' : 'sec'}" data-vpick="${v}" style="padding:4px 12px">${v === CFG.ttsVoice ? '✓ 선택됨' : '선택'}</button></div>`).join('');
+    box.style.cssText = 'max-height:320px;overflow:auto;margin-top:6px';
+  };
+  draw(key && voiceCache.key === key && voiceCache.list ? voiceCache.list : s.o);
+  if (!key || voiceCache.key === key) return;
+  voiceCache = { key, list: null };
+  try {
+    const r = await fetch('https://texttospeech.googleapis.com/v1/voices?languageCode=ko-KR&key=' + encodeURIComponent(key));
+    const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || r.status);
+    const gender = { FEMALE: '여성', MALE: '남성' };
+    voiceCache.list = j.voices.filter(v => /^ko-KR-[\w-]+$/.test(v.name)).sort((x, y) => x.name.localeCompare(y.name))
+      .map(v => [v.name, v.name.replace('ko-KR-', '') + ' (' + (gender[v.ssmlGender] || '기타') + ')']);
+    if (String(CFG.ttsKey || '').trim() === key && voiceCache.list.length) draw(voiceCache.list);
+  } catch (e) { voiceCache = { key: '', list: null }; toast('Google 음성 목록 오류: ' + e.message); }
+}
+$('settings').addEventListener('click', e => {
+  const { vplay, vpick } = e.target.dataset;
+  if (vpick) { CFG.ttsVoice = vpick; saveCfg(); const top = $('voiceList').scrollTop; renderVoices(); $('voiceList').scrollTop = top; }
+  if (vplay) {
+    if (!String(CFG.ttsKey || '').trim()) { toast('먼저 Google Cloud TTS API 키를 입력하세요'); return; }
+    stopSpeech(); const tok = ttsTok;
+    gTTS('예수 그리스도께서 지금 나의 몸과 마음을 치료해 주십니다.', vplay)
+      .then(a => { if (tok !== ttsTok) return; ttsAudio = new Audio(a); ttsAudio.volume = Math.min(1, .3 + CFG.volume); return ttsAudio.play(); })
+      .catch(err => toast('미리듣기 실패: ' + err.message));
+  }
+});
 $('settings').addEventListener('change', e => {
   const k = e.target.dataset.k; if (!k) return; const s = SCHEMA.find(x => x.k === k);
   if (s.t === 'chk') CFG[k] = e.target.checked;
-  else if (s.t === 'txt') CFG[k] = e.target.value.trim();
+  else if (s.t === 'area') { CFG[k] = e.target.value.split('\n').map(x => x.trim()).filter(Boolean).join('\n'); e.target.value = bhVerses().join('\n'); }
+  else if (s.t === 'txt' || s.t === 'url') CFG[k] = e.target.value.trim();
   else if (s.t === 'sel') { const o = s.o.find(x => String(x[0]) === e.target.value); CFG[k] = o ? o[0] : s.d; }
   else { let v = parseFloat(e.target.value); if (isNaN(v)) v = s.d; v = clamp(v, s.min, s.max); CFG[k] = v; e.target.value = v; }
-  saveCfg(); if (k === 'mains') setMains();
+  saveCfg(); if (k === 'mains') setMains(); if (k === 'ttsKey') renderVoices();
 });
 $('settings').addEventListener('click', e => { if (e.target.dataset.act === 'ttsTest') { ac(); const wasSnd = CFG.sound; CFG.sound = true; speak('예수 그리스도께서 지금 나의 몸과 마음을 치료해 주십니다.'); CFG.sound = wasSnd; return; }
   if (e.target.dataset.act === 'preview') { ac(); playDing(CFG.dingSound, CFG.dingHz); setTimeout(() => playDing(CFG.dingSound, CFG.dingHz * (CFG.dingFollow ? 1.12 : 1)), 900); } });
 $('btnReset').onclick = () => { if (confirm('설정을 기본값으로 되돌릴까요?')) { CFG = { ...DEF }; saveCfg(); buildSettings(); setMains(); } };
+
+/* ================= 계정 · 클라우드 저장 ================= */
+let me = null, gsi = null, cloudAt = 0, cloudErr = '';
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+async function apiCall(path, method = 'GET', body) {
+  const r = await fetch('/api/' + path, { method, credentials: 'same-origin', headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error || r.status), { status: r.status }); return j;
+}
+const cloudValues = () => Object.fromEntries(CLOUD_KEYS.map(k => [k, lsGet(k)]));
+async function cloudPush() {
+  if (!me || !me.user) return;
+  const sent = cloudValues();
+  try { const r = await apiCall('settings', 'PUT', { values: sent }); cloudAt = r.ts; cloudErr = ''; if (JSON.stringify(sent) === JSON.stringify(cloudValues())) lsSet('mt_sync_dirty', null); }
+  catch (e) { cloudErr = '저장 실패: ' + e.message; if (e.status === 401) { me.user = null; setLock(); return; } }
+  renderAcct();
+}
+// 클라우드 값을 이 기기에 반영. 달라진 값이 있으면 화면을 다시 읽어 옵니다
+async function cloudPull() {
+  const { data } = await apiCall('settings');
+  if (!data) return cloudPush();
+  cloudAt = data.ts; cloudErr = '';
+  let changed = false; cloudApplying = true;
+  for (const k of CLOUD_KEYS) if (k in data.values && data.values[k] !== lsGet(k)) { lsSet(k, data.values[k]); changed = true; }
+  cloudApplying = false; lsSet('mt_sync_dirty', null);
+  if (changed && !sess) location.reload(); else renderAcct();
+}
+async function cloudSync(justLoggedIn) {
+  lsSet('mt_sync', '1');
+  await baseSync();
+  try { if (!justLoggedIn && lsGet('mt_sync_dirty') === '1') await cloudPush(); else await cloudPull(); }
+  catch (e) { cloudErr = '불러오기 실패: ' + e.message; renderAcct(); }
+}
+async function acctLogin(path, body) {
+  try { me.user = (await apiCall('login/' + path, 'POST', body)).user; setLock(); await cloudSync(true); }
+  catch (e) { toast(e.message); }
+}
+// 로그인 전에는 로그인 화면만 보이고 앱은 조작·자동 연결을 하지 않습니다
+let started = false;
+function setLock() {
+  const locked = !(me && me.user);
+  document.body.classList.toggle('locked', locked);
+  for (const el of document.body.children) if (el.id !== 'gate' && el.id !== 'toast') el.inert = locked;
+  renderAcct();
+  if (!locked && !started) { started = true; dispatchEvent(new Event('resize')); connectMuse(true); }   // 기억한 Muse에 자동 연결
+}
+function loginForm(box) {
+  if (!me) { box.innerHTML = '서버에 연결하지 못했습니다. 인터넷 연결을 확인하고 배포된 주소(https)에서 열어 주세요.<br><button id="gRetry" style="margin-top:12px">다시 시도</button>'; $('gRetry').onclick = acctInit; return; }
+  if (!me.google && !me.totp) { box.textContent = '로그인이 아직 설정되지 않았습니다. Cloudflare의 Variables and Secrets 에 TOTP_SECRET, 또는 GOOGLE_CLIENT_ID 와 ALLOWED_EMAIL 을 Secret 으로 등록한 뒤 새로고침하세요.'; return; }
+  box.innerHTML = `<div style="margin-bottom:12px;text-align:center">로그인해야 사용할 수 있습니다.</div>${me.google ? '<div id="gBtn" style="margin-bottom:12px;min-height:40px;display:flex;justify-content:center"></div>' : ''}${me.totp ? '<form id="totpForm" style="display:flex;gap:8px"><input id="totpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Authy 6자리 코드" style="flex:1;min-width:0;background:#0e1218;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px"><button>로그인</button></form>' : ''}`;
+  if (me.totp) $('totpForm').onsubmit = e => { e.preventDefault(); const code = $('totpCode').value.trim(); $('totpCode').value = ''; if (/^\d{6}$/.test(code)) acctLogin('totp', { code }); else toast('6자리 숫자를 입력하세요'); };
+  if (me.google) gsiButton();
+}
+function renderAcct() {
+  const box = $('acctBody'), gate = $('gateBody');
+  if (!me || !me.user) { box.textContent = '로그인이 필요합니다'; loginForm(gate); return; }
+  box.innerHTML = `<div><b id="acctUser"></b> 로 로그인됨</div><div style="margin:4px 0 8px">설정·기준선을 Cloudflare에 자동 저장합니다${cloudAt ? ' · 마지막 저장 ' + new Date(cloudAt).toLocaleString('ko-KR') : ''}${cloudErr ? '<br><span style="color:#ff9aa9">' + cloudErr.replace(/</g, '&lt;') + '</span>' : ''}</div><button class="sec" id="acctOut">로그아웃</button>`;
+  $('acctUser').textContent = me.user;
+  $('acctOut').onclick = async () => { try { await apiCall('logout', 'POST', {}); } catch (e) { toast('로그아웃 실패: ' + e.message); return; } lsSet('mt_sync', null); lsSet('mt_sync_dirty', null); location.reload(); };
+}
+function gsiButton() {
+  gsi = gsi || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.onload = ok; sc.onerror = () => { gsi = null; sc.remove(); no(); }; document.head.appendChild(sc); });
+  gsi.then(() => {
+    const el = $('gBtn'); if (!el) return;
+    google.accounts.id.initialize({ client_id: me.google, callback: r => acctLogin('google', { credential: r.credential }) });
+    el.innerHTML = ''; google.accounts.id.renderButton(el, { theme: 'filled_blue', size: 'large', locale: 'ko' });
+  }).catch(() => toast('Google 로그인 스크립트를 불러오지 못했습니다'));
+}
+async function acctInit() {
+  try { me = await apiCall('me'); } catch (e) { me = null; setLock(); return; }
+  setLock(); if (me.user) cloudSync(false);
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => { if (b.dataset.v === 'set') renderAcct(); }));
+addEventListener('online', () => { if (lsGet('mt_sync_dirty') === '1') cloudPush(); });
+setLock(); $('gateBody').textContent = '로그인 상태를 확인하는 중…'; setTimeout(acctInit, 0);
 
 /* ================= 기록 ================= */
 function loadRecs() { try { return JSON.parse(store.get('mt_recs') || '[]'); } catch (e) { return []; } }
@@ -2127,7 +2622,7 @@ function drawDChart() {
   ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
   [0, 25, 50, 75, 100].forEach(g => { ctx.strokeStyle = '#1c232d'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L0, Y(g)); ctx.lineTo(w - R0, Y(g)); ctx.stroke(); ctx.fillStyle = '#6b7482'; ctx.fillText(g, L0 - 4, Y(g) + 3); });
   ctx.textAlign = 'left'; ctx.fillStyle = '#6b7482'; ctx.fillText('-3분', L0, h - 2); ctx.textAlign = 'right'; ctx.fillText('지금', w - R0, h - 2);
-  if (p.length < 2) { ctx.fillStyle = '#8a93a1'; ctx.textAlign = 'center'; ctx.fillText(src === 'none' ? '신호 없음 — Muse 연결 또는 데모 시작' : '수집 중…', w / 2, h / 2); return; }
+  if (p.length < 2) { ctx.fillStyle = '#8a93a1'; ctx.textAlign = 'center'; ctx.fillText(src === 'none' ? '신호 없음 — Muse를 연결하세요' : '수집 중…', w / 2, h / 2); return; }
   // 보상 중 배경
   ctx.fillStyle = 'rgba(128,237,153,.13)';
   for (let i = 0; i < p.length; i++) if (p[i].rew) { const x0 = X(i), x1 = X(Math.min(i + 1, p.length - 1)) + 0.5; ctx.fillRect(x0, T0, Math.max(1, x1 - x0), H); }
@@ -2195,16 +2690,9 @@ const EXN = 1024, EXDF = FS / EXN, EXK = Math.floor(60 / EXDF) + 1, EXCOLS = 90;
 const EXPAIRS = [[1, 2], [0, 3]];
 const EXI_DEF = { name: '', birth: '', sex: 'M', height: '', weight: '', blood: 'A', smoke: '안함', drink: '안함', hand: '오른손', sight: '-', symptom: '건강함', meds: '없음', examiner: '', center: 'Muse 뇌기능 검사' };
 let EXI = { ...EXI_DEF };
-try { Object.assign(EXI, JSON.parse(store.get('mt_exinfo') || '{}')); } catch (e) {}
+store.del('mt_exinfo');   // 피검자 정보는 더 이상 받지 않음
 const EXF = [['name', '이름', 'text'], ['birth', '생년월일', 'date'], ['sex', '성별', ['M', 'F']], ['height', '키 (cm)', 'number'], ['weight', '체중 (kg)', 'number'], ['blood', '혈액형', ['A', 'B', 'O', 'AB']],
   ['smoke', '흡연', ['안함', '함']], ['drink', '음주', ['안함', '함']], ['hand', '주로 쓰는 손', ['오른손', '왼손']], ['symptom', '증상', 'text', 1], ['meds', '복용약', 'text', 1], ['examiner', '측정자', 'text'], ['center', '센터/기관명', 'text']];
-function buildExForm() {
-  $('exForm').innerHTML = EXF.map(([k, l, t, w]) => `<label class="${w ? 'wide' : ''}">${l}` + (Array.isArray(t)
-    ? `<select data-i="${k}">${t.map(o => `<option ${EXI[k] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`
-    : `<input data-i="${k}" type="${t}" value="${String(EXI[k] ?? '').replace(/"/g, '&quot;')}">`) + '</label>').join('');
-}
-function exInfoRead() { document.querySelectorAll('#exForm [data-i]').forEach(e => { EXI[e.dataset.i] = e.value; }); store.set('mt_exinfo', JSON.stringify(EXI)); }
-$('exForm').addEventListener('change', exInfoRead);
 
 /* ---- 데이터 수집 ---- */
 function examNewAgg() {
@@ -2383,10 +2871,9 @@ const f1 = (v, d = 0) => (+v).toFixed(d);
 
 /* ---- 리포트 ---- */
 function rpHeader(R) {
-  const i = R.info, bd = i.birth ? i.birth.replace(/-/g, '.') + '.' : '-', ln = (a, b) => `<p><span>${a}</span><b style="font-weight:500">${b || '-'}</b></p>`;
-  return `<div class="rpHead"><div class="rpTitle">Muse 뇌기능 검사 결과리포트</div><div class="rpCenter">${i.center || ''}</div></div><div class="rpBar"><i></i></div>
-  <div class="rpInfo"><div>${ln('이름', i.name)}${ln('체중', i.weight ? i.weight + 'kg' : '')}</div><div>${ln('생년월일', bd)}${ln('키', i.height ? i.height + 'cm' : '')}</div><div>${ln('성별', i.sex)}${ln('혈액형', i.blood)}</div><div>${ln('흡연', i.smoke)}${ln('음주', i.drink)}</div><div>${ln('측정일', exDate(R.ts))}${ln('시력', (i.sight || '-') + ' | ' + (i.hand || ''))}</div></div>
-  <div class="rpInfo2"><div><span>증상</span><b style="font-weight:500">${i.symptom || '-'}</b></div><div><span>복용약</span><b style="font-weight:500">${i.meds || '-'}</b></div></div>`;
+
+  return `<div class="rpHead"><div class="rpTitle">Muse 뇌기능 검사 결과리포트</div><div class="rpCenter">Muse 뇌기능 검사</div></div><div class="rpBar"><i></i></div>
+  <div class="rpInfo2"><div><span>측정일</span><b style="font-weight:500">${exDate(R.ts)}</b></div></div>`;
 }
 function rpSpecPanel(title, ph) {
   const bandsRow = (arr, vmax, kind) => EXB.map((b, bi) => {
@@ -2428,8 +2915,8 @@ function rpRows(R) {
   </div>`;
 }
 function rpFoot(R, n) {
-  const i = R.info, fn = `${i.name || '무명'}_${exDate(R.ts).replace(/[. :]/g, '')}.muse`;
-  return (n === 1 ? `<div class="rpFoot"><div class="a">측정자</div><div class="b">${i.examiner || '-'}</div><div class="a">파일명</div><div class="b">${fn}</div></div>` : '') + `<div class="rpPg">- ${n} -</div>`;
+  const fn = `뇌기능검사_${exDate(R.ts).replace(/[. :]/g, '')}.muse`;
+  return (n === 1 ? `<div class="rpFoot"><div class="a">파일명</div><div class="b">${fn}</div></div>` : '') + `<div class="rpPg">- ${n} -</div>`;
 }
 function draw3D(cv, rowsAll, nClosed) {
   // 가로 = 시간(왼쪽 폐안 → 오른쪽 개안), 깊이 = 주파수(앞 45Hz → 뒤 1Hz), 높이 = 세기(µV)
@@ -2504,7 +2991,7 @@ const exLoad = () => { try { return JSON.parse(store.get('mt_exams') || '[]'); }
 function exPersist(R) { if (R.sample) return; const a = exLoad(), i = a.findIndex(x => x.ts === R.ts); if (i >= 0) a[i] = R; else a.unshift(R); store.set('mt_exams', JSON.stringify(a.slice(0, 8))); }
 function exRenderList() {
   const a = exLoad();
-  $('exList').innerHTML = a.length ? a.map((r, i) => `<div class="exItem"><span><b>${r.info.name || '이름 없음'}</b> · ${exDate(r.ts)}</span><button class="sec" data-ex="open" data-i="${i}">리포트 보기</button><button class="sec" data-ex="del" data-i="${i}">삭제</button></div>`).join('') : '<div class="note">저장된 검사가 없습니다. (최근 8건 보관, 이 기기 브라우저에만 저장)</div>';
+  $('exList').innerHTML = a.length ? a.map((r, i) => `<div class="exItem"><span><b>${exDate(r.ts)}</b></span><button class="sec" data-ex="open" data-i="${i}">리포트 보기</button><button class="sec" data-ex="del" data-i="${i}">삭제</button></div>`).join('') : '<div class="note">저장된 검사가 없습니다. (최근 8건 보관, 이 기기 브라우저에만 저장)</div>';
 }
 $('exList').addEventListener('click', e => {
   const b = e.target.closest('button[data-ex]'); if (!b) return; const a = exLoad(), i = +b.dataset.i;
@@ -2534,9 +3021,9 @@ function examTick() {
   examUI();
 }
 function examStart() {
-  if (src === 'none' || !M.live) { toast('Muse 또는 데모 모드를 먼저 켜세요'); return; }
+  if (src === 'none' || !M.live) { toast('Muse를 먼저 연결하세요'); return; }
   if (sess && !sess.done) { toast('진행 중인 훈련을 먼저 종료하세요'); return; }
-  if (EXR) return; exInfoRead(); const sec = +CFG.examSec;
+  if (EXR) return; const sec = +CFG.examSec;
   EXR = { agg: examNewAgg(), pi: 0, t0: performance.now(), useTP: !!CFG.useTP, info: { ...EXI }, ts: Date.now(),
     phases: [{ id: 'closed', name: '폐안', sec, msg: '눈을 감고 편안히 가만히 있으세요' }, { id: 'open', name: '개안', sec, msg: '눈을 뜨고 정면의 한 점을 바라보세요 (깜빡임은 괜찮아요)' }] };
   EXR.timer = setInterval(examTick, 1000); $('exRun').classList.add('show'); $('exStart').disabled = true; tone(660, .3, .25); examUI();
@@ -2549,17 +3036,24 @@ function examFinish() {
 }
 $('exStart').onclick = examStart; $('exCancel').onclick = () => { examStop(); toast('검사를 취소했습니다'); };
 $('exSecLbl').textContent = CFG.examSec;
-buildExForm(); exRenderList();
+exRenderList();
 
 /* ================= 탭 / 헤더 / 루프 ================= */
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('act', x === b));
   document.querySelectorAll('section.view').forEach(v => v.classList.toggle('act', v.id === 'v-' + b.dataset.v));
-  view = b.dataset.v; if (view === 'hist') renderHist(); if (view === 'train') calLabel(); if (view === 'exam') { $('exSecLbl').textContent = CFG.examSec; exRenderList(); fitReport(); }
+  view = b.dataset.v; if (view !== 'train') ytClose(); fitTraining(); if (view === 'hist') renderHist(); if (view === 'train') calLabel(); if (view === 'exam') { $('exSecLbl').textContent = CFG.examSec; exRenderList(); fitReport(); }
 });
-$('btnConnect').onclick = connectMuse;
-$('btnDemo').onclick = () => { if (src === 'demo') { stopDemo(); clearBuffers(); setSource('none'); } else startDemo(); };
-$('btnDisc').onclick = () => disconnectMuse(false);
+$('btnConnect').onclick = e => {
+  if (src !== 'muse') { connectMuse(); return; }
+  e.stopPropagation();
+  const m = $('btMenu'), b = $('btnConnect');
+  m.style.top = (b.offsetTop + b.offsetHeight + 4) + 'px'; m.style.right = (b.offsetParent.clientWidth - b.offsetLeft - b.offsetWidth) + 'px';
+  m.classList.toggle('show');
+};
+$('btDisc').onclick = () => { $('btMenu').classList.remove('show'); store.set('mt_auto', '0'); disconnectMuse(false); };
+document.addEventListener('click', e => { if (!e.target.closest('#btMenu')) $('btMenu').classList.remove('show'); });
+
 window.addEventListener('beforeunload', () => { try { if (gatt && gatt.connected) gatt.disconnect(); } catch (e) {} });
 
 let last = performance.now();
