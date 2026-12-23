@@ -855,7 +855,25 @@ function decodeEEG(dv) {
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+/* 연결 진단: 끊기면 어느 단계에서, 얼마 만에, 데이터·배터리가 어땠는지 화면에 남긴다 */
+let diag = null, onDrop = null, onDropDev = null;
+const newDiag = () => ({ step: '기기 연결', t0: 0, pkts: 0, batt: null, ctrl: '' });
+function diagText(d) {
+  return '끊긴 단계: ' + d.step
+    + '\n연결 후 경과: ' + (d.t0 ? ((performance.now() - d.t0) / 1000).toFixed(1) + '초' : '연결 전')
+    + '\n받은 뇌파 패킷: ' + d.pkts
+    + '\n배터리: ' + (d.batt == null ? '확인 못 함' : Math.round(d.batt) + '%');
+}
+// 제어 채널 응답(상태 JSON 조각)에서 배터리(bp)를 읽는다. 첫 바이트는 글자 수
+function readStatus(d, dv) {
+  for (let i = 1; i <= dv.getUint8(0) && i < dv.byteLength; i++) d.ctrl += String.fromCharCode(dv.getUint8(i));
+  const m = d.ctrl.match(/"bp"\s*:\s*([\d.]+)\s*[,}]/);
+  if (m) { d.batt = +m[1]; setBatt(d.batt); d.ctrl = ''; }
+  else if (d.ctrl.length > 2000) d.ctrl = '';
+}
+
 async function disconnectMuse(silent) {
+  museDev = null;   // 직접 끊는 경우에는 끊김 알림을 띄우지 않는다
   try { if (ctrlChar) await send('h'); } catch (e) {}
   try { if (gatt && gatt.connected) gatt.disconnect(); } catch (e) {}
   gatt = null; ctrlChar = null;
@@ -891,7 +909,7 @@ async function connectMuse(auto) {
     alert(ios ? 'iPhone/iPad의 Safari·Chrome은 Web Bluetooth를 지원하지 않아 Muse에 직접 연결할 수 없습니다.\n\n· 앱스토어의 "Bluefy" 브라우저로 이 주소를 열면 연결됩니다.\n· 또는 Android Chrome / 데스크톱 Chrome을 사용하세요.'
       : '이 브라우저는 Web Bluetooth를 지원하지 않습니다. Android/데스크톱 Chrome에서 https 주소로 열어주세요.');
     return; }
-  connecting = true; $('btnConnect').disabled = true;
+  connecting = true; $('btnConnect').disabled = true; diag = null;
   try {
     $('statusTxt').textContent = '기기 검색 중…';
     // 이전 Muse 연결이 남아 있으면 먼저 정리 (데모는 새 연결이 성공할 때까지 유지)
@@ -901,38 +919,51 @@ async function connectMuse(auto) {
     if (!dev && auto) { setSource(src); return; }
     if (!dev) dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [MSVC] }] });
     museDev = dev;
-    dev.addEventListener('gattserverdisconnected', () => {
-      if (src === 'muse' && museDev === dev) { setSource('none', '연결이 끊어졌습니다'); toast('Muse 연결이 끊어졌습니다'); }
-    });
+    const d = diag = newDiag();
+    if (onDrop) onDropDev.removeEventListener('gattserverdisconnected', onDrop);   // 재연결 때 알림이 겹치지 않게
+    onDropDev = dev;
+    onDrop = () => {
+      if (museDev !== dev || connecting || src !== 'muse') return;   // 연결 도중 끊김은 아래 catch 에서 알림
+      d.step = '데이터 수신 중'; setSource('none', '연결이 끊어졌습니다'); alert('Muse 연결이 끊어졌습니다\n\n' + diagText(d));
+    };
+    dev.addEventListener('gattserverdisconnected', onDrop);
     $('statusTxt').textContent = '연결 중…';
     let g = null;
     for (let i = 0; i < 3 && !g; i++) { try { g = await dev.gatt.connect(); } catch (e) { if (i === 2) throw e; await sleep(600); } }
-    gatt = g;
+    gatt = g; d.t0 = performance.now(); d.step = '서비스 찾기';
     const svc = await gatt.getPrimaryService(MSVC);
     ctrlChar = await svc.getCharacteristic(U_CTRL);
+    ctrlChar.addEventListener('characteristicvaluechanged', e => readStatus(d, e.target.value));
+    d.step = '제어 채널 구독';
     await ctrlChar.startNotifications();
     // 여기서부터 실제 신호로 전환
     stopDemo(); clearBuffers();
     setSource('muse', 'Muse 연결됨: ' + (dev.name || ''));
     for (let i = 0; i < 4; i++) {
       const c = await svc.getCharacteristic(U_EEG[i]);
-      c.addEventListener('characteristicvaluechanged', e => { if (src === 'muse') pushSamples(i, decodeEEG(e.target.value)); });
+      c.addEventListener('characteristicvaluechanged', e => { if (src === 'muse') { d.pkts++; pushSamples(i, decodeEEG(e.target.value)); } });
+      d.step = '뇌파 채널 ' + (i + 1) + ' 구독';
       await c.startNotifications();
     }
     try {
       const t = await svc.getCharacteristic(U_TELE);
-      t.addEventListener('characteristicvaluechanged', e => { setBatt(e.target.value.getUint16(2) / 512); });
+      t.addEventListener('characteristicvaluechanged', e => { d.batt = e.target.value.getUint16(2) / 512; setBatt(d.batt); });
+      d.step = '배터리 채널 구독';
       await t.startNotifications();
     } catch (e) {}
-    await send('h'); await send('p21'); await send('s'); await send('d');
+    for (const c of ['h', 'p21', 's', 'd']) { d.step = '명령 전송(' + c + ')'; await send(c); }
+    // 시작 명령 직후에 끊긴 경우도 잡는다
+    if (!dev.gatt.connected) throw new Error('GATT disconnected');
     store.set('mt_auto', '1');
     toast('Muse 연결 완료');
   } catch (err) {
     console.error(err);
     const cancelled = err && err.name === 'NotFoundError';
-    toast(cancelled ? '기기 선택이 취소되었습니다' : '연결 실패: ' + err.message);
+    const info = !cancelled && diag && diag.t0 ? diagText(diag) : '';   // 기기에 한 번 붙은 뒤의 실패만 상세 표시
     if (src === 'muse') { await disconnectMuse(false); }
     else setSource(src);
+    if (info) alert('Muse 연결 실패: ' + err.message + '\n\n' + info);
+    else toast(cancelled ? '기기 선택이 취소되었습니다' : '연결 실패: ' + err.message);
   } finally { connecting = false; $('btnConnect').disabled = false; }
 }
 
