@@ -17,7 +17,7 @@ Cloudflare Workers Builds를 이 저장소에 연결하면 `main` push마다 자
 설정 탭의 "브레인헬스 훈련"에서 시간·호흡·유리잔 단계 수·클릭 제한 시간 등을 바꿀 수 있습니다.
 
 ## 로그인 · 계정별 저장
-**로그인해야 앱을 쓸 수 있습니다.** Google 계정이 있으면 누구나 가입되며, 설정·훈련모드·기준선은 계정마다 따로 Durable Object(SQLite DB)에 저장됩니다. 훈련 기록·검사 기록은 서버에 올리지 않고 브라우저에 계정별로 보관합니다.
+**로그인해야 앱을 쓸 수 있습니다.** Google 계정이 있으면 누구나 가입되며, 설정·훈련모드는 계정마다 따로 Durable Object(SQLite DB)에 저장됩니다. 훈련 기록·검사 기록은 서버에 올리지 않고 브라우저에 계정별로 보관합니다.
 설정 탭에서 인증 앱(Authy 등)을 등록하면 이메일 + 6자리 코드로도 로그인할 수 있습니다.
 
 Cloudflare → eeg-training → Settings → Variables and Secrets 에 필요한 값:

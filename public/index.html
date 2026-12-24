@@ -297,7 +297,7 @@
   /* 훈련 중: 페이지 스크롤 없이 화면에 맞춤 */
   body.training { height:100vh; height:100dvh; overflow:hidden; display:flex; flex-direction:column; overscroll-behavior:none; }
   body.training > header, body.training #topBar { flex:none; }
-  body.training footer, body.training #calCard { display:none; }
+  body.training footer { display:none; }
   body.training #v-train { flex:1 1 0; min-height:0; display:flex; flex-direction:column; padding-top:6px; padding-bottom:calc(8px + env(safe-area-inset-bottom)); }
   body.training #stageWrap { flex:1 1 0; min-height:0; display:flex; flex-direction:column; overflow-y:auto; }
   body.training .hud, body.training .gates { flex:none; }
@@ -387,7 +387,7 @@
     </div>
     <div>
       <div class="card">
-        <h2>뇌 지표 (0–100, 본인 기준선 대비)</h2>
+        <h2>뇌 지표 (0–100, 최근 평소 수준 대비)</h2>
         <div class="big">
           <div><b id="mFocus" style="color:#ffd166">-</b><span>집중</span></div>
           <div><b id="mRelax" style="color:#80ed99">-</b><span>이완</span></div>
@@ -402,7 +402,7 @@
       </div>
       <div class="card"><h2>대역별 상대 파워</h2><div id="bands"></div></div>
       <div class="card"><h2>SMR / 저베타 (이마 전극 근사)</h2><div id="smrRows"></div>
-        <div class="note">우 SMR(AF8) · 좌 저베타(AF7)는 높을수록, 세타·고베타(억제)는 낮을수록 좋습니다. 점수는 본인 기준선 대비 0–100.</div></div>
+        <div class="note">우 SMR(AF8) · 좌 저베타(AF7)는 높을수록, 세타·고베타(억제)는 낮을수록 좋습니다. 점수는 최근 평소 수준 대비 0–100.</div></div>
       <div class="card"><h2>채널 접촉 상태</h2><div id="quality"></div></div>
     </div>
   </div>
@@ -410,17 +410,6 @@
 
 <!-- ============ 훈련 ============ -->
 <section class="view" id="v-train">
-  <details class="card drop" id="calCard">
-    <summary><b>기준선</b><span id="calState">자동</span></summary>
-    <div class="chips">
-      <button id="btnCal">측정하기</button>
-      <button class="sec" id="btnCalClear">자동으로 되돌리기</button>
-    </div>
-    <div class="note">매번 잴 필요는 없습니다. 한 번 재면 저장되어 계속 쓰고(설정 탭에서 로그인하면 DB에 저장), 착용 상태나 컨디션이 많이 다르면 다시 재세요. 재지 않으면 최근 뇌파를 자동으로 기준 삼습니다. 측정할 때는 눈을 뜨고 가만히 앉으세요.</div>
-    <div id="calVals"></div>
-    <div class="bar" style="margin-top:8px;display:none" id="calBarWrap"><i id="calBar" style="background:var(--pri)"></i></div>
-  </details>
-
   <div id="menu">
     <div class="tmBar" id="tmBar"></div>
     <div class="modes" id="modes"></div>
@@ -543,11 +532,10 @@ const SCHEMA = [
   // 신호 처리
   { g:'신호 처리', k:'winN', l:'분석 창 길이', t:'sel', o:[[256,'1초 (빠름)'],[512,'2초 (권장)'],[1024,'4초 (정밀)']], d:512 },
   { g:'신호 처리', k:'mains', l:'전원 잡음 제거(노치 필터)', t:'sel', o:[[60,'60Hz (한국·미국)'],[50,'50Hz (유럽 등)'],[0,'끄기']], d:60, h:'접촉이 느슨하면 전원 배선 잡음이 크게 섞입니다. 해당 주파수를 제거하고 잡음 크기는 접촉 품질에 반영합니다' },
-  { g:'신호 처리', k:'useTP', l:'측두 전극(TP9·TP10) 사용', t:'chk', d:true, h:'귀 뒤 접촉이 나쁠 때(접촉 상태가 계속 "나쁨")는 끄고 이마 전극(AF7·AF8)만 쓰세요. 바꾼 뒤에는 기준선을 다시 측정하세요' },
+  { g:'신호 처리', k:'useTP', l:'측두 전극(TP9·TP10) 사용', t:'chk', d:true, h:'귀 뒤 접촉이 나쁠 때(접촉 상태가 계속 "나쁨")는 끄고 이마 전극(AF7·AF8)만 쓰세요.' },
   { g:'신호 처리', k:'artifactUv', l:'움직임(아티팩트) 임계', u:'µV', min:50, max:400, step:10, d:120, h:'이 값을 넘는 순간(눈 깜빡임·턱)은 지표 계산과 보상에서 제외' },
   { g:'신호 처리', k:'smoothSec', l:'지표 스무딩', u:'초', min:0.5, max:10, step:0.5, d:3, h:'클수록 부드럽지만 반응이 느림' },
-  { g:'신호 처리', k:'adaptTau', l:'적응형 기준선 시상수', u:'초', min:20, max:600, step:10, d:90, h:'기준선 측정을 안 했을 때 평소 수준을 따라가는 속도' },
-  { g:'신호 처리', k:'baseSec', l:'기준선 측정 시간', u:'초', min:10, max:120, step:5, d:30 },
+  { g:'신호 처리', k:'adaptTau', l:'평소 수준 추적 시간', u:'초', min:20, max:600, step:10, d:90, h:'점수 50의 기준이 되는 평소 수준을 따라가는 속도' },
   // 대역
   { g:'주파수 대역 (Hz)', k:'dLo', l:'델타 하한', u:'Hz', min:0.5, max:3, step:0.5, d:1 },
   { g:'주파수 대역 (Hz)', k:'tLo', l:'세타 시작 (델타 상한)', u:'Hz', min:3, max:6, step:0.5, d:4 },
@@ -568,7 +556,7 @@ const SCHEMA = [
   { g:'공통 훈련', k:'adaptWin', l:'관찰 구간 (백분위 방식)', u:'초', min:20, max:180, step:10, d:60, h:'길수록 임계가 천천히·안정적으로 움직입니다' },
   { g:'공통 훈련', k:'targetRate', l:'목표 보상 비율 (백분위 방식)', u:'%', min:40, max:90, step:5, d:65, h:'적응형 임계가 맞추려는 "보상받는 시간 비율" (일반적으로 60–70%)' },
   { g:'공통 훈련', k:'adaptSpeed', l:'임계 따라가는 속도 (백분위 방식)', u:'×', min:0.2, max:3, step:0.1, d:1, h:'작을수록 임계 변화가 느리고 부드럽습니다' },
-  { g:'공통 훈련', k:'gain', l:'감도', u:'×', min:0.5, max:2.5, step:0.1, d:1, h:'기준선 대비 변화를 점수로 환산하는 배율' },
+  { g:'공통 훈련', k:'gain', l:'감도', u:'×', min:0.5, max:2.5, step:0.1, d:1, h:'평소 수준 대비 변화를 점수로 환산하는 배율' },
   // 소리 피드백
   { g:'소리 피드백', k:'sound', l:'소리 피드백 켜기', t:'chk', d:true, h:'훈련 화면 상단의 🔊 버튼으로도 바로 끄고 켤 수 있습니다' },
   { g:'소리 피드백', k:'volume', l:'소리 크기', min:0, max:1, step:0.1, d:0.5 },
@@ -630,7 +618,7 @@ const TM_NAMES = { rest: '🌿 휴식', attn: '🎯 주의력', focus: '⚡ 집�
 const TM_FIELD = {   // [라벨, 단위, min, max, step, 도움말]
   rewardPct:     ['시작 임계 점수', '점', 30, 85, 1, '훈련 시작 시 임계(래칫이면 시작값이 현재 지표 기준으로 다시 잡힘). 높을수록 어려움'],
   smoothSec:     ['지표 스무딩', '초', .5, 10, .5, '클수록 부드럽지만 반응이 느림'],
-  gain:          ['감도', '×', .5, 2.5, .1, '기준선 대비 변화를 점수로 환산하는 배율'],
+  gain:          ['감도', '×', .5, 2.5, .1, '평소 수준 대비 변화를 점수로 환산하는 배율'],
   quietSec:      ['임계 낮추기 시작까지 (자동 조절)', '초', 3, 60, 1, '"자동 임계 조절"이 켜져 있을 때, 이 시간 동안 피드백이 없으면 임계를 낮추기 시작함 (클수록 임계가 오래 버팀)'],
   reliefRate:    ['임계 낮추는 속도 (자동 조절)', '점/초', .1, 6, .1, '피드백이 없을 때 임계를 초당 이만큼 낮춤 (작을수록 천천히 내려감)'],
   reliefMax:     ['임계 최대 하향 폭 (자동 조절)', '점', 0, 40, 1, '자동 조절이 임계를 낮출 수 있는 최대 점수 (0이면 낮추지 않음)'],
@@ -1022,17 +1010,14 @@ function fft(re, im) {
 }
 
 class Norm {
-  constructor(tauMul = 1) { this.tauMul = tauMul; this.mu = 0; this.v = 0.04; this.n = 0; this.frozen = null; this.cal = null; }
+  constructor(tauMul = 1) { this.tauMul = tauMul; this.mu = 0; this.v = 0.04; this.n = 0; }
   update(x, dt) {
-    if (this.cal) this.cal.push(x);
-    if (this.frozen) return;
     if (!this.n) this.mu = x;
     const a = 1 - Math.exp(-dt / (CFG.adaptTau * this.tauMul)), d = x - this.mu;
     this.mu += a * d; this.v += a * (d * d - this.v); this.n++;
   }
   z(x) {
-    const m = this.frozen ? this.frozen.mu : this.mu, v = this.frozen ? this.frozen.v : this.v;
-    return (x - m) / Math.max(0.15, Math.sqrt(v));
+    return (x - this.mu) / Math.max(0.15, Math.sqrt(this.v));
   }
 }
 const NK = ['focus', 'relax', 'med', 'lat', 'smr', 'lb', 'th', 'hb'];
@@ -1043,16 +1028,9 @@ const quality = [0, 0, 0, 0], qsd = [0, 0, 0, 0], qhum = [false, false, false, f
 
 function resetMetrics() {
   Object.assign(M, { focus: 50, relax: 50, med: 50, lat: 0, smr: 50, lb: 50, th: 50, hb: 50, art: false, live: false, rel: [0, 0, 0, 0, 0], ready: false, validN: 0 });
-  for (const k of NK) { const f = nz[k].frozen; nz[k] = new Norm(k === 'lat' ? 2 : 1); nz[k].frozen = f; }
+  for (const k of NK) nz[k] = new Norm(k === 'lat' ? 2 : 1);
   spectrum = new Float32Array(256);
 }
-// 기준선: 로그인하면 DB에만 저장. 로그인 전(또는 DB 저장 실패)에는 이 브라우저에 임시 보관
-let dbBase;   // undefined = 로그인 전
-function baseRead() { try { return JSON.parse(store.get('mt_base') || 'null') || dbBase || null; } catch (e) { return dbBase || null; } }
-function baseApply() { const b = baseRead(); for (const k of NK) nz[k].frozen = (b && b[k]) || null; }
-baseApply();
-
-let calState = null;   // {t0, n}
 const DT = 0.25;
 
 function analyze() {
@@ -1117,64 +1095,9 @@ function analyze() {
   }
   M.validN++;
   M.ready = M.validN > 8;
-  // 기준선 측정
-  if (calState) {
-    calState.n++;
-    const el = (performance.now() - calState.t0) / 1000;
-    $('calBar').style.width = clamp(el / CFG.baseSec * 100, 0, 100) + '%';
-    if (el >= CFG.baseSec) finishCal();
-  }
 }
 setInterval(analyze, DT * 1000);
 
-function startCal() {
-  if (src === 'none') { toast('Muse를 먼저 연결하세요'); return; }
-  for (const k of NK) nz[k].cal = [];
-  calState = { t0: performance.now(), n: 0 };
-  $('calBarWrap').style.display = 'block'; $('btnCal').disabled = true; $('calState').textContent = '측정 중… 눈을 뜨고 가만히';
-}
-function finishCal() {
-  const need = CFG.baseSec / DT * 0.5;
-  const ok = calState.n >= need;
-  const out = {};
-  if (ok) {
-    for (const k of NK) {
-      const a = nz[k].cal, mu = a.reduce((s, x) => s + x, 0) / a.length;
-      const v = a.reduce((s, x) => s + (x - mu) ** 2, 0) / a.length;
-      nz[k].frozen = { mu, v }; out[k] = nz[k].frozen;
-    }
-    out.ts = Date.now(); baseSave(out);
-  } else toast('움직임이 많아 측정에 실패했습니다. 다시 시도하세요');
-  for (const k of NK) nz[k].cal = null;
-  calState = null; $('calBarWrap').style.display = 'none'; $('btnCal').disabled = false; calLabel();
-}
-const BASE_NM = { smr: '우뇌 SMR', lb: '좌뇌 저베타', th: '세타', hb: '고베타', focus: '집중 β/(α+θ)', relax: '이완 α/β', med: '명상', lat: '좌우 알파 균형' };
-async function baseSave(out) {
-  store.set('mt_base', JSON.stringify(out));
-  if (dbBase === undefined) { toast('기준선을 이 브라우저에 임시 저장했습니다. 로그인하면 DB에 저장됩니다'); return; }
-  try { await apiCall('baseline', 'PUT', { value: out }); dbBase = out; store.del('mt_base'); toast('기준선을 DB에 저장했습니다'); }
-  catch (e) { toast('DB 저장 실패 — 브라우저에 임시 보관했고 다음 접속 때 다시 저장합니다'); }
-  calLabel();
-}
-// 로그인 상태에서 DB 기준선을 가져옵니다. 브라우저에 남은 더 새 측정값이 있으면 DB로 옮깁니다
-async function baseSync() {
-  try {
-    const db = (await apiCall('baseline')).value, local = JSON.parse(lsGet('mt_base') || 'null');
-    dbBase = db || null;
-    if (local && (!db || local.ts > db.ts)) { await apiCall('baseline', 'PUT', { value: local }); dbBase = local; }
-    store.del('mt_base'); baseApply(); calLabel();
-  } catch (e) { toast('DB 기준선을 처리하지 못했습니다: ' + e.message); }
-}
-function calLabel() {
-  const b = baseRead(), mine = !!nz.focus.frozen, where = dbBase !== undefined && !store.get('mt_base') ? 'DB 저장' : '브라우저 임시 저장';
-  $('calState').textContent = mine ? '내 기준선 사용 중' + (b && b.ts ? ' · ' + new Date(b.ts).toLocaleDateString('ko-KR') + ' 측정' : '') + ' · ' + where : '자동 (저장한 기준선 없음)';
-  $('calVals').innerHTML = !mine ? '' : `<table style="width:100%;margin-top:10px;font-size:13px"><tr><th>지표</th><th>평균(50점)</th><th>75점</th><th>편차</th></tr>${Object.entries(BASE_NM).filter(([k]) => nz[k].frozen).map(([k, n]) => { const { mu, v } = nz[k].frozen, sd = Math.sqrt(v); return `<tr><td>${n}</td><td><b>${mu.toFixed(2)}</b></td><td>${(mu + sd).toFixed(2)}</td><td>±${sd.toFixed(2)}</td></tr>`; }).join('')}</table><div class="note">뇌파 세기를 로그 값으로 바꾼 수치라 음수도 정상입니다. 평균이면 50점, 평균보다 편차 1배 높으면 약 75점입니다(감도 1 기준).</div>`;
-}
-$('btnCal').onclick = startCal;
-$('btnCalClear').onclick = async () => {
-  if (dbBase !== undefined) { try { await apiCall('baseline', 'PUT', { value: null }); dbBase = null; } catch (e) { toast('DB에서 지우지 못했습니다: ' + e.message); return; } }
-  store.del('mt_base'); baseApply(); calLabel(); toast('자동 기준으로 되돌렸습니다');
-};
 
 /* ================= 캔버스 공통 ================= */
 function fit(cv) {
@@ -1457,7 +1380,7 @@ const GAMES = [
 
  /* ---------- 알파 비대칭 ---------- */
  { id:'balance', name:'알파 비대칭', mode:'focus', metric:'lat', needSignal:true, hudLbl:'알파 좌우',
-   desc:'좌(TP9·AF7)·우(AF8·TP10) 알파 파워 차이를 줄여 공을 가운데 초록 구간에 머물게 합니다. (SMR 프로토콜과 별개 · 기준선 측정 권장)',
+   desc:'좌(TP9·AF7)·우(AF8·TP10) 알파 파워 차이를 줄여 공을 가운데 초록 구간에 머물게 합니다. (SMR 프로토콜과 별개)',
    init() { this.x = 0; this.t = 0; this.inZone = 0; },
    update(dt) { this.t += dt; this.x += (M.lat - this.x) * Math.min(1, dt * 6); },
    reward() { return M.ready && Math.abs(M.lat) <= CFG.balTol; },
@@ -2236,7 +2159,7 @@ function startSession(id) {
   dbgReset();
   g.init(sess);
   if (FB_IDS.includes(g.id)) fbStart();
-  $('menu').style.display = 'none'; $('calCard').style.display = 'none'; $('stageWrap').classList.add('show'); $('overlay').classList.remove('show'); fitTraining(); $('btnYt').style.display = id === 'bhBasic' ? '' : 'none';
+  $('menu').style.display = 'none'; $('stageWrap').classList.add('show'); $('overlay').classList.remove('show'); fitTraining(); $('btnYt').style.display = id === 'bhBasic' ? '' : 'none';
   sndLabel(); $('hudName').textContent = g.name; $('hudLbl').textContent = g.hudLbl || '';
   $('brCtl').classList.toggle('show', g.id === 'bhBreath'); $('brSec').textContent = CFG.bhBreathSec; $('tmMin').textContent = Math.round(sess.dur / 60);
   $('tmCtl').style.display = g.openEnd ? 'none' : 'inline-flex';
@@ -2331,7 +2254,7 @@ function closeStage() {
   ytClose(); fbStop();
   if (sess && sess.cfgBak) { Object.assign(CFG, sess.cfgBak); sess.cfgBak = null; cfgHeld = null; }
   if (sess && !sess.done) { sess.done = true; if (sess.g.end) sess.g.end(); }
-  sess = null; fitTraining(); monKey = ''; dbgReset(); $('brCtl').classList.remove('show'); $('stageWrap').classList.remove('show'); $('overlay').classList.remove('show'); $('menu').style.display = ''; $('calCard').style.display = '';
+  sess = null; fitTraining(); monKey = ''; dbgReset(); $('brCtl').classList.remove('show'); $('stageWrap').classList.remove('show'); $('overlay').classList.remove('show'); $('menu').style.display = '';
 }
 document.addEventListener('pointerdown', e => { if (sess && sess.done && $('overlay').classList.contains('show') && performance.now() - (sess.endAt || 0) > 500 && !e.target.closest('#ovBox')) closeStage(); });
 function sndLabel() { $('btnSnd').textContent = CFG.sound ? '🔊' : '🔇'; }
@@ -2549,11 +2472,10 @@ async function cloudPull() {
 }
 async function cloudSync(justLoggedIn) {
   lsSet('mt_sync', '1');
-  await baseSync();
   try { if (!justLoggedIn && lsGet('mt_sync_dirty') === '1') await cloudPush(); else await cloudPull(); }
   catch (e) { cloudErr = '불러오기 실패: ' + e.message; renderAcct(); }
 }
-// 이 브라우저의 설정·기록·기준선을 계정별로 나눠 보관합니다. 계정이 바뀌면 서로 바꿔 끼우고 true 를 돌려줍니다
+// 이 브라우저의 설정·기록을 계정별로 나눠 보관합니다. 계정이 바뀌면 서로 바꿔 끼우고 true 를 돌려줍니다
 function switchUser(user) {
   const owner = lsGet('mt_owner');
   if (owner === user) return false;
@@ -2615,7 +2537,7 @@ function renderAcct() {
     $('acctOut').onclick = async () => { try { await apiCall('logout', 'POST', {}); } catch (e) { toast('로그아웃 실패: ' + e.message); return; } lsSet('mt_sync', null); lsSet('mt_sync_dirty', null); switchUser('-'); location.reload(); };
   }
   $('acctUser').textContent = me.user;
-  $('acctSync').innerHTML = `설정·기준선을 계정에 자동 저장합니다${cloudAt ? ' · 마지막 저장 ' + new Date(cloudAt).toLocaleString('ko-KR') : ''}${cloudErr ? '<br><span style="color:#ff9aa9">' + cloudErr.replace(/</g, '&lt;') + '</span>' : ''}`;
+  $('acctSync').innerHTML = `설정을 계정에 자동 저장합니다${cloudAt ? ' · 마지막 저장 ' + new Date(cloudAt).toLocaleString('ko-KR') : ''}${cloudErr ? '<br><span style="color:#ff9aa9">' + cloudErr.replace(/</g, '&lt;') + '</span>' : ''}`;
 }
 function gsiButton() {
   gsi = gsi || new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.onload = ok; sc.onerror = () => { gsi = null; sc.remove(); no(); }; document.head.appendChild(sc); });
@@ -2733,7 +2655,7 @@ function dbgStats() {
   $('dSig').innerHTML = kv('소스', src === 'muse' ? 'Muse' : src === 'demo' ? '데모' : '없음') + kv('무효(60초)', inv.toFixed(0) + '%')
     + kv('수신율 Hz', rxHz.map(x => x.toFixed(0)).join('/')) + kv('마지막 수신', lastTs[0] ? (now - Math.max(...lastTs)).toFixed(0) + 'ms 전' : '-')
     + kv('전원잡음 최대', hm.toFixed(1) + 'µV') + kv('접촉 품질 평균', (qa * 100).toFixed(0) + '%')
-    + kv('기준선', nz.focus.frozen ? '저장됨' : '적응형') + kv('스무딩 / 창', CFG.smoothSec + 's / ' + CFG.winN / FS + 's');
+    + kv('스무딩 / 창', CFG.smoothSec + 's / ' + CFG.winN / FS + 's');
   $('dAll').innerHTML = [['집중', 'focus'], ['이완', 'relax'], ['명상', 'med'], ['우 SMR', 'smr'], ['좌 저β', 'lb'], ['세타↓', 'th'], ['고β↓', 'hb']].map(([n, k]) => kv(n, f0(M[k]))).join('') + kv('좌우', (M.lat >= 0 ? '우 ' : '좌 ') + Math.abs(M.lat * 100).toFixed(0));
 }
 function dbgFrame(dt, now) {
@@ -3245,7 +3167,7 @@ exRenderList();
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('act', x === b));
   document.querySelectorAll('section.view').forEach(v => v.classList.toggle('act', v.id === 'v-' + b.dataset.v));
-  view = b.dataset.v; if (view !== 'train') ytClose(); fitTraining(); if (view === 'hist') renderHist(); if (view === 'train') calLabel(); if (view === 'exam') { $('exSecLbl').textContent = CFG.examSec; exRenderList(); fitReport(); }
+  view = b.dataset.v; if (view !== 'train') ytClose(); fitTraining(); if (view === 'hist') renderHist(); if (view === 'exam') { $('exSecLbl').textContent = CFG.examSec; exRenderList(); fitReport(); }
 });
 $('btnConnect').onclick = e => {
   if (src !== 'muse') { connectMuse(); return; }
@@ -3271,7 +3193,7 @@ function frame(now) {
   dbgFrame(dt, now);
   requestAnimationFrame(frame);
 }
-buildSettings(); calLabel(); setSource('none');
+buildSettings(); setSource('none');
 requestAnimationFrame(frame);
 
 // 테스트용 훅 (콘솔에서 __mt.* 로 접근)
