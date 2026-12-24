@@ -724,13 +724,33 @@ function fbUpdate(rewarding, score) {
 }
 // 음성(TTS): 설정에 Google Cloud Text-to-Speech API 키를 넣으면 자연스러운 음성, 없거나 실패하면 브라우저 기본 음성
 const ttsCache = {}; let ttsSrc = null, ttsTok = 0;
-async function gTTS(text, voice = CFG.ttsVoice) {
-  const key = String(CFG.ttsKey || '').trim(); if (!key) return null;
-  const ck = voice + '|' + CFG.ttsRate + '|' + text; if (ttsCache[ck]) return ttsCache[ck];
+// 한 번 만든 음성은 기기(IndexedDB)에 저장해 계속 재사용. 문장·음성·속도가 바뀌면 키가 달라져 새로 만든다.
+let ttsDBp = null;
+function ttsStore(mode, fn) {   // 저장소를 못 쓰거나 응답이 없으면 undefined (그냥 새로 요청)
+  const run = async () => {
+    if (!ttsDBp) ttsDBp = new Promise((ok, no) => { const q = indexedDB.open('mt_tts', 1); q.onupgradeneeded = () => q.result.createObjectStore('a'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+    const db = await ttsDBp;
+    return new Promise((ok, no) => { const tx = db.transaction('a', mode), q = fn(tx.objectStore('a')); tx.oncomplete = () => ok(q.result); tx.onerror = tx.onabort = () => no(tx.error); });
+  };
+  return Promise.race([run(), new Promise(r => setTimeout(r, 1500))]).catch(() => undefined);
+}
+async function fetchTTS(key, text, voice, rate) {
   const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + encodeURIComponent(key), { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ input: { text }, voice: { languageCode: 'ko-KR', name: voice }, audioConfig: { audioEncoding: 'MP3', speakingRate: +CFG.ttsRate, ...(/Chirp/i.test(voice) ? {} : { pitch: -1 }) } }) });
+    body: JSON.stringify({ input: { text }, voice: { languageCode: 'ko-KR', name: voice }, audioConfig: { audioEncoding: 'MP3', speakingRate: rate, ...(/Chirp/i.test(voice) ? {} : { pitch: -1 }) } }) });
   const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || r.status);
-  return (ttsCache[ck] = 'data:audio/mp3;base64,' + j.audioContent);
+  return 'data:audio/mp3;base64,' + j.audioContent;
+}
+function gTTS(text, voice = CFG.ttsVoice) {
+  const key = String(CFG.ttsKey || '').trim(); if (!key) return Promise.resolve(null);
+  const rate = +CFG.ttsRate, ck = voice + '|' + rate + '|' + text;
+  if (!ttsCache[ck]) {   // 진행 중인 요청도 함께 써서 같은 문장을 두 번 만들지 않음
+    ttsCache[ck] = (async () => {
+      const saved = await ttsStore('readonly', st => st.get(ck)); if (saved) return saved;
+      const src = await fetchTTS(key, text, voice, rate); ttsStore('readwrite', st => st.put(src, ck)); return src;
+    })();
+    ttsCache[ck].catch(() => delete ttsCache[ck]);
+  }
+  return ttsCache[ck];
 }
 function prefetchTTS(t) { if (CFG.sound && CFG.ttsKey) gTTS(t).catch(() => {}); }
 function stopSpeech() { ttsTok++; try { if (ttsSrc) { ttsSrc.onended = null; ttsSrc.stop(); ttsSrc = null; } } catch (e) {} try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
