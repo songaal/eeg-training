@@ -652,7 +652,7 @@ const saveCfg = () => store.set('mt_cfg', JSON.stringify({ ...CFG, ...cfgHeld })
 
 /* ================= 오디오 ================= */
 let AC = null;
-function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); return AC; }
+function ac() { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running') AC.resume(); return AC; }
 function tone(f, d = 0.2, v = 0.2, type = 'sine') {
   if (!CFG.sound) return;
   try {
@@ -723,7 +723,7 @@ function fbUpdate(rewarding, score) {
   FB.was = rewarding;
 }
 // 음성(TTS): 설정에 Google Cloud Text-to-Speech API 키를 넣으면 자연스러운 음성, 없거나 실패하면 브라우저 기본 음성
-const ttsCache = {}; let ttsAudio = null, ttsTok = 0;
+const ttsCache = {}; let ttsSrc = null, ttsTok = 0;
 async function gTTS(text, voice = CFG.ttsVoice) {
   const key = String(CFG.ttsKey || '').trim(); if (!key) return null;
   const ck = voice + '|' + CFG.ttsRate + '|' + text; if (ttsCache[ck]) return ttsCache[ck];
@@ -733,7 +733,17 @@ async function gTTS(text, voice = CFG.ttsVoice) {
   return (ttsCache[ck] = 'data:audio/mp3;base64,' + j.audioContent);
 }
 function prefetchTTS(t) { if (CFG.sound && CFG.ttsKey) gTTS(t).catch(() => {}); }
-function stopSpeech() { ttsTok++; try { if (ttsAudio) { ttsAudio.pause(); ttsAudio = null; } } catch (e) {} try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
+function stopSpeech() { ttsTok++; try { if (ttsSrc) { ttsSrc.onended = null; ttsSrc.stop(); ttsSrc = null; } } catch (e) {} try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
+// iOS는 버튼을 누르지 않은 시점의 new Audio().play()를 막으므로, 시작 버튼에서 이미 열어 둔 AudioContext로 재생
+async function playTTS(src, tok, cb) {
+  const a = ac(), bytes = Uint8Array.from(atob(src.slice(src.indexOf(',') + 1)), c => c.charCodeAt(0));
+  const buf = await new Promise((ok, no) => a.decodeAudioData(bytes.buffer, ok, () => no(new Error('음성 해석 실패'))));
+  if (a.state !== 'running') await Promise.race([a.resume(), new Promise(r => setTimeout(r, 800))]);
+  if (tok !== ttsTok) return;
+  if (a.state !== 'running') throw new Error('오디오가 잠겨 있습니다. 화면을 한 번 눌러 주세요');
+  const n = a.createBufferSource(), g = a.createGain(); n.buffer = buf; g.gain.value = Math.min(1, .3 + CFG.volume);
+  n.connect(g).connect(a.destination); if (cb) n.onended = () => cb(); ttsSrc = n; n.start();
+}
 function browserSpeak(t, cb) {
   if (!('speechSynthesis' in window)) { cb && cb(); return; }
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'ko-KR'; const v = speechSynthesis.getVoices().find(x => /^ko/i.test(x.lang)); if (v) u.voice = v; u.onend = u.onerror = () => cb && cb(); u.rate = .85; u.pitch = .95; u.volume = Math.min(1, .3 + CFG.volume); speechSynthesis.speak(u); } catch (e) {}
@@ -741,7 +751,7 @@ function browserSpeak(t, cb) {
 function speak(t, cb) {
   if (!CFG.sound) { cb && cb(); return; } stopSpeech(); const tok = ttsTok;
   if (!String(CFG.ttsKey || '').trim()) { browserSpeak(t, cb); return; }
-  gTTS(t).then(src => { if (tok !== ttsTok) return; ttsAudio = new Audio(src); ttsAudio.volume = Math.min(1, .3 + CFG.volume); if (cb) ttsAudio.onended = ttsAudio.onerror = () => cb(); return ttsAudio.play(); })
+  gTTS(t).then(src => { if (tok !== ttsTok) return; return playTTS(src, tok, cb); })
     .catch(e => { if (tok !== ttsTok) return; toast('Google TTS 오류: ' + e.message + ' → 기본 음성으로 재생'); browserSpeak(t, cb); });
 }
 function fbStop() { stopSpeech(); if (!FB) return; try { if (FB.g) { const t = FB.a.currentTime; FB.g.gain.setTargetAtTime(0, t, .05); FB.o1.stop(t + .3); FB.o2.stop(t + .3); } } catch (e) {} FB = null; }
@@ -2462,9 +2472,9 @@ $('settings').addEventListener('click', e => {
   if (vpick) { CFG.ttsVoice = vpick; saveCfg(); const top = $('voiceList').scrollTop; renderVoices(); $('voiceList').scrollTop = top; }
   if (vplay) {
     if (!String(CFG.ttsKey || '').trim()) { toast('먼저 Google Cloud TTS API 키를 입력하세요'); return; }
-    stopSpeech(); const tok = ttsTok;
+    stopSpeech(); ac(); const tok = ttsTok;
     gTTS('예수 그리스도께서 지금 나의 몸과 마음을 치료해 주십니다.', vplay)
-      .then(a => { if (tok !== ttsTok) return; ttsAudio = new Audio(a); ttsAudio.volume = Math.min(1, .3 + CFG.volume); return ttsAudio.play(); })
+      .then(a => { if (tok !== ttsTok) return; return playTTS(a, tok); })
       .catch(err => toast('미리듣기 실패: ' + err.message));
   }
 });
