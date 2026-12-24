@@ -557,7 +557,7 @@ const SCHEMA = [
   { g:'주파수 대역 (Hz)', k:'gHi', l:'감마 상한', u:'Hz', min:36, max:60, step:1, d:45 },
   // 공통
   { g:'브레인헬스 훈련', k:'ytUrl', l:'기본 훈련 영상 (유튜브 링크)', t:'url', d:'', h:'기본 훈련 화면의 "영상" 버튼으로 재생합니다' },
-  { g:'브레인헬스 훈련', k:'bhMin', l:'훈련 시간 (기본·유리잔·대포·사고력·뇌건강·경주)', u:'분', min:1, max:60, step:1, d:10 },
+  { g:'브레인헬스 훈련', k:'bhMin', l:'훈련 시간 (기본·유리잔·대포·사고력·경주)', u:'분', min:1, max:60, step:1, d:10 },
   { g:'브레인헬스 훈련', k:'bhBreathMin', l:'호흡 훈련 시간', u:'분', min:1, max:60, step:1, d:5 },
   { g:'브레인헬스 훈련', k:'bhBreathSec', l:'호흡 시간 (들숨·날숨 각, 훈련 화면에서도 변경 가능)', u:'초', min:2, max:10, step:1, d:3 },
   { g:'브레인헬스 훈련', k:'bhCannonWin', l:'집중력(대포): 띵 이후 표적을 클릭할 수 있는 시간', u:'초', min:1.5, max:6, step:0.5, d:3 },
@@ -2069,19 +2069,24 @@ function bhVerses() {
   return a.length ? a : BH_VERSES;
 }
 const bhSunrise = bhStd({ id: 'bhSunrise', name: '뇌건강', ic: '✝️', grad: '#ffd27a,#c0392b', metric: 'relax', hudLbl: '이완',
-  desc: '십자가 앞에서 이완하세요. 시작할 때 첫 말씀이 나오고, 피드백 소리가 설정한 횟수(기본 10번)마다 예수 그리스도의 치료와 평안, 보혈, 성령에 관한 말씀이 음성(TTS)으로 들립니다. 문장은 10가지입니다.',
+  openEnd: true, dur: () => Infinity,   // 시간 제한 없음: 말씀을 모두 들으면 종료
+  desc: '십자가 앞에서 이완하세요. 시작할 때 첫 말씀이 나오고, 피드백 소리가 설정한 횟수(기본 10번)마다 예수 그리스도의 치료와 평안, 보혈, 성령에 관한 말씀이 음성(TTS)으로 들립니다. 문장은 10가지이며, 시간 제한 없이 모두 들으면 끝납니다(걸린 시간은 기록).',
   init() { this.t = 0; this.lv = .2; this.n = 0; this.verses = 0; this.line = ''; this.lineT = 0; this.pulse = 0;
-    this.list = bhVerses(); this.line = ''; this.verses = 0; this.first = 2; prefetchTTS(this.list[0]); },   // 시작 2초 뒤 첫 말씀 (그 사이 음성을 미리 준비)
-  finale(f) { const L = this.list, t = L[L.length - 1]; this.fin = f; this.line = t; this.lineT = 999; this.verses++; speak(t, () => setTimeout(() => { f.done = true; }, 1500)); },   // 시간 종료 → 마지막 문장을 읽고 마무리
+    this.list = bhVerses(); this.busy = false; this.wait = 0; this.after = 0; this.first = 2; prefetchTTS(this.list[0]); },   // 시작 2초 뒤 첫 말씀 (그 사이 음성을 미리 준비)
+  say(i) {   // i번째 말씀 읽기. 다 읽기 전에는 다음 말씀으로 넘어가지 않음
+    this.line = this.list[i]; this.lineT = 16; this.verses = i + 1; this.busy = true; this.wait = 0;
+    speak(this.line, () => { this.busy = false; }); if (i + 1 < this.list.length) prefetchTTS(this.list[i + 1]);
+  },
   onFeedback() {
     this.n++; this.pulse = 1;
-    if (this.fin) return;
-    const ev = Math.max(1, Math.round(CFG.bhVerseEvery)); if (this.n % ev === 0) { const L = this.list, i = (this.n / ev) % L.length; this.line = L[i]; this.lineT = 16; this.verses++; speak(this.line); prefetchTTS(L[(i + 1) % L.length]); }
+    const ev = Math.max(1, Math.round(CFG.bhVerseEvery));
+    if (this.n % ev === 0 && !this.busy && this.first <= 0 && this.verses < this.list.length) this.say(this.verses);
   },
   update(dt, s) {
     this.t += dt; this.pulse = Math.max(0, this.pulse - dt * .9); this.lineT = Math.max(0, this.lineT - dt);
-    if (!this.pf && s.dur - s.t < 15) { this.pf = 1; prefetchTTS(this.list[this.list.length - 1]); }
-    if (this.first > 0) { this.first -= dt; if (this.first <= 0) { this.line = this.list[0]; this.lineT = 16; this.verses = 1; speak(this.line); prefetchTTS(this.list[1 % this.list.length]); } }
+    if (this.first > 0) { this.first -= dt; if (this.first <= 0) this.say(0); }
+    else if (this.busy) { this.wait += dt; if (this.wait > 30) this.busy = false; }   // 읽기 완료 신호가 안 오는 경우 대비
+    else if (this.verses >= this.list.length) { this.after += dt; if (this.after >= (CFG.sound ? 1.5 : 8)) s.complete = true; }
     const tg = s.rewarding ? 1 : (src === 'none' ? .3 : .2 + modeV() / 100 * .25); this.lv += (tg - this.lv) * Math.min(1, dt * (tg > this.lv ? .5 : .4));
   },
   reward: defReward('relax'),
@@ -2107,8 +2112,9 @@ const bhSunrise = bhStd({ id: 'bhSunrise', name: '뇌건강', ic: '✝️', grad
       ctx.globalAlpha = a; glass(ctx, cx - Math.min(w * .44, 340), h - 64 - ph, Math.min(w * .88, 680), ph, 14, .12);
       lines.forEach((ln, i) => text(ctx, ln, cx, h - 64 - ph + 28 + i * lh, w < 560 ? 15 : 19, '#fff4d6')); ctx.globalAlpha = 1;
     } else text(ctx, '이완하며 말씀을 기다리세요', cx, h - 78, 13, 'rgba(255,255,255,.6)');
-    text(ctx, `피드백 ${this.n % 10}/10 → 다음 말씀 (${(this.verses - 1) % this.list.length + 1}/${this.list.length})`, cx, h - 22, 12, '#b9aebf');
-    bhHud(ctx, w, h, s);
+    const ev = Math.max(1, Math.round(CFG.bhVerseEvery));
+    text(ctx, this.verses < this.list.length ? `피드백 ${this.n % ev}/${ev} → 다음 말씀 (${this.verses}/${this.list.length})` : `마지막 말씀 (${this.verses}/${this.list.length})`, cx, h - 22, 12, '#b9aebf');
+    bhHud(ctx, w, h, s, { elapsed: true });
   },
   end() { stopSpeech(); bhSave(this, sess); },
   score: s => s.g.n * 10 + s.g.verses * 50, summary(s) { return [`들은 말씀 ${this.verses}개 · 피드백 ${this.n}회`, `이완 유지 ${s.rewardT.toFixed(0)}초`]; } });
@@ -2233,6 +2239,7 @@ function startSession(id) {
   $('menu').style.display = 'none'; $('calCard').style.display = 'none'; $('stageWrap').classList.add('show'); $('overlay').classList.remove('show'); fitTraining(); $('btnYt').style.display = id === 'bhBasic' ? '' : 'none';
   sndLabel(); $('hudName').textContent = g.name; $('hudLbl').textContent = g.hudLbl || '';
   $('brCtl').classList.toggle('show', g.id === 'bhBreath'); $('brSec').textContent = CFG.bhBreathSec; $('tmMin').textContent = Math.round(sess.dur / 60);
+  $('tmCtl').style.display = g.openEnd ? 'none' : 'inline-flex';
 }
 // 훈련 화면일 때만 한 화면 고정 레이아웃
 function fitTraining() {
@@ -2261,7 +2268,8 @@ function endSession(abort) {
   }
   if (src !== 'none') extra.push(`움직임 노이즈 ${ap.toFixed(0)}% (낮을수록 좋음)`);
   const rec = { ts: Date.now(), id: s.g.id, name: s.g.name, score, dur: Math.round(s.t), rp: Math.round(rp), avg: avg == null ? null : Math.round(avg), src };
-  const full = s.t >= s.dur - .01;
+  const full = s.g.openEnd ? !!s.complete : s.t >= s.dur - .01;
+  if (s.g.openEnd) extra.unshift(`소요 시간 ${Math.floor(rec.dur / 60)}분 ${rec.dur % 60}초`);
   if (!full) extra.push('중간에 종료해서 기록에는 남기지 않았습니다');
   if (full) { const recs = loadRecs(); recs.unshift(rec); store.set('mt_recs', JSON.stringify(recs.slice(0, 200))); }
   $('ovBox').innerHTML = `<h3>${s.g.name} 훈련 완료</h3><div class="score">${score}<span style="font-size:14px;color:var(--mute)"> 점</span></div><ul style="margin:0 0 14px;padding-left:18px">${[...lines, ...extra].map(x => `<li>${x}</li>`).join('')}</ul><button id="ovBack">확인</button><div style="margin-top:8px;font-size:11px;color:var(--mute)">바깥 화면을 누르거나 ESC로도 닫을 수 있어요</div>`;
@@ -2344,7 +2352,7 @@ gatesLabel();
 $('btnQuit').onclick = () => { if (sess && !sess.done) endSession(false); };   // 팝업 없이 바로 결과 화면
 const setBreathSec = d => { CFG.bhBreathSec = clamp(Math.round(CFG.bhBreathSec + d), 2, 10); saveCfg(); $('brSec').textContent = CFG.bhBreathSec; buildSettings(); };
 const setSessMin = d => {   // 훈련 시간도 화면에서 바로 변경 (이미 지난 시간 아래로는 못 내림)
-  if (!sess || sess.done) return; const cur = Math.round(sess.dur / 60), nm = clamp(cur + d, Math.max(1, Math.ceil((sess.t + 5) / 60)), 60);
+  if (!sess || sess.done || sess.g.openEnd) return; const cur = Math.round(sess.dur / 60), nm = clamp(cur + d, Math.max(1, Math.ceil((sess.t + 5) / 60)), 60);
   sess.dur = nm * 60; CFG[sess.g.id === 'bhBreath' ? 'bhBreathMin' : 'bhMin'] = nm; saveCfg(); $('tmMin').textContent = nm; buildSettings();
 };
 $('tmDn').onclick = () => setSessMin(-1); $('tmUp').onclick = () => setSessMin(1);
@@ -2429,10 +2437,11 @@ function tickSession(dt) {
   $('hudBar').style.background = s.rewarding ? 'var(--ok)' : 'var(--pri)';
   $('hudLbl').textContent = (g.hudLbl || '') + ' ' + (src === 'none' ? '(신호 없음)' : hd.lbl) + (ADAPT_IDS.includes(g.id) ? ' · 임계 ' + Math.round(g.mode === 'bh' ? hd.thr : s.ctl.thr) : '');
   drawGates(s, g, hd);
-  const rem = Math.max(0, s.dur - s.t); $('hudTime').textContent = Math.floor(rem / 60) + ':' + String(Math.floor(rem % 60)).padStart(2, '0');
+  const rem = g.openEnd ? s.t : Math.max(0, s.dur - s.t); $('hudTime').textContent = Math.floor(rem / 60) + ':' + String(Math.floor(rem % 60)).padStart(2, '0');
   $('hudScore').textContent = g.score(s);
   $('hudArt').classList.toggle('show', src !== 'none' && M.art);
-  if (s.t >= s.dur) {
+  if (s.complete) endSession(false);
+  else if (s.t >= s.dur) {
     if (g.finale) { if (!s.fin) { s.fin = { t: 0, done: false }; g.finale(s.fin); } s.fin.t += dt; if (s.fin.done || s.fin.t > 30) endSession(false); }
     else endSession(false);
   }
